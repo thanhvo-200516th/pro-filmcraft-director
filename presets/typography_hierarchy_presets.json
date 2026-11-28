@@ -1,36 +1,98 @@
 {
   "schema_version": "7.1.0",
   "font_pairings_134_nfc": {
-    "dviet_era2_manifesto": { "hero": "Be Vietnam Pro", "hero_alt": "DFVN West West Condensed", "lead": "Be Vietnam Pro", "serif_accent": "Playfair Display", "mono": "JetBrains Mono" },
-    "tech_saas": { "hero": "DFVN West West Condensed", "lead": "Be Vietnam Pro", "script_accent": "SVN-Aaron Script" },
-    "personal_brand": { "hero": "DFVN West West Condensed", "lead": "Be Vietnam Pro", "script_accent": "SVN-Aaron Script" },
-    "ecom": { "hero": "DFVN West West Condensed", "lead": "Be Vietnam Pro", "script_accent": "Montserrat Static" },
-    "beauty_spa": { "hero": "Be Vietnam Pro", "lead": "Be Vietnam Pro", "script_accent": "SVN-Aaron Script" },
-    "real_estate": { "hero": "Montserrat Static", "lead": "Be Vietnam Pro", "script_accent": "SVN-Aaron Script" },
-    "education": { "hero": "Be Vietnam Pro", "lead": "Be Vietnam Pro", "script_accent": "Montserrat Static" }
+    "dviet_era2_manifesto": {
+      "hero": "Be Vietnam Pro",
+      "hero_alt": "DFVN West West Condensed",
+      "lead": "Be Vietnam Pro",
+      "serif_accent": "Playfair Display",
+      "mono": "JetBrains Mono"
+    },
+    "tech_saas": {
+      "hero": "DFVN West West Condensed",
+      "lead": "Be Vietnam Pro",
+      "script_accent": "SVN-Aaron Script"
+    },
+    "personal_brand": {
+      "hero": "DFVN West West Condensed",
+      "lead": "Be Vietnam Pro",
+      "script_accent": "SVN-Aaron Script"
+    },
+    "ecom": {
+      "hero": "DFVN West West Condensed",
+      "lead": "Be Vietnam Pro",
+      "script_accent": "Montserrat Static"
+    },
+    "beauty_spa": {
+      "hero": "Be Vietnam Pro",
+      "lead": "Be Vietnam Pro",
+      "script_accent": "SVN-Aaron Script"
+    },
+    "real_estate": {
+      "hero": "Montserrat Static",
+      "lead": "Be Vietnam Pro",
+      "script_accent": "SVN-Aaron Script"
+    },
+    "education": {
+      "hero": "Be Vietnam Pro",
+      "lead": "Be Vietnam Pro",
+      "script_accent": "Montserrat Static"
+    }
   },
   "scale_tiers_9_16": {
-    "hero_px": [78, 138],
-    "lead_px": [30, 48],
-    "caption_px": [26, 44],
+    "hero_px": [
+      78,
+      138
+    ],
+    "lead_px": [
+      30,
+      48
+    ],
+    "caption_px": [
+      26,
+      44
+    ],
     "whisper_g2_px": 26,
     "whisper_g2_max_px": 30,
     "whisper_g2_px_floor_v791": 64,
     "_doc_whisper_g2_v791": "v7.9.1: every overlay text obeys the 64 px floor (SKILL.md; = web_plate_builder.MIN_OVERLAY_FONT_PX). G2 subtitles (S10 / S11 / S12, whisper mode included) render at max(whisper_g2_px | requested size, whisper_g2_px_floor_v791); whisper_g2_px / whisper_g2_max_px / lead_px / caption_px above are the pre-v7.9.1 measurements, kept for the record. typography_composer.G2_TEXT_FLOOR_PX reads this key.",
     "scale_ratio": 2.6,
     "min_hero_lead_ratio": 2.6,
-    "lowercase_hero_min_ratio_era2": 0.70,
+    "lowercase_hero_min_ratio_era2": 0.7,
     "max_chars_per_line": 22,
-    "padding_top_em": 0.30,
+    "padding_top_em": 0.3,
     "line_height": 0.78,
     "line_height_kiss_era2": 0.78,
-    "line_height_standard_vi": 1.22
+    "line_height_standard_vi": 1.22,
+    "zdepth_giant_hero_px": [
+      152,
+      212
+    ],
+    "blend_invert_hero_px": [
+      96,
+      156
+    ],
+    "clone_wall_3d_px": [
+      128,
+      164
+    ],
+    "swash_counterpoint_px": [
+      78,
+      102
+    ],
+    "line_height_zdepth_giant": 0.8
   },
   "DVIET_COLOR_WORLDS": {
     "purpose": "v6.0 Default Chromatic Law (color_world_polarity): 1 Cohesive Color World per video (55%-100% Primary Signature Hue + 0%-45% Pain/Contrast Hue + Dark/Light Polarity Flips). Eliminates 5+ bucket Rainbow Hue Soup.",
     "default_color_policy": "color_world_polarity",
-    "primary_signature_share_range": [0.55, 1.00],
-    "secondary_pain_share_range": [0.00, 0.45],
+    "primary_signature_share_range": [
+      0.55,
+      1.0
+    ],
+    "secondary_pain_share_range": [
+      0.0,
+      0.45
+    ],
     "fail_rainbow_soup_at_buckets": 5,
     "worlds": {
       "emerald_cream_7707": {
@@ -84,39 +146,87 @@
     "hues": {
       "gold": {
         "hex": "#FACC15",
-        "semantic_roles": ["authority_thesis", "key_takeaway", "flagship_hook", "value_highlight"],
-        "wonder_glow_intensity": [42, 56],
+        "semantic_roles": [
+          "authority_thesis",
+          "key_takeaway",
+          "flagship_hook",
+          "value_highlight"
+        ],
+        "wonder_glow_intensity": [
+          42,
+          56
+        ],
         "pair_best_over": "Cool dark slate (#0B0D13) or neutral charcoal; avoid repeating over heavy warm tungsten skin"
       },
       "coral": {
         "hex": "#FF4D5E",
-        "semantic_roles": ["myth_bust", "pain_bottleneck", "costly_mistake", "warning_alert"],
-        "wonder_glow_intensity": [40, 54],
+        "semantic_roles": [
+          "myth_bust",
+          "pain_bottleneck",
+          "costly_mistake",
+          "warning_alert"
+        ],
+        "wonder_glow_intensity": [
+          40,
+          54
+        ],
         "pair_best_over": "Dark charcoal (#0D0D0D / #111111) or high-contrast strike banners"
       },
       "mint": {
         "hex": "#2DD4BF",
-        "semantic_roles": ["structural_solution", "core_mechanism", "clean_unlock", "precision_fix"],
-        "wonder_glow_intensity": [38, 52],
+        "semantic_roles": [
+          "structural_solution",
+          "core_mechanism",
+          "clean_unlock",
+          "precision_fix"
+        ],
+        "wonder_glow_intensity": [
+          38,
+          52
+        ],
         "pair_best_over": "Warm skin tones & 28%-luma tungsten studio bokeh (ideal cool counter-accent)"
       },
       "cyan": {
         "hex": "#38BDF8",
-        "semantic_roles": ["system_architecture", "ai_workflow", "data_logic", "speed_flow"],
-        "wonder_glow_intensity": [38, 55],
+        "semantic_roles": [
+          "system_architecture",
+          "ai_workflow",
+          "data_logic",
+          "speed_flow"
+        ],
+        "wonder_glow_intensity": [
+          38,
+          55
+        ],
         "pair_best_over": "Deep navy/slate (#0B0F19) or warm studio skin for crisp tech separation"
       },
       "violet_or_peach": {
         "violet_hex": "#C084FC",
         "peach_hex": "#FB923C",
-        "semantic_roles": ["creative_craft", "emotional_turn", "human_nuance", "editorial_bridge"],
-        "wonder_glow_intensity": [40, 56],
+        "semantic_roles": [
+          "creative_craft",
+          "emotional_turn",
+          "human_nuance",
+          "editorial_bridge"
+        ],
+        "wonder_glow_intensity": [
+          40,
+          56
+        ],
         "pair_best_over": "Use #C084FC Violet over warm skin/amber plates; use #FB923C Peach over cool slate/blue-gray plates"
       },
       "lime": {
         "hex": "#4ADE80",
-        "semantic_roles": ["verified_growth", "positive_kpi_delta", "pass_verdict", "actionable_cta"],
-        "wonder_glow_intensity": [38, 50],
+        "semantic_roles": [
+          "verified_growth",
+          "positive_kpi_delta",
+          "pass_verdict",
+          "actionable_cta"
+        ],
+        "wonder_glow_intensity": [
+          38,
+          50
+        ],
         "pair_best_over": "Dark matte surfaces (#0B0D13 / #111827) on proof & outcome beats"
       }
     },
@@ -133,7 +243,17 @@
       "[coral:điểm nghẽn] [white:ẩn bên dưới]",
       "[cyan:luồng tự động] [gold:3 bước]"
     ],
-    "allowed_tokens": ["gold", "coral", "mint", "cyan", "violet", "peach", "lime", "white", "#RRGGBB"],
+    "allowed_tokens": [
+      "gold",
+      "coral",
+      "mint",
+      "cyan",
+      "violet",
+      "peach",
+      "lime",
+      "white",
+      "#RRGGBB"
+    ],
     "rules": {
       "max_hues_per_line": 2,
       "preserve_vietnamese_nfc_and_glue": "Normalize NFC first and obey data/text_vi.json compound glue so multi-hue spans never fracture a single bisyllabic Vietnamese word mid-line.",
@@ -148,15 +268,51 @@
         "label": "Group 1 — Lead & Editorial Sub-Lines Paired with Hero Display (S01..S09)",
         "track_tier": "V8",
         "presets": {
-          "s01_accordion_rollout_sub": { "code": "S01", "maps_to": "va_fam06_overlapping_character_rollout", "spec": "Grapheme-safe overlapping character slide (-34px -> 0, 32ms stagger) tucked cleanly above or below Hero" },
-          "s02_boundary_pinch_sub": { "code": "S02", "maps_to": "va_fam07_boundary_first_interleaved_unfold", "spec": "Outer-boundaries-first inward pinch (24px -> 0 in 23f @ 60fps) framing centered Hero words" },
-          "s03_stepup_underline_sub": { "code": "S03", "maps_to": "va_fam08_bottom_anchored_stepup_color_lerp", "spec": "Bottom-center anchored 38% -> 100% step-up (+16px -> 0) with semantic accent underline" },
-          "s04_baseline_rise_lead": { "code": "S04", "maps_to": "va_fam01_baseline_mask_slide", "spec": "Cropped baseline rise (+58px -> 0) + 16px -> 0 Gaussian deblur for clean 40-48px lead-ins" },
-          "s05_feather_wipe_lead": { "code": "S05", "maps_to": "va_fam05_soft_wipe_glow_watermark", "spec": "135px soft linear feather wipe (-90deg) introducing contemplative or luxury Hero statements" },
-          "s06_swivel_3d_sub": { "code": "S06", "maps_to": "va_fam10_3d_swivel_and_horizon_gradient_rise", "spec": "Crisp rot_y -90deg -> 0deg 3D swivel sub-badge synchronized with punchy Contrast/Proof kicks" },
-          "s07_ghost_recede_stack": { "code": "S07", "maps_to": "stacked_hollow_echo", "spec": "3-layer vertical receding ghost echo (100% / 38% / 14% alpha, 42px dy) emphasizing tension or repetition" },
-          "s08_poetic_scatter_lead": { "code": "S08", "maps_to": "tracking_expand", "spec": "Soft tracking expansion (-0.04em -> +0.14em, non-script font only) for atmospheric or philosophical beats" },
-          "s09_overlap_script_sub": { "code": "S09", "maps_to": "script_brush_accent", "spec": "SVN-Aaron Script or Playfair Italic corner accent overlapping 15-25% of sans/condensed Hero edge" }
+          "s01_accordion_rollout_sub": {
+            "code": "S01",
+            "maps_to": "va_fam06_overlapping_character_rollout",
+            "spec": "Grapheme-safe overlapping character slide (-34px -> 0, 32ms stagger) tucked cleanly above or below Hero"
+          },
+          "s02_boundary_pinch_sub": {
+            "code": "S02",
+            "maps_to": "va_fam07_boundary_first_interleaved_unfold",
+            "spec": "Outer-boundaries-first inward pinch (24px -> 0 in 23f @ 60fps) framing centered Hero words"
+          },
+          "s03_stepup_underline_sub": {
+            "code": "S03",
+            "maps_to": "va_fam08_bottom_anchored_stepup_color_lerp",
+            "spec": "Bottom-center anchored 38% -> 100% step-up (+16px -> 0) with semantic accent underline"
+          },
+          "s04_baseline_rise_lead": {
+            "code": "S04",
+            "maps_to": "va_fam01_baseline_mask_slide",
+            "spec": "Cropped baseline rise (+58px -> 0) + 16px -> 0 Gaussian deblur for clean 40-48px lead-ins"
+          },
+          "s05_feather_wipe_lead": {
+            "code": "S05",
+            "maps_to": "va_fam05_soft_wipe_glow_watermark",
+            "spec": "135px soft linear feather wipe (-90deg) introducing contemplative or luxury Hero statements"
+          },
+          "s06_swivel_3d_sub": {
+            "code": "S06",
+            "maps_to": "va_fam10_3d_swivel_and_horizon_gradient_rise",
+            "spec": "Crisp rot_y -90deg -> 0deg 3D swivel sub-badge synchronized with punchy Contrast/Proof kicks"
+          },
+          "s07_ghost_recede_stack": {
+            "code": "S07",
+            "maps_to": "stacked_hollow_echo",
+            "spec": "3-layer vertical receding ghost echo (100% / 38% / 14% alpha, 42px dy) emphasizing tension or repetition"
+          },
+          "s08_poetic_scatter_lead": {
+            "code": "S08",
+            "maps_to": "tracking_expand",
+            "spec": "Soft tracking expansion (-0.04em -> +0.14em, non-script font only) for atmospheric or philosophical beats"
+          },
+          "s09_overlap_script_sub": {
+            "code": "S09",
+            "maps_to": "script_brush_accent",
+            "spec": "SVN-Aaron Script or Playfair Italic corner accent overlapping 15-25% of sans/condensed Hero edge"
+          }
         }
       },
       "G2_quiet_bottom": {
@@ -164,10 +320,26 @@
         "track_tier": "V7_V8",
         "ruling": "R209 (Y >= 1360 top-down), R30 (>= 3f last-word hold) & v6.0 Whisper Cap (<= 26-30pt when paired as 3rd zone)",
         "presets": {
-          "s10_word_synced_fixed_slot_captions": { "code": "S10", "maps_to": "Subtitle.tsx_fixed_slot_pop", "spec": "Pre-laid fixed-slot phrase at Y >= 1360 (zero horizontal reflow jump); spoken words pop from 48% muted -> 100% crisp white/semantic tint on exact word_tl timestamps" },
-          "s11_conversational_2line": { "code": "S11", "maps_to": "conversational_captions_2line", "spec": "2-line text_vi.json compound-glued R209 top-down caption (Y in [1360, 1436]) with subtle -18px -> 0 rise and continuous hold micro-drift" },
-          "s12_minimal_1line_quiet": { "code": "S12", "maps_to": "minimal_single_line_captions", "spec": "Single-line 32-38px quiet lower-third caption preserving maximum chest/hand gesture space on emotional beats" },
-          "s12_whisper_26pt_sub": { "code": "S12w", "maps_to": "whisper_26pt_bottom_sub", "spec": "Ultra-restrained 26pt (<=30pt) whisper lower-third at Y >= 1420 (72% #E2E8F0 opacity) — the ONLY G2 tier permitted as a 3rd active zone alongside Hero + G1/Card" }
+          "s10_word_synced_fixed_slot_captions": {
+            "code": "S10",
+            "maps_to": "Subtitle.tsx_fixed_slot_pop",
+            "spec": "Pre-laid fixed-slot phrase at Y >= 1360 (zero horizontal reflow jump); spoken words pop from 48% muted -> 100% crisp white/semantic tint on exact word_tl timestamps"
+          },
+          "s11_conversational_2line": {
+            "code": "S11",
+            "maps_to": "conversational_captions_2line",
+            "spec": "2-line text_vi.json compound-glued R209 top-down caption (Y in [1360, 1436]) with subtle -18px -> 0 rise and continuous hold micro-drift"
+          },
+          "s12_minimal_1line_quiet": {
+            "code": "S12",
+            "maps_to": "minimal_single_line_captions",
+            "spec": "Single-line 32-38px quiet lower-third caption preserving maximum chest/hand gesture space on emotional beats"
+          },
+          "s12_whisper_26pt_sub": {
+            "code": "S12w",
+            "maps_to": "whisper_26pt_bottom_sub",
+            "spec": "Ultra-restrained 26pt (<=30pt) whisper lower-third at Y >= 1420 (72% #E2E8F0 opacity) — the ONLY G2 tier permitted as a 3rd active zone alongside Hero + G1/Card"
+          }
         },
         "explicitly_banned_default": {
           "s13_raw_karaoke_bounce": "Banned unless user explicitly asks for karaoke. Bouncy neon word boxes compete with 4-Plane Z-Depth midground typography and pull viewer gaze away from eye_band."
@@ -177,43 +349,102 @@
         "label": "Group 3 — Asymmetric Wall Micro-Word Pops, Shoulder & Bridge-Swap Typography (S14..S17 + Wall Pop)",
         "track_tier": "V7_V8",
         "presets": {
-          "dviet_wall_microword_pop": { "code": "S14w", "maps_to": "typography_composer.py::dviet_wall_microword_pop", "spec": "Signature @__dviet 7707 1-3 lowercase word pop (line_height 0.78 kiss mode, >=2.6x scale ratio) anchored into the open 2/3 negative wall space beside a 1/3 asymmetric speaker, optionally hopping across 2 spatial coordinates (dviet_two_point_wall_hop)" },
-          "s14_shoulder_callout": { "code": "S14", "maps_to": "side_left_callout / xuanart_editorial_right_autocontrast", "spec": "Asymmetric left/right shoulder callout (X=240 or X=840, Y=640..860) balancing off-center speaker framing with inline Color-World keyword" },
-          "s15_tilted_counter_cluster": { "code": "S15", "maps_to": "va_fam02_diagonal_rotation_whip", "spec": "-4deg to -7deg counter-tilted lockup where bottom sub-line enters -6f BEFORE the main Hero impact for kinetic whip anticipation" },
-          "s16_bridge_anchor_swap": { "code": "S16", "maps_to": "dviet_bridge_anchor", "spec": "Persistent anchor stem holds on V7 while right/bottom semantic complement swaps cleanly on V8 (+6f stagger) across parallel clauses" },
-          "s17_circular_arc_sub_wrap": { "code": "S17", "maps_to": "curved_halo_arc_sub", "spec": "Subtle curved/arched micro-subtitle framing upper shoulder/head silhouette halo without intersecting projected eye_band (mutex with mask_line_wipe)" }
+          "dviet_wall_microword_pop": {
+            "code": "S14w",
+            "maps_to": "typography_composer.py::dviet_wall_microword_pop",
+            "spec": "Signature @__dviet 7707 1-3 lowercase word pop (line_height 0.78 kiss mode, >=2.6x scale ratio) anchored into the open 2/3 negative wall space beside a 1/3 asymmetric speaker, optionally hopping across 2 spatial coordinates (dviet_two_point_wall_hop)"
+          },
+          "s14_shoulder_callout": {
+            "code": "S14",
+            "maps_to": "side_left_callout / xuanart_editorial_right_autocontrast",
+            "spec": "Asymmetric left/right shoulder callout (X=240 or X=840, Y=640..860) balancing off-center speaker framing with inline Color-World keyword"
+          },
+          "s15_tilted_counter_cluster": {
+            "code": "S15",
+            "maps_to": "va_fam02_diagonal_rotation_whip",
+            "spec": "-4deg to -7deg counter-tilted lockup where bottom sub-line enters -6f BEFORE the main Hero impact for kinetic whip anticipation"
+          },
+          "s16_bridge_anchor_swap": {
+            "code": "S16",
+            "maps_to": "dviet_bridge_anchor",
+            "spec": "Persistent anchor stem holds on V7 while right/bottom semantic complement swaps cleanly on V8 (+6f stagger) across parallel clauses"
+          },
+          "s17_circular_arc_sub_wrap": {
+            "code": "S17",
+            "maps_to": "curved_halo_arc_sub",
+            "spec": "Subtle curved/arched micro-subtitle framing upper shoulder/head silhouette halo without intersecting projected eye_band (mutex with mask_line_wipe)"
+          }
         }
       },
       "G4_ui_micro_labels": {
         "label": "Group 4 — Structured UI Micro-Labels, Active-Dim Pills & Viewfinder HUD (S18)",
         "track_tier": "V8",
         "presets": {
-          "s18_typewriter_tech_tag": { "code": "S18a", "maps_to": "typewriter_cursor", "spec": "JetBrains Mono grapheme-safe monospace tag (1.5 graphemes/frame + 8f cursor blink) for CLI, file, version, or timestamp cues" },
-          "s18_active_dim_step_pills": { "code": "S18b", "maps_to": "progressive_step_pills", "spec": "Multi-step horizontal/vertical pill strip: active step renders at 100% opacity + semantic hue, while previous/completed items automatically dim to 46% opacity" },
-          "viewfinder_raw_card": { "code": "S18c", "maps_to": "xuanart_corner_bracket_wipe", "spec": "Minimal 4-corner bracket viewfinder + micro-metadata label signaling authentic raw camera / real case-study receipt" },
-          "compact_glass_lock_badge": { "code": "S18d", "maps_to": "floating_pill_badge_micro", "spec": "Compact dark frosted pill badge locking a concise takeaway or metric unit without blocking A-roll posture" }
+          "s18_typewriter_tech_tag": {
+            "code": "S18a",
+            "maps_to": "typewriter_cursor",
+            "spec": "JetBrains Mono grapheme-safe monospace tag (1.5 graphemes/frame + 8f cursor blink) for CLI, file, version, or timestamp cues"
+          },
+          "s18_active_dim_step_pills": {
+            "code": "S18b",
+            "maps_to": "progressive_step_pills",
+            "spec": "Multi-step horizontal/vertical pill strip: active step renders at 100% opacity + semantic hue, while previous/completed items automatically dim to 46% opacity"
+          },
+          "viewfinder_raw_card": {
+            "code": "S18c",
+            "maps_to": "xuanart_corner_bracket_wipe",
+            "spec": "Minimal 4-corner bracket viewfinder + micro-metadata label signaling authentic raw camera / real case-study receipt"
+          },
+          "compact_glass_lock_badge": {
+            "code": "S18d",
+            "maps_to": "floating_pill_badge_micro",
+            "spec": "Compact dark frosted pill badge locking a concise takeaway or metric unit without blocking A-roll posture"
+          }
         }
       }
     },
     "content_genre_rotation_matrix": {
       "zdepth_flagship_personal_brand": {
-        "primary_groups": ["G1_lead_sub", "G3_spatial_shoulder_arc"],
-        "support_groups": ["G4_ui_micro_labels", "G2_quiet_bottom"],
+        "primary_groups": [
+          "G1_lead_sub",
+          "G3_spatial_shoulder_arc"
+        ],
+        "support_groups": [
+          "G4_ui_micro_labels",
+          "G2_quiet_bottom"
+        ],
         "rotation_recipe": "Open with 2.5D Hero + G1 (s01/s04/s09); shift to G3 (s14/s15/s16) on asymmetric body beats; use G4 (s18_active_dim_step_pills) on 3-step frameworks; drop to quiet G2 (s10/s12) on pure A-roll breath."
       },
       "tech_ai_saas_walkthrough": {
-        "primary_groups": ["G4_ui_micro_labels", "G1_lead_sub"],
-        "support_groups": ["G3_spatial_shoulder_arc", "G2_quiet_bottom"],
+        "primary_groups": [
+          "G4_ui_micro_labels",
+          "G1_lead_sub"
+        ],
+        "support_groups": [
+          "G3_spatial_shoulder_arc",
+          "G2_quiet_bottom"
+        ],
         "rotation_recipe": "Anchor architecture/step beats with G4 (s18_typewriter_tech_tag, s18_active_dim_step_pills at 46% dim); pair key theses with G1 (s01/s03); use G2 s10 fixed-slot captions during fast spoken explanations."
       },
       "sales_case_study_proof": {
-        "primary_groups": ["G4_ui_micro_labels", "G3_spatial_shoulder_arc"],
-        "support_groups": ["G1_lead_sub", "G2_quiet_bottom"],
+        "primary_groups": [
+          "G4_ui_micro_labels",
+          "G3_spatial_shoulder_arc"
+        ],
+        "support_groups": [
+          "G1_lead_sub",
+          "G2_quiet_bottom"
+        ],
         "rotation_recipe": "Stamp authentic plates with G4 viewfinder_raw_card / compact_glass_lock_badge; punch contrasts with G3 s15_tilted_counter_cluster (-6f pre-lead) and G1 s02/s06; keep pure trust CTA on G2 s11."
       },
       "intellectual_essay_and_story": {
-        "primary_groups": ["G2_quiet_bottom", "G1_lead_sub"],
-        "support_groups": ["G3_spatial_shoulder_arc"],
+        "primary_groups": [
+          "G2_quiet_bottom",
+          "G1_lead_sub"
+        ],
+        "support_groups": [
+          "G3_spatial_shoulder_arc"
+        ],
         "rotation_recipe": "Prioritize G2 s12_minimal_1line_quiet and clean room-tone silence; punctuate thesis turns sparingly with G1 s04/s05/s08 or a single G3 s14_shoulder_callout."
       },
       "anti_clutter_mutex_rules": [
@@ -228,392 +459,1208 @@
     "dviet_wall_microword_pop": {
       "base_fps": 60,
       "track_tier": "V7_V8",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Expand", "Contrast", "Proof"],
-      "preferred_industries": ["personal_brand", "tech_saas", "ecom", "education"],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Contrast",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "ecom",
+        "education"
+      ],
       "shutter_override": true,
       "shutter_angle": 180,
       "lowercase_kiss_line_height": 0.78,
       "min_scale_ratio": 2.6,
       "scale_keyframes": [
-        { "frame": 0, "value": 86.0, "out_inf": 0.18 },
-        { "frame": 6, "value": 102.5, "type": "Continuous" },
-        { "frame": 11, "value": 100.0, "in_inf": 0.80 }
+        {
+          "frame": 0,
+          "value": 86.0,
+          "out_inf": 0.18
+        },
+        {
+          "frame": 6,
+          "value": 102.5,
+          "type": "Continuous"
+        },
+        {
+          "frame": 11,
+          "value": 100.0,
+          "in_inf": 0.8
+        }
       ],
-      "mutex_with": ["checklist_audit_card", "versus_split_card"],
-      "nfc_guardrails": { "padding_top_em": 0.30, "line_height": 0.78, "grapheme_cluster_safe": true }
+      "mutex_with": [
+        "checklist_audit_card",
+        "versus_split_card"
+      ],
+      "nfc_guardrails": {
+        "padding_top_em": 0.3,
+        "line_height": 0.78,
+        "grapheme_cluster_safe": true
+      }
     },
     "overshoot_spring_pop": {
       "base_fps": 30,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Proof", "Contrast"],
-      "preferred_industries": ["ecom", "tech_saas", "personal_brand"],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "ecom",
+        "tech_saas",
+        "personal_brand"
+      ],
       "shutter_override": true,
       "shutter_angle": 180,
       "mutex_with": [],
-      "nfc_guardrails": { "padding_top_em": 0.30, "line_height": 1.25 },
+      "nfc_guardrails": {
+        "padding_top_em": 0.3,
+        "line_height": 1.25
+      },
       "scale_keyframes": [
-        { "frame": 0, "value": 0.0, "out_inf": 0.20 },
-        { "frame": 5, "value": 108.0, "type": "Continuous" },
-        { "frame": 9, "value": 97.0, "type": "Continuous" },
-        { "frame": 12, "value": 100.0, "in_inf": 0.75 }
+        {
+          "frame": 0,
+          "value": 0.0,
+          "out_inf": 0.2
+        },
+        {
+          "frame": 5,
+          "value": 108.0,
+          "type": "Continuous"
+        },
+        {
+          "frame": 9,
+          "value": 97.0,
+          "type": "Continuous"
+        },
+        {
+          "frame": 12,
+          "value": 100.0,
+          "in_inf": 0.75
+        }
       ]
     },
     "per_word_stagger": {
       "base_fps": 30,
       "track_tier": "V8",
-      "allowed_roles": ["Body", "Hook"],
-      "allowed_modes": ["Expand", "Proof"],
-      "preferred_industries": ["personal_brand", "education", "tech_saas"],
+      "allowed_roles": [
+        "Body",
+        "Hook"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "education",
+        "tech_saas"
+      ],
       "stagger_frames": 3,
       "word_dur_frames": 8,
-      "pos_y_offset_px": [36, 0],
-      "scale": [94.0, 101.0, 100.0],
+      "pos_y_offset_px": [
+        36,
+        0
+      ],
+      "scale": [
+        94.0,
+        101.0,
+        100.0
+      ],
       "mutex_with": [],
-      "nfc_guardrails": { "grapheme_safe": true, "word_spacing_em": 0.25, "max_word_scale_pct": 100.0, "word_gap_doc": "v7.9.0: clamp every per-word scale key to max_word_scale_pct (the 101 overshoot eats the 0.25 em word gap; motion_gate.check_word_gaps)" }
+      "nfc_guardrails": {
+        "grapheme_safe": true,
+        "word_spacing_em": 0.25,
+        "max_word_scale_pct": 100.0,
+        "word_gap_doc": "v7.9.0: clamp every per-word scale key to max_word_scale_pct (the 101 overshoot eats the 0.25 em word gap; motion_gate.check_word_gaps)"
+      }
     },
     "mask_line_wipe": {
       "base_fps": 30,
       "track_tier": "V8",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Expand", "Proof"],
-      "preferred_industries": ["tech_saas", "real_estate", "beauty_spa", "education"],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "real_estate",
+        "beauty_spa",
+        "education"
+      ],
       "shutter_override": true,
       "shutter_angle": 180,
-      "pos_y_offset_px": [110, 0],
+      "pos_y_offset_px": [
+        110,
+        0
+      ],
       "frames": 12,
       "in_inf": 0.82,
       "out_inf": 0.15,
-      "mutex_with": ["curved_arc"],
-      "nfc_guardrails": { "padding_top_em": 0.30, "line_height": 1.25 }
+      "mutex_with": [
+        "curved_arc"
+      ],
+      "nfc_guardrails": {
+        "padding_top_em": 0.3,
+        "line_height": 1.25
+      }
     },
     "gaussian_deblur_in": {
       "base_fps": 30,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Expand"],
-      "preferred_industries": ["beauty_spa", "personal_brand", "real_estate"],
-      "gaussian_blur": [20.0, 0.0],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Expand"
+      ],
+      "preferred_industries": [
+        "beauty_spa",
+        "personal_brand",
+        "real_estate"
+      ],
+      "gaussian_blur": [
+        20.0,
+        0.0
+      ],
       "repeat_edge": true,
-      "scale": [106.0, 100.0],
-      "opacity": [10.0, 100.0],
+      "scale": [
+        106.0,
+        100.0
+      ],
+      "opacity": [
+        10.0,
+        100.0
+      ],
       "frames": 10,
       "mutex_with": [],
-      "nfc_guardrails": { "max_blur_px": 20.0 },
-      "entrance_word_spacing": {"helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)", "reference_font_px": 84, "natural_gap_em": 0.23, "word_spacing_em": [0.4962, 0.02], "filmcraft_tracking_per_mille": [248.1, 10.0], "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes."}
+      "nfc_guardrails": {
+        "max_blur_px": 20.0
+      },
+      "entrance_word_spacing": {
+        "helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)",
+        "reference_font_px": 84,
+        "natural_gap_em": 0.23,
+        "word_spacing_em": [
+          0.4962,
+          0.02
+        ],
+        "filmcraft_tracking_per_mille": [
+          248.1,
+          10.0
+        ],
+        "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes."
+      }
     },
     "tracking_expand": {
       "base_fps": 30,
       "track_tier": "V7",
-      "allowed_roles": ["CTA", "Hook", "Body"],
-      "allowed_modes": ["Expand"],
-      "preferred_industries": ["real_estate", "beauty_spa", "education"],
-      "tracking_em": [-0.04, 0.14],
-      "scale": [98.0, 100.0],
+      "allowed_roles": [
+        "CTA",
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Expand"
+      ],
+      "preferred_industries": [
+        "real_estate",
+        "beauty_spa",
+        "education"
+      ],
+      "tracking_em": [
+        -0.04,
+        0.14
+      ],
+      "scale": [
+        98.0,
+        100.0
+      ],
       "frames": 16,
-      "mutex_with": ["script_font"],
-      "nfc_guardrails": { "max_tracking_em": 0.18, "forbid_script": true }
+      "mutex_with": [
+        "script_font"
+      ],
+      "nfc_guardrails": {
+        "max_tracking_em": 0.18,
+        "forbid_script": true
+      }
     },
     "turbulent_organic_jitter": {
       "base_fps": 30,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Contrast"],
-      "preferred_industries": ["ecom", "personal_brand", "tech_saas"],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "ecom",
+        "personal_brand",
+        "tech_saas"
+      ],
       "amp_x_px": 4,
       "amp_y_px": 2,
       "amp_rot_deg": 1.2,
       "frames": 9,
       "mutex_with": [],
-      "nfc_guardrails": { "max_amp_y_px": 2, "max_rot_deg": 1.2 }
+      "nfc_guardrails": {
+        "max_amp_y_px": 2,
+        "max_rot_deg": 1.2
+      }
     },
     "optical_halation": {
       "base_fps": 30,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Proof", "Expand"],
-      "preferred_industries": ["tech_saas", "personal_brand", "beauty_spa"],
-      "bloom_blur_px": [32.0, 12.0],
-      "bloom_opacity_pct": [0.0, 85.0, 22.0],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "personal_brand",
+        "beauty_spa"
+      ],
+      "bloom_blur_px": [
+        32.0,
+        12.0
+      ],
+      "bloom_opacity_pct": [
+        0.0,
+        85.0,
+        22.0
+      ],
       "frames": 12,
       "mutex_with": [],
-      "nfc_guardrails": { "max_end_bloom_opacity_pct": 22.0 }
+      "nfc_guardrails": {
+        "max_end_bloom_opacity_pct": 22.0
+      }
     },
     "stacked_hollow_echo": {
       "base_fps": 30,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Contrast", "Proof"],
-      "preferred_industries": ["ecom", "personal_brand", "tech_saas"],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Contrast",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "ecom",
+        "personal_brand",
+        "tech_saas"
+      ],
       "echo_offset_y_px": 42,
       "stroke_width_px": 2.0,
       "frames": 10,
-      "mutex_with": ["stack3_feather"],
-      "nfc_guardrails": { "max_stroke_width_px": 2.0 }
+      "mutex_with": [
+        "stack3_feather"
+      ],
+      "nfc_guardrails": {
+        "max_stroke_width_px": 2.0
+      }
     },
     "glitch_rgb_split": {
       "base_fps": 30,
       "track_tier": "V7",
-      "allowed_roles": ["Body", "Hook"],
-      "allowed_modes": ["Contrast"],
-      "preferred_industries": ["tech_saas", "ecom"],
-      "rgb_offset_x_px": [14, -10, 5, 0],
+      "allowed_roles": [
+        "Body",
+        "Hook"
+      ],
+      "allowed_modes": [
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "ecom"
+      ],
+      "rgb_offset_x_px": [
+        14,
+        -10,
+        5,
+        0
+      ],
       "frames": 6,
-      "mutex_with": ["flash_out_4f"],
-      "nfc_guardrails": { "horizontal_only": true, "max_dx_px": 14 }
+      "mutex_with": [
+        "flash_out_4f"
+      ],
+      "nfc_guardrails": {
+        "horizontal_only": true,
+        "max_dx_px": 14
+      }
     },
     "behind_subject_z_depth": {
       "base_fps": 30,
       "track_tier": "V2",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Expand", "Contrast"],
-      "preferred_industries": ["personal_brand", "real_estate"],
-      "occlusion_ratio": [0.30, 0.50],
-      "pos_x_offset_px": [-90, 0],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "real_estate"
+      ],
+      "occlusion_ratio": [
+        0.3,
+        0.5
+      ],
+      "pos_x_offset_px": [
+        -90,
+        0
+      ],
       "frames": 12,
-      "mutex_with": ["dual_polarity_card", "blend_overlay", "drop_shadow_when_blend_nonzero"],
-      "nfc_guardrails": { "max_occlusion_ratio": 0.50 }
+      "mutex_with": [
+        "dual_polarity_card",
+        "blend_overlay",
+        "drop_shadow_when_blend_nonzero"
+      ],
+      "nfc_guardrails": {
+        "max_occlusion_ratio": 0.5
+      }
     },
     "typewriter_cursor": {
       "base_fps": 30,
       "track_tier": "V8",
-      "allowed_roles": ["Body", "CTA"],
-      "allowed_modes": ["Proof", "Expand"],
-      "preferred_industries": ["tech_saas", "education"],
+      "allowed_roles": [
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "education"
+      ],
       "graphemes_per_frame": 1.5,
       "cursor_blink_frames": 8,
       "mutex_with": [],
-      "nfc_guardrails": { "grapheme_cluster_safe": true }
+      "nfc_guardrails": {
+        "grapheme_cluster_safe": true
+      }
     },
     "cross_cut_persistence": {
       "base_fps": 30,
       "track_tier": "V8",
-      "allowed_roles": ["Body"],
-      "allowed_modes": ["Expand", "Proof"],
-      "preferred_industries": ["personal_brand", "tech_saas", "education"],
+      "allowed_roles": [
+        "Body"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "education"
+      ],
       "pre_cut_frames": -6,
       "post_cut_frames": 12,
       "scrim_alpha_pct": 40,
       "mutex_with": [],
-      "nfc_guardrails": { "require_dark_scrim_over_broll": true }
+      "nfc_guardrails": {
+        "require_dark_scrim_over_broll": true
+      }
     },
     "dviet_bridge_anchor": {
       "base_fps": 60,
       "track_tier": "V8",
-      "allowed_roles": ["Body", "Hook"],
-      "allowed_modes": ["Expand", "Contrast"],
-      "preferred_industries": ["personal_brand", "tech_saas", "education"],
+      "allowed_roles": [
+        "Body",
+        "Hook"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "education"
+      ],
       "anchor_track": "V7",
       "keyword_swap_delay_frames": 6,
       "mutex_with": [],
-      "nfc_guardrails": { "grapheme_safe": true }
+      "nfc_guardrails": {
+        "grapheme_safe": true
+      }
     },
     "dviet_word_push_up": {
       "base_fps": 60,
       "track_tier": "V8",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Proof", "Expand"],
-      "preferred_industries": ["personal_brand", "ecom", "beauty_spa"],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "ecom",
+        "beauty_spa"
+      ],
       "frames": 4,
       "anchor_push_y_px": -25,
       "mutex_with": [],
-      "nfc_guardrails": { "padding_top_em": 0.30 }
+      "nfc_guardrails": {
+        "padding_top_em": 0.3
+      }
     },
     "xuanart_blur_amber_glow": {
       "base_fps": 60,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Proof", "Expand"],
-      "preferred_industries": ["tech_saas", "ecom", "personal_brand"],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "ecom",
+        "personal_brand"
+      ],
       "frames": 18,
       "glow_color": "#FFB830",
       "lowercase_tight_tracking_em": -0.03,
-      "mutex_with": ["flash_out_4f"],
-      "nfc_guardrails": { "max_blur_px": 20.0 },
-      "entrance_word_spacing": {"helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)", "reference_font_px": 84, "natural_gap_em": 0.17, "word_spacing_em": [0.5562, 0.08], "filmcraft_tracking_per_mille": [278.1, 40.0], "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. xuanart_blur_amber_glow documents its blur only by nfc_guardrails.max_blur_px (20): the spacing guards that worst case. Its lowercase_tight_tracking_em (-0.03) lands twice inside a word gap, so the resting gap is 0.23 - 0.06 = 0.17 em."}
+      "mutex_with": [
+        "flash_out_4f"
+      ],
+      "nfc_guardrails": {
+        "max_blur_px": 20.0
+      },
+      "entrance_word_spacing": {
+        "helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)",
+        "reference_font_px": 84,
+        "natural_gap_em": 0.17,
+        "word_spacing_em": [
+          0.5562,
+          0.08
+        ],
+        "filmcraft_tracking_per_mille": [
+          278.1,
+          40.0
+        ],
+        "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. xuanart_blur_amber_glow documents its blur only by nfc_guardrails.max_blur_px (20): the spacing guards that worst case. Its lowercase_tight_tracking_em (-0.03) lands twice inside a word gap, so the resting gap is 0.23 - 0.06 = 0.17 em."
+      }
     },
     "xuanart_rgb_chromatic_pulse": {
       "base_fps": 60,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Contrast"],
-      "preferred_industries": ["tech_saas", "ecom"],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "ecom"
+      ],
       "frames": 14,
       "rgb_split_px": 10,
-      "mutex_with": ["flash_out_4f"],
-      "nfc_guardrails": { "horizontal_only": true, "max_dx_px": 14 }
+      "mutex_with": [
+        "flash_out_4f"
+      ],
+      "nfc_guardrails": {
+        "horizontal_only": true,
+        "max_dx_px": 14
+      }
     },
     "xuanart_corner_bracket_wipe": {
       "base_fps": 60,
       "track_tier": "V8",
-      "allowed_roles": ["Body", "CTA"],
-      "allowed_modes": ["Proof", "Contrast"],
-      "preferred_industries": ["tech_saas", "education", "ecom"],
+      "allowed_roles": [
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "education",
+        "ecom"
+      ],
       "wipe_frames": 6,
       "hold_frames": 18,
       "bracket_style": "corner_4",
-      "mutex_with": ["curved_arc"],
-      "nfc_guardrails": { "padding_top_em": 0.30 }
+      "mutex_with": [
+        "curved_arc"
+      ],
+      "nfc_guardrails": {
+        "padding_top_em": 0.3
+      }
     },
     "xuanart_editorial_right_autocontrast": {
       "base_fps": 60,
       "track_tier": "V8",
-      "allowed_roles": ["Body", "Expand"],
-      "allowed_modes": ["Expand", "Contrast"],
-      "preferred_industries": ["personal_brand", "beauty_spa", "real_estate", "education"],
+      "allowed_roles": [
+        "Body",
+        "Expand"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "beauty_spa",
+        "real_estate",
+        "education"
+      ],
       "anchor_zone": "right_third_shoulder",
       "auto_contrast_luma_threshold": 145,
       "keyword_accent_color": "#FF4D5E",
       "mutex_with": [],
-      "nfc_guardrails": { "line_height": 1.25 }
+      "nfc_guardrails": {
+        "line_height": 1.25
+      }
     },
     "va_fam01_baseline_mask_slide": {
-      "source_presets": ["#1 Minimal Style", "#3 Clear Green", "#9 Fresh Simple", "#10 Wave"],
+      "source_presets": [
+        "#1 Minimal Style",
+        "#3 Clear Green",
+        "#9 Fresh Simple",
+        "#10 Wave"
+      ],
       "base_fps": 60,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Expand", "Proof"],
-      "preferred_industries": ["personal_brand", "tech_saas", "ecom", "beauty_spa"],
-      "pos_y_offset_px": [58, 0],
-      "gaussian_blur": [16.0, 0.0],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "ecom",
+        "beauty_spa"
+      ],
+      "pos_y_offset_px": [
+        58,
+        0
+      ],
+      "gaussian_blur": [
+        16.0,
+        0.0
+      ],
       "crop_bottom_baseline": true,
       "optional_sine_wave_warp": true,
       "frames": 22,
       "mutex_with": [],
-      "nfc_guardrails": { "padding_top_em": 0.30, "line_height": 1.25 },
-      "entrance_word_spacing": {"helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)", "reference_font_px": 84, "natural_gap_em": 0.23, "word_spacing_em": [0.401, 0.02], "filmcraft_tracking_per_mille": [200.5, 10.0], "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. PIL twin: vietanh_35_typography_engine.render_va_fam01_baseline_mask_slide (word_gap_guard)."}
+      "nfc_guardrails": {
+        "padding_top_em": 0.3,
+        "line_height": 1.25
+      },
+      "entrance_word_spacing": {
+        "helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)",
+        "reference_font_px": 84,
+        "natural_gap_em": 0.23,
+        "word_spacing_em": [
+          0.401,
+          0.02
+        ],
+        "filmcraft_tracking_per_mille": [
+          200.5,
+          10.0
+        ],
+        "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. PIL twin: vietanh_35_typography_engine.render_va_fam01_baseline_mask_slide (word_gap_guard)."
+      }
     },
     "va_fam02_diagonal_rotation_whip": {
-      "source_presets": ["#2 Orange", "#26 Speed Up"],
+      "source_presets": [
+        "#2 Orange",
+        "#26 Speed Up"
+      ],
       "base_fps": 60,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Contrast", "Proof"],
-      "preferred_industries": ["ecom", "tech_saas", "personal_brand"],
-      "scale_keyframes": [148.0, 96.0, 100.0],
-      "rotation_deg": [-20.0, 1.5, 0.0],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Contrast",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "ecom",
+        "tech_saas",
+        "personal_brand"
+      ],
+      "scale_keyframes": [
+        148.0,
+        96.0,
+        100.0
+      ],
+      "rotation_deg": [
+        -20.0,
+        1.5,
+        0.0
+      ],
       "shutter_angle": 270,
       "hdr_glow_color": "#FF5E1A",
       "frames": 22,
       "mutex_with": [],
-      "nfc_guardrails": { "padding_top_em": 0.30 },
-      "gaussian_blur": [18.0, 0.0],
-      "entrance_word_spacing": {"helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)", "reference_font_px": 84, "natural_gap_em": 0.23, "word_spacing_em": [0.4486, 0.02], "filmcraft_tracking_per_mille": [224.3, 10.0], "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. PIL twin: vietanh_35_typography_engine.render_va_fam02_diagonal_rotation_whip orange_whip (word_gap_guard; the blur follows the 148% scale, so the PIL guard uses blur / min(scale, 1)). gaussian_blur = the orange_whip text blur 18 -> 0 (code value)."}
+      "nfc_guardrails": {
+        "padding_top_em": 0.3
+      },
+      "gaussian_blur": [
+        18.0,
+        0.0
+      ],
+      "entrance_word_spacing": {
+        "helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)",
+        "reference_font_px": 84,
+        "natural_gap_em": 0.23,
+        "word_spacing_em": [
+          0.4486,
+          0.02
+        ],
+        "filmcraft_tracking_per_mille": [
+          224.3,
+          10.0
+        ],
+        "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. PIL twin: vietanh_35_typography_engine.render_va_fam02_diagonal_rotation_whip orange_whip (word_gap_guard; the blur follows the 148% scale, so the PIL guard uses blur / min(scale, 1)). gaussian_blur = the orange_whip text blur 18 -> 0 (code value)."
+      }
     },
     "va_fam03_center_cursor_bars_expand": {
-      "source_presets": ["#4 Text Focused"],
+      "source_presets": [
+        "#4 Text Focused"
+      ],
       "base_fps": 60,
       "track_tier": "V8",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Proof", "Expand"],
-      "preferred_industries": ["tech_saas", "education", "personal_brand"],
-      "crop_left_right_pct": [50.0, 0.0],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "education",
+        "personal_brand"
+      ],
+      "crop_left_right_pct": [
+        50.0,
+        0.0
+      ],
       "cursor_bar_color": "#38BDF8",
-      "pin_circles": ["top_left", "bottom_right"],
+      "pin_circles": [
+        "top_left",
+        "bottom_right"
+      ],
       "frames": 24,
       "mutex_with": [],
-      "nfc_guardrails": { "padding_top_em": 0.30 }
+      "nfc_guardrails": {
+        "padding_top_em": 0.3
+      }
     },
     "va_fam04_vertical_passthrough_crossover": {
-      "source_presets": ["#5 Modern Vibrant"],
+      "source_presets": [
+        "#5 Modern Vibrant"
+      ],
       "base_fps": 60,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Contrast", "Expand"],
-      "preferred_industries": ["tech_saas", "personal_brand", "ecom"],
-      "top_line_y_swap_px": [42, 0],
-      "bottom_line_y_swap_px": [-42, 0],
-      "gaussian_blur": [22.0, 0.0],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Contrast",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "personal_brand",
+        "ecom"
+      ],
+      "top_line_y_swap_px": [
+        42,
+        0
+      ],
+      "bottom_line_y_swap_px": [
+        -42,
+        0
+      ],
+      "gaussian_blur": [
+        22.0,
+        0.0
+      ],
       "frames": 25,
       "mutex_with": [],
-      "nfc_guardrails": { "line_height": 1.25 },
-      "entrance_word_spacing": {"helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)", "reference_font_px": 84, "natural_gap_em": 0.23, "word_spacing_em": [0.5439, 0.02], "filmcraft_tracking_per_mille": [271.95, 10.0], "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. PIL twin: vietanh_35_typography_engine.render_va_fam04_vertical_passthrough_crossover (word_gap_guard)."}
+      "nfc_guardrails": {
+        "line_height": 1.25
+      },
+      "entrance_word_spacing": {
+        "helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)",
+        "reference_font_px": 84,
+        "natural_gap_em": 0.23,
+        "word_spacing_em": [
+          0.5439,
+          0.02
+        ],
+        "filmcraft_tracking_per_mille": [
+          271.95,
+          10.0
+        ],
+        "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. PIL twin: vietanh_35_typography_engine.render_va_fam04_vertical_passthrough_crossover (word_gap_guard)."
+      }
     },
     "va_fam05_soft_wipe_glow_watermark": {
-      "source_presets": ["#6 Soft Motion", "#19 Simple Type", "#20 Bright Silver", "#32 MONEY $100"],
+      "source_presets": [
+        "#6 Soft Motion",
+        "#19 Simple Type",
+        "#20 Bright Silver",
+        "#32 MONEY $100"
+      ],
       "base_fps": 60,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Proof", "Expand"],
-      "preferred_industries": ["ecom", "real_estate", "personal_brand", "tech_saas"],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "ecom",
+        "real_estate",
+        "personal_brand",
+        "tech_saas"
+      ],
       "wipe_angle_deg": -90,
       "feather_px": 135,
       "background_watermark_opacity": 0.14,
       "frames": 26,
       "mutex_with": [],
-      "nfc_guardrails": { "padding_top_em": 0.30 },
-      "gaussian_blur": [18.0, 2.5],
-      "entrance_word_spacing": {"helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)", "reference_font_px": 84, "natural_gap_em": 0.23, "word_spacing_em": [0.4486, 0.0796], "filmcraft_tracking_per_mille": [224.3, 39.8], "doc": "v7.9.0 repair (user decision 2026-11-26): keep the soft wipe and its glowing blurred leading edge, but the blurred copy eases from sigma 18 to a resting sigma 2.5 as the wipe lands (it stayed at sigma 18 under the text at 35 % and merged the words on every frame), and the word spacing widens with that sigma so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; at rest it keeps the spacing of the 2.5 px halo. gaussian_blur = [wipe start, rest] sigma (code: FAM05_HALO_REST_SIGMA). PIL twin: vietanh_35_typography_engine.render_va_fam05_soft_wipe_glow_watermark (word_gap_guard)."}
+      "nfc_guardrails": {
+        "padding_top_em": 0.3
+      },
+      "gaussian_blur": [
+        18.0,
+        2.5
+      ],
+      "entrance_word_spacing": {
+        "helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)",
+        "reference_font_px": 84,
+        "natural_gap_em": 0.23,
+        "word_spacing_em": [
+          0.4486,
+          0.0796
+        ],
+        "filmcraft_tracking_per_mille": [
+          224.3,
+          39.8
+        ],
+        "doc": "v7.9.0 repair (user decision 2026-11-26): keep the soft wipe and its glowing blurred leading edge, but the blurred copy eases from sigma 18 to a resting sigma 2.5 as the wipe lands (it stayed at sigma 18 under the text at 35 % and merged the words on every frame), and the word spacing widens with that sigma so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; at rest it keeps the spacing of the 2.5 px halo. gaussian_blur = [wipe start, rest] sigma (code: FAM05_HALO_REST_SIGMA). PIL twin: vietanh_35_typography_engine.render_va_fam05_soft_wipe_glow_watermark (word_gap_guard)."
+      }
     },
     "va_fam06_overlapping_character_rollout": {
-      "source_presets": ["#15 Subtitles", "#16 Movement Fluid", "#22 Create Freely", "#23 Stay stunning", "#24 Made Simple", "#27 Edit Customize Presets", "#28 Text Spotlight", "#34 THE ESSENTIAL", "#35 Instant upgrades"],
+      "source_presets": [
+        "#15 Subtitles",
+        "#16 Movement Fluid",
+        "#22 Create Freely",
+        "#23 Stay stunning",
+        "#24 Made Simple",
+        "#27 Edit Customize Presets",
+        "#28 Text Spotlight",
+        "#34 THE ESSENTIAL",
+        "#35 Instant upgrades"
+      ],
       "base_fps": 60,
       "track_tier": "V8",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Expand", "Proof", "Contrast"],
-      "preferred_industries": ["personal_brand", "tech_saas", "ecom", "education", "beauty_spa"],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Proof",
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "ecom",
+        "education",
+        "beauty_spa"
+      ],
       "char_slide_from_left_px": -34,
       "char_stagger_sec": 0.032,
       "char_dur_sec": 0.16,
       "full_opacity_at_progress": 0.38,
       "mutex_with": [],
-      "nfc_guardrails": { "grapheme_cluster_safe": true }
+      "nfc_guardrails": {
+        "grapheme_cluster_safe": true
+      }
     },
     "va_fam07_boundary_first_interleaved_unfold": {
-      "source_presets": ["#17 Next Chapter", "#25 Clean style", "#33 fresh / MINT"],
+      "source_presets": [
+        "#17 Next Chapter",
+        "#25 Clean style",
+        "#33 fresh / MINT"
+      ],
       "base_fps": 60,
       "track_tier": "V8",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Expand", "Contrast"],
-      "preferred_industries": ["personal_brand", "beauty_spa", "tech_saas"],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "beauty_spa",
+        "tech_saas"
+      ],
       "order_mode": "outer_boundaries_to_center",
       "inward_pinch_px": 24,
       "frames": 23,
       "mutex_with": [],
-      "nfc_guardrails": { "grapheme_cluster_safe": true }
+      "nfc_guardrails": {
+        "grapheme_cluster_safe": true
+      }
     },
     "va_fam08_bottom_anchored_stepup_color_lerp": {
-      "source_presets": ["#7 Central Focus", "#11 Fully Customizable", "#18 New Creative Today", "#21 New Creative Underline"],
+      "source_presets": [
+        "#7 Central Focus",
+        "#11 Fully Customizable",
+        "#18 New Creative Today",
+        "#21 New Creative Underline"
+      ],
       "base_fps": 60,
       "track_tier": "V8",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Expand", "Proof"],
-      "preferred_industries": ["personal_brand", "tech_saas", "education"],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "education"
+      ],
       "anchor_point": "bottom_center",
-      "scale_range_pct": [38.0, 100.0],
-      "step_up_dy_px": [16, 0],
-      "tint_lerp_rgb": ["#9E3814", "#FFFFFF"],
+      "scale_range_pct": [
+        38.0,
+        100.0
+      ],
+      "step_up_dy_px": [
+        16,
+        0
+      ],
+      "tint_lerp_rgb": [
+        "#9E3814",
+        "#FFFFFF"
+      ],
       "mutex_with": [],
-      "nfc_guardrails": { "grapheme_cluster_safe": true }
+      "nfc_guardrails": {
+        "grapheme_cluster_safe": true
+      }
     },
     "va_fam09_error_strikethrough_and_golden_bokeh": {
-      "source_presets": ["#8 Error", "#12 Colorful Text", "#13 VHS", "#14 Premium Text"],
+      "source_presets": [
+        "#8 Error",
+        "#12 Colorful Text",
+        "#13 VHS",
+        "#14 Premium Text"
+      ],
       "base_fps": 60,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body"],
-      "allowed_modes": ["Contrast", "Proof"],
-      "preferred_industries": ["tech_saas", "ecom", "personal_brand"],
+      "allowed_roles": [
+        "Hook",
+        "Body"
+      ],
+      "allowed_modes": [
+        "Contrast",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "ecom",
+        "personal_brand"
+      ],
       "phase1_white_deblur_sec": 0.28,
       "phase2_red_laser_strikethrough_sec": 0.28,
       "golden_bokeh_morph_dilation_px": 22,
       "mutex_with": [],
-      "nfc_guardrails": { "padding_top_em": 0.30 },
-      "gaussian_blur": [20.0, 0.0],
+      "nfc_guardrails": {
+        "padding_top_em": 0.3
+      },
+      "gaussian_blur": [
+        20.0,
+        0.0
+      ],
       "frames": 17,
-      "entrance_word_spacing": {"helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)", "reference_font_px": 84, "natural_gap_em": 0.23, "word_spacing_em": [0.4962, 0.02], "filmcraft_tracking_per_mille": [248.1, 10.0], "engine_spread_px": 58.0, "engine_word_spacing_em": [1.401, 0.02], "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. PIL twins (word_gap_guard): vietanh_35_typography_engine.render_va_fam09_error_neon_strikethrough and render_va_fam09_golden_bokeh_collapse. gaussian_blur / frames = the #8 Error phase-1 text de-blur 20 -> 0 over 0.28 s (17 frames at 60 fps). engine_spread_px / engine_word_spacing_em = the #14 golden bokeh: dilate radius 22 + 2 x sigma 18 at its first frame (the gain pushes the visible edge ~2 sigma out), the helper's spacing for that spread -> rest."}
+      "entrance_word_spacing": {
+        "helper": "motion_gate.entrance_word_spacing_em(blur_px, min(scale, 1), font_px, natural_gap_em)",
+        "reference_font_px": 84,
+        "natural_gap_em": 0.23,
+        "word_spacing_em": [
+          0.4962,
+          0.02
+        ],
+        "filmcraft_tracking_per_mille": [
+          248.1,
+          10.0
+        ],
+        "engine_spread_px": 58.0,
+        "engine_word_spacing_em": [
+          1.401,
+          0.02
+        ],
+        "doc": "v7.9.0 (user decision 2026-11-26): keep the blur, widen the word spacing with it so check_word_gaps (>= 0.25 em after 2 x sigma) holds on every frame; it eases back to the resting spacing exactly as the blur reaches 0 (same keys and easing as the blur). Web plates: CSS word-spacing; FilmCraft: tracking keys (typography_composer.apply_entrance_word_spacing). Values scale with the font: recompute with the helper for other sizes. PIL twins (word_gap_guard): vietanh_35_typography_engine.render_va_fam09_error_neon_strikethrough and render_va_fam09_golden_bokeh_collapse. gaussian_blur / frames = the #8 Error phase-1 text de-blur 20 -> 0 over 0.28 s (17 frames at 60 fps). engine_spread_px / engine_word_spacing_em = the #14 golden bokeh: dilate radius 22 + 2 x sigma 18 at its first frame (the gain pushes the visible edge ~2 sigma out), the helper's spacing for that spread -> rest."
+      }
     },
     "va_fam10_3d_swivel_and_horizon_gradient_rise": {
-      "source_presets": ["#29 Energy Rising", "#30 Dynamic Rotating", "#31 Future Digital"],
+      "source_presets": [
+        "#29 Energy Rising",
+        "#30 Dynamic Rotating",
+        "#31 Future Digital"
+      ],
       "base_fps": 60,
       "track_tier": "V7",
-      "allowed_roles": ["Hook", "Body", "CTA"],
-      "allowed_modes": ["Proof", "Expand"],
-      "preferred_industries": ["tech_saas", "ecom", "personal_brand", "real_estate"],
-      "swivel_y_deg": [-90.0, 0.0],
-      "vertical_horizon_gradient": ["#FFA500", "#DC3700", "#180600"],
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "tech_saas",
+        "ecom",
+        "personal_brand",
+        "real_estate"
+      ],
+      "swivel_y_deg": [
+        -90.0,
+        0.0
+      ],
+      "vertical_horizon_gradient": [
+        "#FFA500",
+        "#DC3700",
+        "#180600"
+      ],
       "mutex_with": [],
-      "nfc_guardrails": { "grapheme_cluster_safe": true }
+      "nfc_guardrails": {
+        "grapheme_cluster_safe": true
+      }
+    },
+    "player3_aircushion_zdepth_settle": {
+      "base_fps": 60,
+      "track_tier": "V2_Z1_BEHIND_SUBJECT",
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "CTA"
+      ],
+      "allowed_modes": [
+        "Expand",
+        "Proof",
+        "Contrast"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "beauty_spa",
+        "real_estate"
+      ],
+      "frames": 18,
+      "vertical_svg_blur_px": [
+        22.0,
+        0.0
+      ],
+      "swash_delay_frames": 9,
+      "swash_rot_deg": -5.5,
+      "bottom_linear_alpha_mask": "linear-gradient(180deg, #000 0%, #000 66%, rgba(0,0,0,0.12) 100%)",
+      "mutex_with": [],
+      "nfc_guardrails": {
+        "padding_top_em": 0.28,
+        "line_height": 0.8,
+        "stroke_px": 0
+      }
+    },
+    "horiz_motion_blur_invert_glide": {
+      "base_fps": 60,
+      "track_tier": "V7_BLEND_INVERT",
+      "allowed_roles": [
+        "Hook",
+        "Body",
+        "Contrast"
+      ],
+      "allowed_modes": [
+        "Contrast",
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "ecom"
+      ],
+      "frames": 15,
+      "pos_x_offset_px": [
+        -44,
+        0
+      ],
+      "horiz_svg_blur_std_dev": [
+        "36,0",
+        "0,0"
+      ],
+      "easing": "cubic-bezier(0.16, 1.0, 0.3, 1.0)",
+      "recommended_blend_modes": [
+        "difference",
+        "exclusion",
+        "overlay_guarded"
+      ],
+      "mutex_with": [
+        "drop_shadow_when_blend_nonzero"
+      ],
+      "nfc_guardrails": {
+        "pure_fafafa_zero_shadow_on_invert": true,
+        "stroke_px": 0
+      }
+    },
+    "wall_3d_2frame_strobe_rgb": {
+      "base_fps": 60,
+      "track_tier": "V7_HOOK",
+      "allowed_roles": [
+        "Hook"
+      ],
+      "allowed_modes": [
+        "Contrast",
+        "Proof"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "tech_saas",
+        "ecom"
+      ],
+      "frames": 12,
+      "strobe_opacity_2f_steps": [
+        1.0,
+        0.12,
+        1.0,
+        0.05,
+        0.88,
+        0.25,
+        1.0
+      ],
+      "rgb_split_px": [
+        5.0,
+        0.0
+      ],
+      "perspective_css": "perspective(850px) rotateY(-22deg) rotateX(10deg) skewY(-7deg)",
+      "mutex_with": [
+        "flash_out_4f"
+      ],
+      "nfc_guardrails": {
+        "padding_top_em": 0.3,
+        "wonder_glow_r_px": 28
+      }
+    },
+    "shutter_flash_xray_polaroid_settle": {
+      "base_fps": 60,
+      "track_tier": "V8_FINISHER",
+      "allowed_roles": [
+        "CTA",
+        "Finisher"
+      ],
+      "allowed_modes": [
+        "Proof",
+        "Expand"
+      ],
+      "preferred_industries": [
+        "personal_brand",
+        "beauty_spa",
+        "ecom",
+        "real_estate",
+        "education"
+      ],
+      "white_flash_frames": [
+        0,
+        3
+      ],
+      "xray_cyan_invert_frames": [
+        4,
+        7
+      ],
+      "settle_frames": [
+        8,
+        24
+      ],
+      "polaroid_frame_px": [
+        760,
+        960
+      ],
+      "polaroid_center_xy": [
+        540,
+        930
+      ],
+      "polaroid_tilt_deg": -3.5,
+      "polaroid_bg_hex": "#F5F2EB",
+      "mutex_with": [],
+      "nfc_guardrails": {
+        "swash_signature_px": 46,
+        "ink_hex": "#18181B"
+      }
     }
   },
   "dviet_45582_empirical_typography_laws": {
@@ -624,15 +1671,27 @@
     "pill_badge_restraint_law": "< 1.5% of @__dviet frames carry frosted pill badges; reserve pills strictly for distinct technical specs, numbered step locks, or final CTA tokens — NEVER stamp decorative or duplicate badges.",
     "swash_initial_hybrid": {
       "rule": "Split display keyword into [0] + [1..n]: render index [0] ONLY when it is an unaccented ASCII Latin initial using mathematical/calligraphic swash glyphs (ℒ, 𝒩, 𝒬, ℋ, ℳ or SVN-Aaron Script / Playfair Swash at 1.28x-1.45x), and render slice [1..n] in 134/134 NFC-verified Be Vietnam Pro / Playfair Display Italic (padding_top_em >= 0.30, 0px stroke) so stacked Vietnamese diacritics never clip or tofu.",
-      "verified_swash_glyphs": ["ℒ", "𝒩", "𝒬", "ℋ", "ℳ"],
+      "verified_swash_glyphs": [
+        "ℒ",
+        "𝒩",
+        "𝒬",
+        "ℋ",
+        "ℳ"
+      ],
       "ascii_only_index_0": true,
       "diacritic_safe_body_slice": "[1..n]",
       "fallback_when_index_0_accented": "Render full [0..n] word in Playfair Display BoldItalic or Be Vietnam Pro ExtraBoldItalic with -0.03em tracking and 0.30em top padding."
     },
     "syllable_stagger_60fps": {
-      "delta_frames_range_60fps": [8, 16],
+      "delta_frames_range_60fps": [
+        8,
+        16
+      ],
       "median_delta_frames_60fps": 12,
-      "delta_ms_range": [133.3, 266.7],
+      "delta_ms_range": [
+        133.3,
+        266.7
+      ],
       "onset_lock_source": "words_tl.json",
       "max_premature_unspoken_lead_ms": 180,
       "law": "Every sub-clause and Hero keyword inside kt01..kt12 MUST trigger on its exact words_tl.json spoken syllable onset (typical Δf = 8..16f @ 60fps); never pre-bake unspoken future rows 0.5s-4.8s early."
@@ -640,13 +1699,64 @@
     "dynamic_contrast_ratio_35_35_30": {
       "hero_kinetic_share": 0.35,
       "whisper_and_counterpoint_share": 0.35,
-      "studio_3d_plate_and_special_share": 0.30,
+      "studio_3d_plate_and_special_share": 0.3,
       "tier_buckets": {
-        "hero_35pct": ["kt01_kiss_editorial_2line", "kt02_feather_swash_overlap", "kt03_per_word_nonlinear_bloom", "kt09_strike_myth_laser_2phase", "kt10_cursor_bars_pillar_gate"],
-        "whisper_counterpoint_35pct": ["kt04_ghost_to_focus_stack", "kt05_wall_spatial_counterpoint", "kt06_bridge_anchor_live_swap", "kt07_telescoping_char_rollout", "kt08_mist_evaporation_reveal", "kt12_whisper_or_directional_echo"],
-        "plate_and_special_30pct": ["frosted_glass_bento_steps", "skewed_3d_polaroid_trio", "isometric_3d_prompt_browser", "clinical_before_after_1_to_28", "course_3d_matte_asset_box", "tactile_review_glass_scorecard", "kt11_cranial_svg_arc_or_tilt"]
+        "hero_35pct": [
+          "kt01_kiss_editorial_2line",
+          "kt02_feather_swash_overlap",
+          "kt03_per_word_nonlinear_bloom",
+          "kt09_strike_myth_laser_2phase",
+          "kt10_cursor_bars_pillar_gate"
+        ],
+        "whisper_counterpoint_35pct": [
+          "kt04_ghost_to_focus_stack",
+          "kt05_wall_spatial_counterpoint",
+          "kt06_bridge_anchor_live_swap",
+          "kt07_telescoping_char_rollout",
+          "kt08_mist_evaporation_reveal",
+          "kt12_whisper_or_directional_echo"
+        ],
+        "plate_and_special_30pct": [
+          "frosted_glass_bento_steps",
+          "skewed_3d_polaroid_trio",
+          "isometric_3d_prompt_browser",
+          "clinical_before_after_1_to_28",
+          "course_3d_matte_asset_box",
+          "tactile_review_glass_scorecard",
+          "kt11_cranial_svg_arc_or_tilt"
+        ]
       },
-      "law": "Maintain ~35% Hero Kinetic Display : ~35% Whisper/Counterpoint Micro-Typography : ~30% Full/Midground 3D Studio Plates & Cranial Arcs (+ >=12-20% clean zero-overlay breathing frames) so typography breathes like music rather than hammering every sentence at equal volume."
+      "law": "Maintain ~35% Hero Kinetic Display : ~35% Whisper/Counterpoint Micro-Typography : ~30% Full/Midground 3D Studio Plates & Cranial Arcs (+ >=12-20% clean zero-overlay breathing frames) so typography breathes like music rather than hammering every sentence at equal volume.",
+      "tier_buckets_v80": {
+        "hero_35pct": [
+          "kt01_kiss_editorial_2line",
+          "kt02_feather_swash_overlap",
+          "kt03_per_word_nonlinear_bloom",
+          "kt09_strike_myth_laser_2phase",
+          "kt10_cursor_bars_pillar_gate",
+          "kt13_zdepth_giant_editorial_sandwich",
+          "kt14_luminance_blend_invert_kinetic",
+          "kt15_clone_wall_3d_strobe_hook"
+        ],
+        "whisper_counterpoint_35pct": [
+          "kt04_ghost_to_focus_stack",
+          "kt05_wall_spatial_counterpoint",
+          "kt06_bridge_anchor_live_swap",
+          "kt07_telescoping_char_rollout",
+          "kt08_mist_evaporation_reveal",
+          "kt12_whisper_or_directional_echo"
+        ],
+        "plate_and_special_30pct": [
+          "frosted_glass_bento_steps",
+          "skewed_3d_polaroid_trio",
+          "isometric_3d_prompt_browser",
+          "clinical_before_after_1_to_28",
+          "course_3d_matte_asset_box",
+          "tactile_review_glass_scorecard",
+          "kt11_cranial_svg_arc_or_tilt",
+          "kt16_shutter_polaroid_flash_finisher"
+        ]
+      }
     }
   },
   "anti_template_choreography_quotas_v71": {
@@ -655,7 +1765,7 @@
     "mandatory_hero_output_format": "mov_prores4444_or_qtrle_rgba",
     "max_consecutive_same_silhouette": 2,
     "max_single_silhouette_share": 0.35,
-    "max_pill_badge_beat_share": 0.30,
+    "max_pill_badge_beat_share": 0.3,
     "forbid_duplicate_pill_badge_text": true,
     "forbid_all_caps_em_dash_kicker_spam": true,
     "max_consecutive_same_entrance_style": 2,
@@ -685,7 +1795,13 @@
         "width": 900,
         "height": 320,
         "rail": "upper_editorial_stage",
-        "alt_chest_roi": { "x": 90, "y": 1020, "width": 900, "height": 300, "rail": "chest_tactile_rail" }
+        "alt_chest_roi": {
+          "x": 90,
+          "y": 1020,
+          "width": 900,
+          "height": 300,
+          "rail": "chest_tactile_rail"
+        }
       },
       "source_dviet_videos": [
         "#06 (7666039448039099669: f_00022..f_00068)",
@@ -693,10 +1809,27 @@
         "#14 (7677448217667063061: f_00002..f_00035)",
         "#19 (7707653827016674580: f_00058..f_00078)"
       ],
-      "syllable_trigger_fields": ["lead_onset_f", "hero_onset_f", "word_onsets_f", "hold_end_f"],
+      "syllable_trigger_fields": [
+        "lead_onset_f",
+        "hero_onset_f",
+        "word_onsets_f",
+        "hold_end_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F2", "F5", "F6", "F8"],
-        "skins": ["S6", "S1", "S5", "S7", "S8"]
+        "formats": [
+          "F1",
+          "F2",
+          "F5",
+          "F6",
+          "F8"
+        ],
+        "skins": [
+          "S6",
+          "S1",
+          "S5",
+          "S7",
+          "S8"
+        ]
       },
       "choreography_spec": "Spoken lowercase sans lead (34-44px, #FAFAFA) glides up on lead_onset_f; oversized 0.78 kiss-leading Hero (84-124px, -0.035em tracking, 0px stroke) arrives on hero_onset_f (+8..14f @ 60fps) along Player-3 20f air-cushion Bezier."
     },
@@ -713,7 +1846,13 @@
         "width": 920,
         "height": 360,
         "rail": "upper_editorial_stage",
-        "alt_chest_roi": { "x": 90, "y": 980, "width": 900, "height": 340, "rail": "chest_tactile_rail" }
+        "alt_chest_roi": {
+          "x": 90,
+          "y": 980,
+          "width": 900,
+          "height": 340,
+          "rail": "chest_tactile_rail"
+        }
       },
       "source_dviet_videos": [
         "#05 (7665298781344189716: f_00003..f_00041 ℒink)",
@@ -721,10 +1860,26 @@
         "#10 (7669054598971133204: f_00006..f_00046, f_01054..f_01396 Feather=29)",
         "#14 (7677448217667063061: f_00840..f_01120)"
       ],
-      "syllable_trigger_fields": ["base_word_onset_f", "feather_mask_engage_f", "swash_accent_onset_f", "optional_pill_onset_f"],
+      "syllable_trigger_fields": [
+        "base_word_onset_f",
+        "feather_mask_engage_f",
+        "swash_accent_onset_f",
+        "optional_pill_onset_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F2", "F4", "F5", "F6"],
-        "skins": ["S6", "S1", "S3", "S5"]
+        "formats": [
+          "F1",
+          "F2",
+          "F4",
+          "F5",
+          "F6"
+        ],
+        "skins": [
+          "S6",
+          "S1",
+          "S3",
+          "S5"
+        ]
       },
       "choreography_spec": "Tight ExtraBold base word enters at base_word_onset_f; bottom CSS linear-gradient alpha mask (Feather = 29px, 0px black stroke) softens lower 42% right as Swash-Initial ([0] ℒ/𝒩/𝒬/ℋ/ℳ + [1..n] Playfair/BeVietnam Italic) sweeps in on swash_accent_onset_f (+10..16f) with Glow 2."
     },
@@ -741,17 +1896,38 @@
         "width": 910,
         "height": 350,
         "rail": "chest_tactile_rail",
-        "alt_upper_roi": { "x": 85, "y": 240, "width": 910, "height": 350, "rail": "upper_editorial_stage" }
+        "alt_upper_roi": {
+          "x": 85,
+          "y": 240,
+          "width": 910,
+          "height": 350,
+          "rail": "upper_editorial_stage"
+        }
       },
       "source_dviet_videos": [
         "#03 (7664835388476755220: f_00126..f_00196 'cứ [GAP] bật' -> 'Camera')",
         "#10 (7669054598971133204: f_00006..f_00046 5-beat staggered build)",
         "#18 (7706183278461570356: f_00972..f_00983 4f+28f halation)"
       ],
-      "syllable_trigger_fields": ["left_anchor_onset_f", "right_anchor_onset_f", "center_hero_gap_onset_f", "tail_phrase_onset_f"],
+      "syllable_trigger_fields": [
+        "left_anchor_onset_f",
+        "right_anchor_onset_f",
+        "center_hero_gap_onset_f",
+        "tail_phrase_onset_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F3", "F6", "F10"],
-        "skins": ["S6", "S1", "S3", "S7"]
+        "formats": [
+          "F1",
+          "F3",
+          "F6",
+          "F10"
+        ],
+        "skins": [
+          "S6",
+          "S1",
+          "S3",
+          "S7"
+        ]
       },
       "choreography_spec": "Left and right flanking micro-words lock first to frame a deliberate negative-space pocket; when the stressed noun is spoken at center_hero_gap_onset_f, the oversized Hero drops into the center gap with 4f attack + 28f phosphor halation decay."
     },
@@ -768,17 +1944,38 @@
         "width": 860,
         "height": 330,
         "rail": "upper_editorial_stage",
-        "alt_chest_roi": { "x": 110, "y": 1000, "width": 860, "height": 320, "rail": "chest_tactile_rail" }
+        "alt_chest_roi": {
+          "x": 110,
+          "y": 1000,
+          "width": 860,
+          "height": 320,
+          "rail": "chest_tactile_rail"
+        }
       },
       "source_dviet_videos": [
         "#07 (7666801391284964628: f_00011..f_00035)",
         "#16 (7688934517783989524: f_00103..f_00281 shallow DoF stack)",
         "#18 (7706183278461570356: f_01064..f_01076 rack-focus pull)"
       ],
-      "syllable_trigger_fields": ["ghost_pre_echo_f", "primary_focus_snap_f", "sub_line_settle_f"],
+      "syllable_trigger_fields": [
+        "ghost_pre_echo_f",
+        "primary_focus_snap_f",
+        "sub_line_settle_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F4", "F6", "F7"],
-        "skins": ["S1", "S2", "S5", "S6", "S7"]
+        "formats": [
+          "F1",
+          "F4",
+          "F6",
+          "F7"
+        ],
+        "skins": [
+          "S1",
+          "S2",
+          "S5",
+          "S6",
+          "S7"
+        ]
       },
       "choreography_spec": "Context line sits at 42% alpha + 6px optical defocus while foreground keyword snaps from 18px Gaussian blur + 1.06x scale to 0px razor focus over 12f on primary_focus_snap_f, flanked by 38%/14% receding depth echoes."
     },
@@ -795,17 +1992,37 @@
         "width": 430,
         "height": 340,
         "rail": "asymmetric_wall_2_3",
-        "mirror_left_wall_roi": { "x": 70, "y": 310, "width": 430, "height": 340, "rail": "asymmetric_wall_2_3" }
+        "mirror_left_wall_roi": {
+          "x": 70,
+          "y": 310,
+          "width": 430,
+          "height": 340,
+          "rail": "asymmetric_wall_2_3"
+        }
       },
       "source_dviet_videos": [
         "#07 (7666801391284964628: f_00200..f_00410 gesture-tracked wall text)",
         "#08 (7667598741888634132: f_00196..f_00266)",
         "#19 (7707653827016674580: f_00240..f_00490 asymmetric 1/3 sofa wall pops)"
       ],
-      "syllable_trigger_fields": ["hop_point_a_onset_f", "hop_point_b_onset_f", "accent_tint_onset_f"],
+      "syllable_trigger_fields": [
+        "hop_point_a_onset_f",
+        "hop_point_b_onset_f",
+        "accent_tint_onset_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F5", "F8", "F9"],
-        "skins": ["S6", "S5", "S8", "S4"]
+        "formats": [
+          "F1",
+          "F5",
+          "F8",
+          "F9"
+        ],
+        "skins": [
+          "S6",
+          "S5",
+          "S8",
+          "S4"
+        ]
       },
       "choreography_spec": "Designed for Left-1/3 or Right-1/3 asymmetric framing (or open upper corner): 1-3 lowercase words pop at coordinate A on hop_point_a_onset_f, then counter-balance at diagonal coordinate B (+110px dy) on hop_point_b_onset_f with subtle perspective(900px) wall tilt."
     },
@@ -822,17 +2039,39 @@
         "width": 890,
         "height": 240,
         "rail": "chest_tactile_rail",
-        "alt_upper_roi": { "x": 95, "y": 270, "width": 890, "height": 240, "rail": "upper_editorial_stage" }
+        "alt_upper_roi": {
+          "x": 95,
+          "y": 270,
+          "width": 890,
+          "height": 240,
+          "rail": "upper_editorial_stage"
+        }
       },
       "source_dviet_videos": [
         "#01 (7664447064352509204: f_00081..f_00162 'mình không' -> 'nổi tiếng' / 'followers' / 'set up', f_00925..f_00962)",
         "#06 (7666039448039099669: f_00364..f_00370)",
         "#16 (7688934517783989524: f_00003..f_00039)"
       ],
-      "syllable_trigger_fields": ["anchor_stem_onset_f", "swap_slot_1_onset_f", "swap_slot_2_onset_f", "swap_slot_3_onset_f"],
+      "syllable_trigger_fields": [
+        "anchor_stem_onset_f",
+        "swap_slot_1_onset_f",
+        "swap_slot_2_onset_f",
+        "swap_slot_3_onset_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F2", "F5", "F8", "F10"],
-        "skins": ["S6", "S4", "S5", "S8"]
+        "formats": [
+          "F1",
+          "F2",
+          "F5",
+          "F8",
+          "F10"
+        ],
+        "skins": [
+          "S6",
+          "S4",
+          "S5",
+          "S8"
+        ]
       },
       "choreography_spec": "Compact invariant stem ('mình không', 'khóa chuẩn', 'bước') locks pixel-still across cuts (-2f..+11f bridge clearance safe) while right/bottom complement slot rotates cleanly through 2-3 spoken nouns via 8f vertical mask roll on exact word onsets."
     },
@@ -849,17 +2088,37 @@
         "width": 880,
         "height": 210,
         "rail": "chest_tactile_rail",
-        "alt_upper_roi": { "x": 100, "y": 290, "width": 880, "height": 210, "rail": "upper_editorial_stage" }
+        "alt_upper_roi": {
+          "x": 100,
+          "y": 290,
+          "width": 880,
+          "height": 210,
+          "rail": "upper_editorial_stage"
+        }
       },
       "source_dviet_videos": [
         "#11 (7669758857471741204: f_00015..f_00110 iOS typing + waveform labels)",
         "#12 (7670574911680777492: f_00003..f_00081 search keyword rollout)",
         "#16 (7688934517783989524: f_00187..f_00281 step spec line)"
       ],
-      "syllable_trigger_fields": ["rollout_start_f", "grapheme_stagger_frames", "spec_tag_onset_f"],
+      "syllable_trigger_fields": [
+        "rollout_start_f",
+        "grapheme_stagger_frames",
+        "spec_tag_onset_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F3", "F7", "F8", "F10"],
-        "skins": ["S8", "S4", "S5", "S2"]
+        "formats": [
+          "F3",
+          "F7",
+          "F8",
+          "F10"
+        ],
+        "skins": [
+          "S8",
+          "S4",
+          "S5",
+          "S2"
+        ]
       },
       "choreography_spec": "Unicode-NFC grapheme clusters (never splitting base vowel from tone/horn marks) telescope from -28px dx + -0.05em tracking into crisp optical kerning at 1.5-2.0f per grapheme, paired with optional single-occurrence monospace spec tag."
     },
@@ -876,17 +2135,37 @@
         "width": 900,
         "height": 260,
         "rail": "chest_tactile_rail",
-        "alt_upper_roi": { "x": 90, "y": 260, "width": 900, "height": 260, "rail": "upper_editorial_stage" }
+        "alt_upper_roi": {
+          "x": 90,
+          "y": 260,
+          "width": 900,
+          "height": 260,
+          "rail": "upper_editorial_stage"
+        }
       },
       "source_dviet_videos": [
         "#12 (7670574911680777492: f_02538..f_02584 'chữ' sharp + 'mờ ảo vl' horizontal feather mist)",
         "#14 (7677448217667063061: f_01410..f_01590 lavender mist specimen)",
         "#15 (7683763922234641684: f_00099..f_00156 blend texture dissolve)"
       ],
-      "syllable_trigger_fields": ["sharp_anchor_onset_f", "mist_sweep_onset_f", "crystallize_or_evaporate_end_f"],
+      "syllable_trigger_fields": [
+        "sharp_anchor_onset_f",
+        "mist_sweep_onset_f",
+        "crystallize_or_evaporate_end_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F2", "F4", "F6"],
-        "skins": ["S1", "S3", "S6", "S7"]
+        "formats": [
+          "F1",
+          "F2",
+          "F4",
+          "F6"
+        ],
+        "skins": [
+          "S1",
+          "S3",
+          "S6",
+          "S7"
+        ]
       },
       "choreography_spec": "Left anchor word locks 100% tack-sharp on sharp_anchor_onset_f while right emotional/sensory phrase sweeps through a dual-layer SVG feGaussianBlur (0px -> 14px -> 0px crystallize or soft 6px atmospheric tail) on mist_sweep_onset_f."
     },
@@ -903,17 +2182,39 @@
         "width": 910,
         "height": 330,
         "rail": "upper_editorial_stage",
-        "alt_chest_roi": { "x": 85, "y": 990, "width": 910, "height": 320, "rail": "chest_tactile_rail" }
+        "alt_chest_roi": {
+          "x": 85,
+          "y": 990,
+          "width": 910,
+          "height": 320,
+          "rail": "chest_tactile_rail"
+        }
       },
       "source_dviet_videos": [
         "#06 (7666039448039099669: f_00002..f_00044 crimson alert contrast)",
         "#17 (7693026626333871381: f_00069..f_00142 'không phải thứ quyết định')",
         "#19 (7707653827016674580: f_00210..f_00238 negation reset 'không.')"
       ],
-      "syllable_trigger_fields": ["myth_phrase_onset_f", "crimson_laser_strike_f", "truth_reframe_onset_f"],
+      "syllable_trigger_fields": [
+        "myth_phrase_onset_f",
+        "crimson_laser_strike_f",
+        "truth_reframe_onset_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F2", "F3", "F4", "F8"],
-        "skins": ["S2", "S4", "S5", "S6", "S8"]
+        "formats": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F8"
+        ],
+        "skins": [
+          "S2",
+          "S4",
+          "S5",
+          "S6",
+          "S8"
+        ]
       },
       "choreography_spec": "Phase 1: misconception phrase enters neutral #FAFAFA at myth_phrase_onset_f. Phase 2 (on negation syllable crimson_laser_strike_f): SVG crimson/ruby (#FF4D5E/#E11D48) 3px optical laser draws 0->100% across myth while dimming it to 42% and snapping verified truth below at truth_reframe_onset_f."
     },
@@ -930,17 +2231,38 @@
         "width": 900,
         "height": 280,
         "rail": "upper_editorial_stage",
-        "alt_chest_roi": { "x": 90, "y": 1030, "width": 900, "height": 270, "rail": "chest_tactile_rail" }
+        "alt_chest_roi": {
+          "x": 90,
+          "y": 1030,
+          "width": 900,
+          "height": 270,
+          "rail": "chest_tactile_rail"
+        }
       },
       "source_dviet_videos": [
         "#02 (7664633717771488532: f_00660..f_00720 timeline playhead bar)",
         "#16 (7688934517783989524: f_00027..f_00103 precision playhead cursor)",
         "#19 (7707653827016674580: f_00285..f_00325 glass clip boundary bars)"
       ],
-      "syllable_trigger_fields": ["gate_ignite_f", "pillar_part_onset_f", "sub_metric_onset_f"],
+      "syllable_trigger_fields": [
+        "gate_ignite_f",
+        "pillar_part_onset_f",
+        "sub_metric_onset_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F2", "F4", "F5", "F7", "F10"],
-        "skins": ["S2", "S4", "S5", "S8"]
+        "formats": [
+          "F2",
+          "F4",
+          "F5",
+          "F7",
+          "F10"
+        ],
+        "skins": [
+          "S2",
+          "S4",
+          "S5",
+          "S8"
+        ]
       },
       "choreography_spec": "Two 2px jewel-tinted vertical optical cursor bars ignite at X=540 on gate_ignite_f and part symmetrically along cubic-bezier(0.16, 1, 0.3, 1) over 18f on pillar_part_onset_f, unmasking crisp architectural/clinical/tech Hero typography via CSS clip-path."
     },
@@ -964,10 +2286,24 @@
         "#18 (7706183278461570356: f_00412..f_00457 cranial halo <textPath> 'cơn nhức đầu')",
         "#19 (7707653827016674580: f_00045..f_00078 'bốn cách để cắt video' crown arc)"
       ],
-      "syllable_trigger_fields": ["arc_sweep_onset_f", "secondary_arc_or_tilt_onset_f", "focus_settle_f"],
+      "syllable_trigger_fields": [
+        "arc_sweep_onset_f",
+        "secondary_arc_or_tilt_onset_f",
+        "focus_settle_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F6", "F9", "F10"],
-        "skins": ["S6", "S3", "S7", "S8"]
+        "formats": [
+          "F1",
+          "F6",
+          "F9",
+          "F10"
+        ],
+        "skins": [
+          "S6",
+          "S3",
+          "S7",
+          "S8"
+        ]
       },
       "choreography_spec": "Renders an authentic SVG <path> + <textPath> crown halo arching >= 65px CLEAR above hair_top_y (0.00% Cranial Lock violation) with progressive startOffset/mask reveal on arc_sweep_onset_f, OR a perspective(900px) rotateY(-14deg) rotateZ(-4deg) planar wall lockup."
     },
@@ -984,92 +2320,290 @@
         "width": 880,
         "height": 150,
         "rail": "whisper_g2_sub_rail",
-        "alt_echo_roi": { "x": 120, "y": 260, "width": 840, "height": 300, "rail": "upper_editorial_stage" }
+        "alt_echo_roi": {
+          "x": 120,
+          "y": 260,
+          "width": 840,
+          "height": 300,
+          "rail": "upper_editorial_stage"
+        }
       },
       "source_dviet_videos": [
         "#16 (7688934517783989524: f_00420..f_00960 quiet 1/5 bottom gold italic whisper)",
         "#18 (7706183278461570356: f_01380..f_01455 quiet gratitude close)",
         "#19 (7707653827016674580: f_01352..f_01373 'lặp lại' + 2 stepped upward-right glow echoes)"
       ],
-      "syllable_trigger_fields": ["phrase_word_onsets_f", "echo_step_1_f", "echo_step_2_f"],
+      "syllable_trigger_fields": [
+        "phrase_word_onsets_f",
+        "echo_step_1_f",
+        "echo_step_2_f"
+      ],
       "format_skin_affinity": {
-        "formats": ["F1", "F3", "F6", "F7", "F8"],
-        "skins": ["S6", "S1", "S2", "S5", "S7"]
+        "formats": [
+          "F1",
+          "F3",
+          "F6",
+          "F7",
+          "F8"
+        ],
+        "skins": [
+          "S6",
+          "S1",
+          "S2",
+          "S5",
+          "S7"
+        ]
       },
       "choreography_spec": "Dual-mode dynamic contrast breather: Mode A renders ultra-clean 26-30pt R209 fixed-slot whisper words lighting from 46% -> 100% on exact phrase_word_onsets_f; Mode B renders Video #19's flat geometric keyword firing 2 stepped upward-right (+18px, -16px / +36px, -32px) directional blur glow echoes on echo_step_1_f/2_f."
+    },
+    "kt13_zdepth_giant_editorial_sandwich": {
+      "code": "KT13",
+      "label": "4-Plane Z-Depth Giant Editorial Sandwich (152-212px Behind-Subject + Temple Split + Swash Hybrid)",
+      "render_mode": "mov_60fps_rgba",
+      "fps": 60,
+      "entrance_style": "player3_aircushion_zdepth_settle",
+      "layout_silhouette": "SIL_ZDEPTH_GIANT",
+      "z_plane": "behind_subject",
+      "recommended_blend_mode": "normal",
+      "default_roi": {
+        "x": 0,
+        "y": 320,
+        "width": 1080,
+        "height": 680,
+        "rail": "zdepth_behind_subject_rail"
+      },
+      "source_dviet_videos": [
+        "#08 (7667598741888634132: Player-3 air-cushion giant Z-depth hero)",
+        "#10 (7669054598971133204: Sub-layer Feather=29 + Swash-Initial Hybrid)",
+        "#14 (7677448217667063061: Giant editorial Z1 behind-speaker sandwich)"
+      ],
+      "syllable_trigger_fields": [
+        "main_onset_f",
+        "swash_delay_9f",
+        "temple_gap_px"
+      ],
+      "format_skin_affinity": {
+        "formats": [
+          "F1",
+          "F2",
+          "F5",
+          "F6",
+          "F9"
+        ],
+        "skins": [
+          "S1",
+          "S3",
+          "S5",
+          "S6",
+          "S7"
+        ]
+      },
+      "choreography_spec": "Renders 1080x680 transparent Z1 plate for Y in [320, 1000] behind Z2 RVM speaker matte: 152-212px Be Vietnam Pro / Montserrat 900 (-0.045em, line-height 0.80, padding-top 0.28em NFC-safe, 0px stroke) with bottom linear alpha mask (0%..66% solid -> 0.12 alpha @ 100%), optional temple_gap_px left/right head split, -5.5deg Swash-Initial Hybrid counterpoint (+9f onset), and 18f Player-3 vertical SVG Gaussian blur settle (22px -> 0px)."
+    },
+    "kt14_luminance_blend_invert_kinetic": {
+      "code": "KT14",
+      "label": "Pure #FAFAFA Luminance Blend Invert Kinetic (Difference / Exclusion / Overlay-Guarded)",
+      "render_mode": "mov_60fps_rgba",
+      "fps": 60,
+      "entrance_style": "horiz_motion_blur_invert_glide",
+      "layout_silhouette": "SIL_BLEND_INVERT",
+      "z_plane": "front",
+      "recommended_blend_mode": "difference",
+      "default_roi": {
+        "x": 0,
+        "y": 240,
+        "width": 1080,
+        "height": 560,
+        "rail": "upper_editorial_stage",
+        "alt_chest_roi": {
+          "x": 0,
+          "y": 960,
+          "width": 1080,
+          "height": 560,
+          "rail": "chest_tactile_rail"
+        }
+      },
+      "source_dviet_videos": [
+        "#15 (7683763922234641684: Luminance Difference / Exclusion blend kinetic type)",
+        "#18 (7706183278461570356: Pure #FAFAFA zero-shadow optical invert)"
+      ],
+      "syllable_trigger_fields": [
+        "tag_onset_f",
+        "main_glide_onset_f",
+        "blend_mode"
+      ],
+      "format_skin_affinity": {
+        "formats": [
+          "F1",
+          "F3",
+          "F6",
+          "F8",
+          "F10"
+        ],
+        "skins": [
+          "S1",
+          "S2",
+          "S5",
+          "S6",
+          "S8"
+        ]
+      },
+      "choreography_spec": "Renders 1080x560 pure #FAFAFA with 0px drop-shadow/glow on difference/exclusion so |B - S| math is razor-clean: 96-156px Be Vietnam Pro 900 (-0.035em, 1-4 punch words) + subtle 34px mono/sans tag gliding dx -44px -> 0 with horizontal SVG feGaussianBlur stdDeviation='36,0' -> '0,0' over 15f cubic-bezier(0.16, 1, 0.3, 1)."
+    },
+    "kt15_clone_wall_3d_strobe_hook": {
+      "code": "KT15",
+      "label": "@__dviet CLONE Wall-Perspective 3D Strobe Hook (2-Frame Strobe + RGB Split)",
+      "render_mode": "mov_60fps_rgba",
+      "fps": 60,
+      "entrance_style": "wall_3d_2frame_strobe_rgb",
+      "layout_silhouette": "SIL_3D_WALL_STROBE",
+      "z_plane": "front",
+      "recommended_blend_mode": "normal",
+      "default_roi": {
+        "x": 0,
+        "y": 210,
+        "width": 1080,
+        "height": 680,
+        "rail": "wall_3d_perspective_rail"
+      },
+      "source_dviet_videos": [
+        "#09 (7668334908615560469: CLONE effect 3D wall perspective + 2-frame strobe hook)"
+      ],
+      "syllable_trigger_fields": [
+        "strobe_hook_onset_f",
+        "swash_sub_onset_f",
+        "wall_side"
+      ],
+      "format_skin_affinity": {
+        "formats": [
+          "F1",
+          "F5",
+          "F8",
+          "F9"
+        ],
+        "skins": [
+          "S5",
+          "S6",
+          "S7",
+          "S8"
+        ]
+      },
+      "choreography_spec": "Renders 1080x680 perspective(850px) rotateY(-22deg) rotateX(10deg) skewY(-7deg) (left/right configurable) 128-164px #FFFFFF display title (wonder glow r=28) + 72px Swash script sub-line with authentic 12f @ 60fps 2-frame strobe sequence [1.0, 0.12, 1.0, 0.05, 0.88, 0.25, 1.0] and +-5px -> 0px RGB chromatic split."
+    },
+    "kt16_shutter_polaroid_flash_finisher": {
+      "code": "KT16",
+      "label": "@__dviet Shutter Flash -> X-Ray Cyan Invert -> Tilted Cream Polaroid Finisher",
+      "render_mode": "mov_60fps_rgba",
+      "fps": 60,
+      "entrance_style": "shutter_flash_xray_polaroid_settle",
+      "layout_silhouette": "SIL_POLAROID_FINISHER",
+      "z_plane": "front",
+      "recommended_blend_mode": "normal",
+      "default_roi": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 1920,
+        "rail": "full_canvas_polaroid_finisher"
+      },
+      "source_dviet_videos": [
+        "#13 (7672413018575146261: Shutter flash + X-ray invert + Polaroid freeze finisher)"
+      ],
+      "syllable_trigger_fields": [
+        "shutter_flash_f0",
+        "xray_invert_f4",
+        "polaroid_settle_f8",
+        "ink_caption_onset_f"
+      ],
+      "format_skin_affinity": {
+        "formats": [
+          "F1",
+          "F2",
+          "F4",
+          "F6",
+          "F9"
+        ],
+        "skins": [
+          "S1",
+          "S3",
+          "S6",
+          "S7"
+        ]
+      },
+      "choreography_spec": "Full 1080x1920 RGBA finisher: flashes camera white (f0..f3), inverts X-ray cyan-black (f4..f7), settles (f8..f24, cubic-bezier(0.16,1,0.3,1)) into a -3.5deg warm cream #F5F2EB 760x960 Polaroid centered at (540, 930) (padding 34/34/148/34, deep shadow, optional snapshot_data_uri or sleek transparent studio aperture) with animated ink-reveal 46px #18181B Swash-Initial Hybrid signature caption."
     }
   },
-    "caption_y_by_layout_v74": {
-      "source": "presets/dviet_style_tokens.json caption_y_pct",
-      "flag": "measured",
-      "talking_head_pct": {
-        "value": 55,
-        "range": [
-          52,
-          58
-        ]
-      },
-      "panel_pct": {
-        "value": 67,
-        "range": [
-          66,
-          72
-        ]
-      },
-      "hero_above_panel_pct": {
-        "value": 27,
-        "range": [
-          25,
-          30
-        ]
-      },
-      "bilingual_en_pct": {
-        "value": 82.5,
-        "range": [
-          80,
-          85
-        ],
-        "style": "yellow italic"
-      },
-      "scope": "profile dviet only; the older whisper y=1590 (83 %) and minimal captions y=1440 (75 %) stay the default for every other profile",
-      "videos": [
-        "7664447064352509204",
-        "7664969137445276949",
-        "7667598741888634132",
-        "7668334908615560469",
-        "7669054598971133204",
-        "7672413018575146261",
-        "7688934517783989524"
+  "caption_y_by_layout_v74": {
+    "source": "presets/dviet_style_tokens.json caption_y_pct",
+    "flag": "measured",
+    "talking_head_pct": {
+      "value": 55,
+      "range": [
+        52,
+        58
       ]
     },
-    "script_accent_whole_word_v74": {
-      "rule": "Under profile dviet, role script_accent renders the WHOLE keyword (for example 'chuyên nghiệp', 'overthinking', 'Lưu lại') in a script face that carries the Vietnamese diacritics. The swash_initial_hybrid law ([0] swash + [1..n] NFC italic) is retained only for this role, and is the fallback when the script face lacks glyphs for the word.",
-      "fonts": [
-        "SVN-Aaron Script",
-        "Playfair Display"
+    "panel_pct": {
+      "value": 67,
+      "range": [
+        66,
+        72
+      ]
+    },
+    "hero_above_panel_pct": {
+      "value": 27,
+      "range": [
+        25,
+        30
+      ]
+    },
+    "bilingual_en_pct": {
+      "value": 82.5,
+      "range": [
+        80,
+        85
       ],
-      "glyph_check": "scripts/tools/dviet_text.py warns (never errors) when the font is missing",
-      "flag": "estimate",
-      "videos": [
-        "7664447064352509204",
-        "7666801391284964628",
-        "7667598741888634132"
-      ]
+      "style": "yellow italic"
     },
-    "keyword_caps_small_yellow_v74": {
-      "rule": "A small yellow ALL-CAPS keyword may sit inside a caption (for example 'MÁY PHÁT NHẠC 3', 'LÀ OKE'). This is NOT the banned em-dash ALL-CAPS kicker above a hero (0.0 % of @__dviet frames): it is inline, at most one per caption, accent colour from dviet_style_tokens.json.",
-      "size_px": [
-        24,
-        34
-      ],
-      "case": "upper",
-      "color": "palette.accents.yellow_bright",
-      "flag": "estimate",
-      "videos": [
-        "7667598741888634132"
-      ]
-    },
-    "secondary_text_decorative_v791": {
+    "scope": "profile dviet only; the older whisper y=1590 (83 %) and minimal captions y=1440 (75 %) stay the default for every other profile",
+    "videos": [
+      "7664447064352509204",
+      "7664969137445276949",
+      "7667598741888634132",
+      "7668334908615560469",
+      "7669054598971133204",
+      "7672413018575146261",
+      "7688934517783989524"
+    ]
+  },
+  "script_accent_whole_word_v74": {
+    "rule": "Under profile dviet, role script_accent renders the WHOLE keyword (for example 'chuyên nghiệp', 'overthinking', 'Lưu lại') in a script face that carries the Vietnamese diacritics. The swash_initial_hybrid law ([0] swash + [1..n] NFC italic) is retained only for this role, and is the fallback when the script face lacks glyphs for the word.",
+    "fonts": [
+      "SVN-Aaron Script",
+      "Playfair Display"
+    ],
+    "glyph_check": "scripts/tools/dviet_text.py warns (never errors) when the font is missing",
+    "flag": "estimate",
+    "videos": [
+      "7664447064352509204",
+      "7666801391284964628",
+      "7667598741888634132"
+    ]
+  },
+  "keyword_caps_small_yellow_v74": {
+    "rule": "A small yellow ALL-CAPS keyword may sit inside a caption (for example 'MÁY PHÁT NHẠC 3', 'LÀ OKE'). This is NOT the banned em-dash ALL-CAPS kicker above a hero (0.0 % of @__dviet frames): it is inline, at most one per caption, accent colour from dviet_style_tokens.json.",
+    "size_px": [
+      24,
+      34
+    ],
+    "case": "upper",
+    "color": "palette.accents.yellow_bright",
+    "flag": "estimate",
+    "videos": [
+      "7667598741888634132"
+    ]
+  },
+  "secondary_text_decorative_v791": {
     "_doc": "v7.9.1: secondary-text presets (typography_composer S01..S18) whose default size is below the 64 px floor. They are DECORATIVE by design (never the reading line): each one is paired with a hero / subtitle that carries the words, so its size stays and the reason is recorded here. G2 subtitles (S10 / S11 / S12) are reading text: they are floored to 64 px and never listed. typography_composer.DECORATIVE_SECONDARY_V791 reads this block.",
     "floor_px": 64,
     "presets": {
@@ -1091,79 +2625,119 @@
     }
   },
   "native_effect_presets_v74": {
-      "rgb_fringe_text_native": {
-        "status": "experimental",
-        "behaviour_unverified_in_app": true,
-        "flag": "estimate",
-        "native_preset": true,
-        "extends": "glitch_rgb_split",
-        "keys_unit": "frames",
-        "duration_frames": 3,
-        "returns_to_rest": true,
-        "description": "Native FilmCraft rgb_split (Linear, horizontal) on a text clip, hold-keyed over 3 frames from the offsets of glitch_rgb_split ([14, -10, 5, 0] px, here abs values: the sign/direction of `amount` is unverified). Does not replace glitch_rgb_split (the plate/engine recipe); mutex_with and nfc_guardrails (horizontal only, max 14) are inherited.",
-        "clips": [
-          {
-            "role": "text",
-            "fields": {
-              "effects": [
-                {
-                  "effect": "rgb_split",
-                  "params": {
-                    "mode": "Linear",
-                    "angle": 0.0,
-                    "blend": 0.0,
-                    "amount": [
-                      [
-                        0,
-                        14.0,
-                        "hold"
-                      ],
-                      [
-                        1,
-                        10.0,
-                        "hold"
-                      ],
-                      [
-                        2,
-                        5.0,
-                        "hold"
-                      ],
-                      [
-                        3,
-                        0.0,
-                        "hold"
-                      ]
+    "rgb_fringe_text_native": {
+      "status": "experimental",
+      "behaviour_unverified_in_app": true,
+      "flag": "estimate",
+      "native_preset": true,
+      "extends": "glitch_rgb_split",
+      "keys_unit": "frames",
+      "duration_frames": 3,
+      "returns_to_rest": true,
+      "description": "Native FilmCraft rgb_split (Linear, horizontal) on a text clip, hold-keyed over 3 frames from the offsets of glitch_rgb_split ([14, -10, 5, 0] px, here abs values: the sign/direction of `amount` is unverified). Does not replace glitch_rgb_split (the plate/engine recipe); mutex_with and nfc_guardrails (horizontal only, max 14) are inherited.",
+      "clips": [
+        {
+          "role": "text",
+          "fields": {
+            "effects": [
+              {
+                "effect": "rgb_split",
+                "params": {
+                  "mode": "Linear",
+                  "angle": 0.0,
+                  "blend": 0.0,
+                  "amount": [
+                    [
+                      0,
+                      14.0,
+                      "hold"
+                    ],
+                    [
+                      1,
+                      10.0,
+                      "hold"
+                    ],
+                    [
+                      2,
+                      5.0,
+                      "hold"
+                    ],
+                    [
+                      3,
+                      0.0,
+                      "hold"
                     ]
-                  }
+                  ]
                 }
-              ]
-            }
+              }
+            ]
           }
+        }
+      ],
+      "param_ranges": {
+        "rgb_split.amount": [
+          0,
+          14
         ],
-        "param_ranges": {
-          "rgb_split.amount": [
-            0,
-            14
-          ],
-          "rgb_split.angle": [
-            0,
-            360
-          ],
-          "rgb_split.blend": [
-            0,
-            100
-          ]
-        },
-        "param_choices": {
-          "rgb_split.mode": [
-            "Linear",
-            "Radial"
-          ]
-        },
-        "ref": "references/27_premiere_recipes_to_filmcraft.md section 3.8",
-        "videos": [
-          "7688934517783989524"
+        "rgb_split.angle": [
+          0,
+          360
+        ],
+        "rgb_split.blend": [
+          0,
+          100
         ]
-      }
+      },
+      "param_choices": {
+        "rgb_split.mode": [
+          "Linear",
+          "Radial"
+        ]
+      },
+      "ref": "references/27_premiere_recipes_to_filmcraft.md section 3.8",
+      "videos": [
+        "7688934517783989524"
+      ]
     }
+  },
+  "v80_schema_version": "8.0.0",
+  "dviet_v80_4_visual_pillars": {
+    "version": "8.0.0",
+    "z_planes": [
+      "Z0_backdrop_aroll",
+      "Z1_behind_subject_typo",
+      "Z2_rvm_fg_matte_lightwrap",
+      "Z3_front_blend_typo_and_edge_filmburn"
+    ],
+    "signature_templates": [
+      "kt13_zdepth_giant_editorial_sandwich",
+      "kt14_luminance_blend_invert_kinetic",
+      "kt15_clone_wall_3d_strobe_hook",
+      "kt16_shutter_polaroid_flash_finisher"
+    ],
+    "supported_blend_modes": [
+      "normal",
+      "difference",
+      "exclusion",
+      "overlay_guarded",
+      "screen"
+    ],
+    "kodak_2383_grade": {
+      "default_preset": "pine_teal_warm",
+      "toe_black_hex": "#07090B",
+      "shadow_pine_teal_delta_bgr": [
+        0.022,
+        0.006,
+        -0.018
+      ],
+      "shadow_luma_ceiling": 0.34,
+      "highlight_halation_luma_floor": 0.78,
+      "highlight_halation_bgr": [
+        0.06,
+        0.38,
+        1.0
+      ],
+      "cri100_lock_bypass": true
+    }
+  }
 }

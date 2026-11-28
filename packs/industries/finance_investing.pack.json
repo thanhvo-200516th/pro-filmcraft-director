@@ -1,0 +1,193 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "finance_investing",
+  "display_name": "Tài Chính Cá Nhân, Đầu Tư & Kinh Tế Vĩ Mô (Finance & Investing)",
+  "legacy_aliases": [
+    "finance",
+    "investing",
+    "wealth",
+    "macro_economics",
+    "personal_finance",
+    "stock_crypto"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#08121E",
+      "light_bg": "#F4F6F9",
+      "surface": "#0F1E30",
+      "text": "#F8FAFC",
+      "text_on_light": "#0B1623",
+      "accent": "#10B981",
+      "secondary_accent": "#EAB308",
+      "semantic_positive": "#10B981",
+      "semantic_negative": "#EF4444",
+      "muted": "#94A3B8"
+    },
+    "color_grade_profile": "podcast_amber_obsidian",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "Be Vietnam Pro",
+      "condensed_display": "Montserrat",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "Deep navy-obsidian broadcast journalism studio aesthetic, emerald & gold financial telemetry accents, tabular-nums ticker strips and institutional research data charts.",
+    "framing_and_safe_zones": "Keep speaker eyes in upper third; anchor lower-third broadcast ticker, macro chart morphs, and mandatory legal risk disclaimer cleanly within bottom safe rail."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "macro_data_chart_verify",
+      "shot_type": "data_visualization",
+      "description": "Biểu đồ dữ liệu lịch sử có nguồn dẫn rõ ràng (GSO, SBV, Bloomberg, BCTC niêm yết) và mốc thời gian cụ thể",
+      "min_duration_sec": 2.4,
+      "purpose": "institutional_credibility"
+    },
+    {
+      "shot_id": "news_headline_clipping",
+      "shot_type": "document_highlight",
+      "description": "Trích dẫn báo cáo tài chính hoặc tin tức kinh tế chính thống kèm highlight dòng số liệu trọng yếu",
+      "min_duration_sec": 2.0,
+      "purpose": "factual_anchor"
+    },
+    {
+      "shot_id": "portfolio_allocation_breakdown",
+      "shot_type": "infographic_plate",
+      "description": "Phân bổ tỷ trọng danh mục giả định (Tiền mặt / Trái phiếu / Cổ phiếu / Vàng) minh họa quản trị rủi ro",
+      "min_duration_sec": 2.0,
+      "purpose": "risk_education"
+    },
+    {
+      "shot_id": "calm_analyst_delivery",
+      "shot_type": "medium_talking_head",
+      "description": "Chuyên gia phân tích điềm tĩnh trong không gian ánh sáng studio ấm-lạnh tương phản rõ nét",
+      "min_duration_sec": 2.4,
+      "purpose": "trust_and_authority"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": false,
+    "forbidden_color_casts": [
+      "neon_casino_purple",
+      "cheap_green_screen_spill",
+      "overexposed_washed_chart"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(cam\\s+kết\\s+(x\\d+|lãi\\s+suất|lợi\\s+nhuận|sinh\\s+lời)|cam\\s+kết\\s+x2\\s+lãi\\s+suất)",
+        "reason": "Vi phạm nghiêm trọng quy định pháp lý tài chính & chính sách chống lừa đảo đầu tư (cấm cam kết lợi nhuận/x2 lãi suất).",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Phân tích kịch bản tăng trưởng lịch sử và biên độ rủi ro tương ứng"
+      },
+      {
+        "pattern": "(?i)(lợi\\s+nhuận\\s+chắc\\s+chắn\\s+100%|không\\s+rủi\\s+ro|bao\\s+lỗ|chắc\\s+thắng\\s+100%|x\\d+\\s+tài\\s+khoản\\s+trong\\s+\\d+\\s+(ngày|tuần|tháng))",
+        "reason": "Mọi kênh đầu tư đều có rủi ro; cấm tuyên bố chắc thắng hoặc nhân tài khoản thần tốc.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Xây dựng chiến lược quản trị vốn và đa dạng hóa rủi ro theo khẩu vị cá nhân"
+      },
+      {
+        "pattern": "(?i)(làm\\s+giàu\\s+nhanh|phím\\s+hàng\\s+chắc\\s+ăn|tín\\s+hiệu\\s+vip\\s+thắng\\s+100%|kéo\\s+1-1\\s+về\\s+bờ)",
+        "reason": "Nội dung có dấu hiệu lôi kéo tài chính trái phép, bị khóa tài khoản trên TikTok/YouTube/Meta.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Chia sẻ khung tư duy đọc báo cáo tài chính và kỷ luật giải ngân dài hạn"
+      }
+    ],
+    "hard_veto_guards": {
+      "mandatory_risk_disclaimer": true,
+      "claim_gate_r200": true,
+      "no_unverified_roi_claim": true,
+      "source_citation_required": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": true,
+      "trigger_regex": [
+        "(?i)(lãi\\s+suất|cổ\\s+phiếu|trái\\s+phiếu|vàng|quỹ|etf|đầu\\s+tư|lợi\\s+nhuận|tăng\\s+trưởng|%|tỷ|triệu)"
+      ],
+      "default_text_vi": "*Nội dung chỉ mang tính chia sẻ kiến thức tài chính, không phải lời khuyên đầu tư. Đầu tư luôn đi kèm rủi ro.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.85
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [2.4, 4.2],
+    "pattern_interrupt_sec": [2.8, 4.5],
+    "hook_window_sec": 2.4,
+    "hook_archetypes": [
+      "Macro Data Shock: 'Lãi suất điều hành vừa đổi — 3 nhóm tài sản nào thường phản ứng đầu tiên theo lịch sử 10 năm?'",
+      "Personal Finance Math: 'Lương 15 triệu/tháng chia theo quy tắc 50/30/20 hay 60/20/20 thực tế hơn tại Việt Nam?'",
+      "Risk Reality Check: 'Tại sao 80% nhà đầu tư cá nhân lỗ ngay cả khi thị trường đang tăng?'"
+    ],
+    "narrative_arc": "Data_Hook_Mechanism_HistoricalChart_RiskFramework_DisclaimerCTA",
+    "show_dont_tell_mix": {
+      "proof": 0.60,
+      "expand": 0.30,
+      "contrast": 0.10
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Executive Documentary Pulse / Minimalist Piano & Deep Sub / Financial Newsroom",
+    "bgm_bpm": [84, 106],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "low",
+    "allowed_sfx": [
+      "data_tick_mono",
+      "sub_lock_precision",
+      "paper_texture_rustle",
+      "ui_glass_tap",
+      "whoosh_velvet_low",
+      "soft_chord_resolve"
+    ],
+    "banned_sfx": [
+      "arcade_coin",
+      "jackpot_slot_bell",
+      "meme_airhorn",
+      "cartoon_boing",
+      "harsh_glitch_chaos"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "newsletter_or_template_download_and_follow",
+    "cta_style": "credible_research_invitation",
+    "cta_templates_vi": [
+      "Bình luận 'BẢNG TÍNH' để nhận file Excel theo dõi dòng tiền cá nhân miễn phí.",
+      "Theo dõi kênh để cập nhật bản tin vĩ mô dễ hiểu mỗi tuần.",
+      "Lưu lại bảng tỷ lệ phân bổ này để rà soát danh mục cuối quý."
+    ],
+    "urgency_guardrail": "Tuyệt đối không thúc ép 'xuống tiền ngay hôm nay' hay 'vào nhóm VIP kẻo lỡ sóng'."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L5_lower_third_doc",
+      "L2_split_50_50",
+      "L7_fullcanvas_explainer",
+      "L3_bento_3card"
+    ],
+    "recommended_typo_shaders": [
+      "T7_news_doc_ticker",
+      "T4_clean_grotesk_minimal",
+      "T1_lux_metallic_chrome",
+      "T8_glass_frosted_badge"
+    ],
+    "recommended_motion_physics": [
+      "M1_c2_velvet",
+      "M4_documentary_drift",
+      "M2_snappy_podcast_spring"
+    ],
+    "recommended_visual_props": [
+      "P6_data_chart_morph",
+      "P1_3d_icon_procedural",
+      "P5_tactile_card_receipt",
+      "P3_live_screen_map_ui"
+    ],
+    "recommended_audio_genomes": [
+      "A4_calm_narrative_lcut",
+      "A1_wave_fast_slow_fast"
+    ],
+    "forbidden_axis_ids": [
+      "T6_handwritten_organic",
+      "M3_ugc_high_energy_punch",
+      "M5_stopmotion_strobe"
+    ]
+  }
+}

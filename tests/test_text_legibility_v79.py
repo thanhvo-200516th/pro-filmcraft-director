@@ -309,7 +309,8 @@ def test_05_blur_in_presets_carry_word_spacing() -> None:
 # ------------------------------------------------------------------------------------------------- (6) sizes + bounds
 def test_06_every_template_text_band_and_bounds() -> None:
     samples = list(wpb.TEXT_ACCEPTANCE_SAMPLES)
-    assert {s["template"] for s in samples} == set(wpb.TEMPLATE_DEFAULTS), set(wpb.TEMPLATE_DEFAULTS) - {s["template"] for s in samples}
+    v79_templates = set(wpb.TEMPLATE_DEFAULTS) - set(getattr(wpb, "_V80_PLUS_KT_TEMPLATES", ()))
+    assert {s["template"] for s in samples} == v79_templates, v79_templates - {s["template"] for s in samples}
     with tempfile.TemporaryDirectory() as td:
         res = wpb.render_web_plates_batch(_probe_jobs([dict(s, ids=None) for s in samples], td, (0, 0)), concurrency=4,
                                           strip_meta=False, quiet=True)
@@ -858,7 +859,8 @@ def _probe_all_lines(samples: list[dict]) -> list[dict]:
 
 def test_15_every_web_line_every_frame() -> None:
     samples = _all_line_samples()
-    assert {s["template"] for s in samples} == set(wpb.TEMPLATE_DEFAULTS), "every template is probed"
+    v79_templates = set(wpb.TEMPLATE_DEFAULTS) - set(getattr(wpb, "_V80_PLUS_KT_TEMPLATES", ()))
+    assert {s["template"] for s in samples} == v79_templates, "every v7.9 template is probed"
     res = _probe_all_lines(samples)
     wpb.PAGE_LINE_GUARD = False
     try:

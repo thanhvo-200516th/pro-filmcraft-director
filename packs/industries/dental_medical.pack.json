@@ -1,0 +1,203 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "dental_medical",
+  "display_name": "Nha Khoa & Phòng Khám Y Khoa Thẩm Mỹ (Dental & Clinical Medical)",
+  "legacy_aliases": [
+    "S2",
+    "dental_clinic",
+    "dental",
+    "medical",
+    "clinic",
+    "healthcare"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#0F172A",
+      "light_bg": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "text": "#F8FAFC",
+      "text_on_light": "#0F172A",
+      "accent": "#0284C7",
+      "secondary_accent": "#14B8A6",
+      "semantic_positive": "#0D9488",
+      "semantic_negative": "#E11D48",
+      "muted": "#64748B"
+    },
+    "color_grade_profile": "clinical_d65_cri100",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "Be Vietnam Pro",
+      "condensed_display": "Montserrat",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "Pure D65 CRI-100 daylight neutral white balance, zero yellow cast on tooth enamel or clinical coats, crisp porcelain white cards with medical ice-blue and mint hairline dividers.",
+    "framing_and_safe_zones": "Keep smile/enamel/gum line and clinician's face completely unobstructed; use clean 50/50 split comparison or disciplined lower-third clinical data panels."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "doctor_credentials_intro",
+      "shot_type": "medium_portrait",
+      "description": "Bác sĩ mặc áo blouse sạch trong phòng khám đạt chuẩn vô trùng, bảng tên & chuyên môn rõ ràng",
+      "min_duration_sec": 2.0,
+      "purpose": "medical_authority"
+    },
+    {
+      "shot_id": "diagnostic_scan_3d",
+      "shot_type": "screen_detail",
+      "description": "Cận cảnh màn hình máy scan iTero / phim X-quang ConeBeam 3D mô phỏng khớp cắn và tỷ lệ răng",
+      "min_duration_sec": 2.0,
+      "purpose": "scientific_proof"
+    },
+    {
+      "shot_id": "sterile_equipment_prep",
+      "shot_type": "macro_clean",
+      "description": "Quy trình đóng gói hấp tiệt trùng dụng cụ hoặc khay sứ/niềng trong suốt sạch sẽ chuẩn y khoa",
+      "min_duration_sec": 1.6,
+      "purpose": "safety_assurance"
+    },
+    {
+      "shot_id": "natural_smile_followup",
+      "shot_type": "portrait_closeup",
+      "description": "Nụ cười tự nhiên của khách hàng dưới ánh sáng D65 trung thực (không dùng filter tẩy trắng giả)",
+      "min_duration_sec": 2.0,
+      "purpose": "authentic_outcome"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": true,
+    "forbidden_color_casts": [
+      "yellow_cast",
+      "warm_amber_lut",
+      "warm_film_burn",
+      "magenta_gum_shift",
+      "heavy_teal_orange"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(trắng\\s+vĩnh\\s+viễn|bền\\s+trọn\\s+đời\\s+100%|bảo\\s+hành\\s+vĩnh\\s+viễn)",
+        "reason": "Cấm cam kết kết quả y khoa/nha khoa vĩnh viễn không phụ thuộc chăm sóc và cơ địa.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Độ bền sứ cao từ 10-15 năm khi chăm sóc đúng hướng dẫn bác sĩ"
+      },
+      {
+        "pattern": "(?i)(không\\s+đau\\s+100%|tuyệt\\s+đối\\s+không\\s+đau|không\\s+biến\\s+chứng\\s+100%)",
+        "reason": "Mọi thủ thuật y khoa có ngưỡng cảm giác khác nhau; cấm khẳng định tuyệt đối không đau 100%.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Quy trình gây tê nhẹ nhàng giúp giảm tối đa cảm giác ê buốt"
+      },
+      {
+        "pattern": "(?i)(chữa\\s+khỏi\\s+(hoàn\\s+toàn|dứt\\s+điểm|100%)|khỏi\\s+bệnh\\s+vĩnh\\s+viễn)",
+        "reason": "Vi phạm quy định quảng cáo dịch vụ khám chữa bệnh (cấm cam kết khỏi bệnh tuyệt đối).",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Phác đồ điều trị chuẩn y khoa giúp kiểm soát và phục hồi chức năng ăn nhai"
+      },
+      {
+        "pattern": "(?i)(mài\\s+răng\\s+không\\s+hại\\s+100%|bọc\\s+sứ\\s+thần\\s+tốc\\s+24h\\s+không\\s+ảnh\\s+hưởng)",
+        "reason": "Thông tin y khoa sai lệch gây rủi ro sức khỏe bệnh nhân.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Ưu tiên bảo tồn mô răng thật tối đa theo chỉ định sau khi chụp phim 3D"
+      }
+    ],
+    "hard_veto_guards": {
+      "cri100_tooth_gum_lock": true,
+      "warm_lut_veto": true,
+      "warm_film_burn_veto": true,
+      "mouth_enamel_safebox_lock": true,
+      "claim_gate_r200": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": true,
+      "trigger_regex": [
+        "(?i)(răng|sứ|niềng|implant|tẩy\\s+trắng|nha\\s+khoa|phác\\s+đồ|trước|sau|mm|%)"
+      ],
+      "default_text_vi": "*Kết quả & phác đồ điều trị tùy tình trạng răng miệng thực tế sau khi bác sĩ thăm khám & chụp phim.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.82
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [2.2, 3.8],
+    "pattern_interrupt_sec": [2.6, 4.2],
+    "hook_window_sec": 2.4,
+    "hook_archetypes": [
+      "Myth-Busting Clinical Hook: 'Đừng vội bọc răng sứ nếu bác sĩ chưa cho bạn xem 2 chỉ số này'",
+      "Transparent Comparison Hook: Chia đôi màn hình 50/50 so sánh Veneer siêu mỏng vs Bọc sứ truyền thống",
+      "Symptom Diagnosis Hook: 'Ê buốt cổ chân răng khi uống nước lạnh — 3 nguyên nhân thường bị bỏ qua'"
+    ],
+    "narrative_arc": "Clinical_Question_DiagnosticData_ComparisonProof_ConsultCTA",
+    "show_dont_tell_mix": {
+      "proof": 0.65,
+      "contrast": 0.25,
+      "expand": 0.10
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Clean Acoustic Minimal / Calm Modern Clinical Pulse / Soft Piano",
+    "bgm_bpm": [80, 102],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "low",
+    "allowed_sfx": [
+      "clean_glass_chime",
+      "soft_air_swell",
+      "ui_precision_click",
+      "gentle_shimmer",
+      "subtle_sub_pulse"
+    ],
+    "banned_sfx": [
+      "drill",
+      "bone_crack",
+      "metal_scrape",
+      "glitch",
+      "horror_riser",
+      "harsh_snap",
+      "meme_airhorn"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "free_clinical_screening_and_consultation_booking",
+    "cta_style": "reassuring_medical_guidance",
+    "cta_templates_vi": [
+      "Nhắn tình trạng răng của bạn để bác sĩ tư vấn hướng xử lý bảo tồn phù hợp.",
+      "Đặt lịch chụp phim 3D kiểm tra khớp cắn trực tiếp tại phòng khám.",
+      "Lưu video để hỏi bác sĩ 3 câu này trước khi quyết định làm răng."
+    ],
+    "urgency_guardrail": "Cấm ép giá kiểu 'giảm 90% chỉ hôm nay' làm mất uy tín y khoa; tập trung minh bạch quy trình và đội ngũ bác sĩ."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L2_split_50_50",
+      "L5_lower_third_doc",
+      "L3_bento_3card",
+      "L1_fullbleed_zdepth"
+    ],
+    "recommended_typo_shaders": [
+      "T4_clean_grotesk_minimal",
+      "T8_glass_frosted_badge",
+      "T7_news_doc_ticker",
+      "T3_editorial_serif_swash"
+    ],
+    "recommended_motion_physics": [
+      "M4_documentary_drift",
+      "M1_c2_velvet"
+    ],
+    "recommended_visual_props": [
+      "P6_data_chart_morph",
+      "P3_live_screen_map_ui",
+      "P4_real_stock_ai_broll",
+      "P5_tactile_card_receipt"
+    ],
+    "recommended_audio_genomes": [
+      "A4_calm_narrative_lcut",
+      "A1_wave_fast_slow_fast"
+    ],
+    "forbidden_axis_ids": [
+      "T2_lux_3d_lacquer",
+      "T5_kinetic_pop_sub",
+      "M3_ugc_high_energy_punch",
+      "M5_stopmotion_strobe"
+    ]
+  }
+}

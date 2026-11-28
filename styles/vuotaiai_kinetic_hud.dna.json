@@ -1,0 +1,193 @@
+{
+  "schema_version": "9.0.0",
+  "style_id": "vuotaiai_kinetic_hud",
+  "display_name": "@vuotaiai Kinetic HUD Talking-Head (Curved Crown Arc + Split Halo + Framed PiP Chapter + Blur-Pop Captions)",
+  "compatible_industries": [
+    "ai_tech_saas",
+    "personal_brand",
+    "agency_media",
+    "course_edtech",
+    "b2b_saas"
+  ],
+  "source_telemetry": {
+    "distilled_from_mode": "reference_corpus",
+    "source_basenames": [
+      "vuotai_7708243052363631890.mp4",
+      "vuotai_7709013805186960647.mp4",
+      "vuotai_7709452007236439314.mp4"
+    ],
+    "sample_count": 3,
+    "native_fps_median": 30.0,
+    "aspect_ratio": "9:16",
+    "measured_summary": {
+      "asl_median_s": 2.4,
+      "asl_mean_s": 2.85,
+      "shot_dur_cv": 0.62,
+      "glide_ratio_ge_2s": 0.76,
+      "velvet_drift_ratio": 0.48,
+      "zoom_direction_bias": "balanced",
+      "zoom_signed_median_pct_s": 1.35,
+      "shadow_cr_minus_cb": -1.2,
+      "skin_hue_deg": 128.0,
+      "luma_dr_p95_p05": 176.0,
+      "inter_shot_luma_span": 58.0,
+      "typo_zone_shares": [
+        0.24,
+        0.34,
+        0.42
+      ],
+      "bpm": 124.0,
+      "lufs_source": -10.9,
+      "lra_lu": 2.4,
+      "sfx_per_40s": 14.0,
+      "lpf_centroid_jump_hz": 1650.0,
+      "pre_drop_dip_db": -10.5,
+      "silence_ratio_pct": 0.0
+    }
+  },
+  "pacing_camera": {
+    "asl_target_s": 2.6,
+    "asl_band_s": [
+      1.6,
+      8.5
+    ],
+    "shot_dur_cv_band": [
+      0.34,
+      1.45
+    ],
+    "glide_ratio_min": 0.58,
+    "velvet_drift_min": 0.4,
+    "p90_jerk_max": 18.0,
+    "zoom_direction_bias": "balanced",
+    "zoom_signed_rate_pct_s": 1.35,
+    "allow_continuous_spatial_walkthrough": true,
+    "target_fps": 60
+  },
+  "color_grade": {
+    "profile_id": "saas_clean_slate",
+    "palette_hex": {
+      "bg": "#0B1220",
+      "accent": "#38BDF8",
+      "secondary": "#F59E0B",
+      "light_polarity": "#F8FAFC"
+    },
+    "shadow_cr_minus_cb_target": -1.2,
+    "shadow_cr_minus_cb_band": [
+      -6.5,
+      4.5
+    ],
+    "shadow_cr_minus_cb_outer": [
+      -13.0,
+      12.0
+    ],
+    "skin_hue_deg_band": [
+      108.0,
+      138.0
+    ],
+    "luma_dr_p95_p05_band": [
+      90.0,
+      215.0
+    ],
+    "black_toe_p05_max": 16.0,
+    "inter_shot_luma_span_min": 18.0,
+    "polarity_flip_required": false,
+    "top2_hue_concentration_min": 0.45,
+    "multi_hue_clutter_max_pct": 14.0,
+    "cri_d65_strict_lock": false,
+    "cold_tint_food_veto": false,
+    "light_canvas_expected": false,
+    "repair_grade_hint": {
+      "profile_id": "saas_clean_slate",
+      "target_shadow_cr_minus_cb": -1.2,
+      "accent_cyan_hex": "#38BDF8",
+      "skin_vectorscope_lock_deg": 126.0
+    }
+  },
+  "typography_zdepth": {
+    "preferred_templates": [
+      "kt29_curved_crown_arc_hud",
+      "kt30_split_halo_chapter_header",
+      "kt31_framed_pip_chapter_card",
+      "kt32_blur_pop_sentence_caption",
+      "kt23_3d_orbit_pills_dual_plane",
+      "kt28_3d_icon_showcase_callout"
+    ],
+    "shader_engine": "vuotaiai_kinetic_hud_v95",
+    "zdepth_mode": "behind_and_front_hud_sandwich",
+    "zone_shares_target": {
+      "upper": 0.24,
+      "mid_behind": 0.34,
+      "chest": 0.42
+    },
+    "upper_share_max": 0.36,
+    "chest_mid_share_min": 0.62,
+    "zone_entropy_min": 0.68,
+    "top_kicker_ratio_max": 0.45,
+    "hard_vetoes": [
+      "webcam_box_on_white",
+      "face_core_overlap",
+      "hair_crown_guillotine"
+    ],
+    "allow_circular_iris_orbit": false,
+    "clean_breathing_min_pct": 6.0,
+    "clean_breathing_max_pct": 58.0,
+    "outro_flash_expected": false
+  },
+  "audio_master": {
+    "target_lufs_studio_master": -14.0,
+    "lufs_tolerance_lu": 0.75,
+    "max_true_peak_dbtp": -1.05,
+    "lra_band_lu": [
+      1.5,
+      5.5
+    ],
+    "bpm_target": 124.0,
+    "bpm_band": [
+      114.0,
+      136.0
+    ],
+    "lpf_drop_required": true,
+    "lpf_centroid_jump_min_hz": 900.0,
+    "lpf_centroid_ratio_min": 1.55,
+    "pre_drop_dip_max_db": -8.0,
+    "sfx_density_per40s_band": [
+      6.0,
+      22.0
+    ],
+    "diegetic_foley_priority": false
+  },
+  "critic_weights": {
+    "S1_pacing_camera": 0.16,
+    "S2_kinetic_typography": 0.24,
+    "S3_zdepth_framing": 0.22,
+    "S4_color_grade": 0.12,
+    "S5_audio_master": 0.16,
+    "S6_visual_arc_clutter": 0.1
+  },
+  "pass_gates": {
+    "composite_min": 86.0,
+    "subscore_min": 72.0,
+    "zero_hard_veto_failures": true
+  },
+  "v95_features": {
+    "roughcut_mode": "strict_silence_only",
+    "uncut_voice_retention_target": 1.0,
+    "auto_passthrough_precut": true,
+    "subject_tracking_modes": [
+      "head_spring",
+      "hand_flank_anchors",
+      "bg_planar"
+    ],
+    "spring_physics": {
+      "zeta": 1.0,
+      "omega_n": 14.0,
+      "gain_x": 0.55,
+      "gain_y": 0.2,
+      "exp_tau": 0.18
+    },
+    "curved_crown_arc": true,
+    "split_halo_behind_subject": true,
+    "framed_pip_chapter": true,
+    "full_sentence_blur_pop_captions": true
+  }
+}

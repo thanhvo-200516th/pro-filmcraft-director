@@ -1,0 +1,206 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "skincare_beauty",
+  "display_name": "Mỹ Phẩm, Skincare & Thẩm Mỹ Cao Cấp (Luxury Skincare & Beauty)",
+  "legacy_aliases": [
+    "S1",
+    "S3",
+    "luxury_skincare",
+    "beauty_spa",
+    "nail_hair_salon",
+    "skincare",
+    "cosmetics"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#171316",
+      "light_bg": "#FAF6F1",
+      "surface": "#F5EDE6",
+      "text": "#FAF7F4",
+      "text_on_light": "#241B19",
+      "accent": "#D8A48F",
+      "secondary_accent": "#E6C79C",
+      "semantic_positive": "#7AA88E",
+      "semantic_negative": "#C96A6A",
+      "muted": "#8F7D77"
+    },
+    "color_grade_profile": "skincare_porcelain_glow",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "SVN-Aaron Script",
+      "condensed_display": "Be Vietnam Pro",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "Diffused porcelain key light, luminous soft-knee highlight glow, alabaster silk/frosted glass cards with hairline rose-champagne borders, zero harsh digital sharpening.",
+    "framing_and_safe_zones": "Keep face, cheekbone texture, and dropper/jar macro center 100% unobstructed; anchor routine cards and editorial serif titles in lower-third or clean side rail."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "skin_texture_macro",
+      "shot_type": "macro_closeup",
+      "description": "Cận cảnh kết cấu serum/kem thẩm thấu trên mu bàn tay hoặc gò má dưới ánh sáng mềm tự nhiên",
+      "min_duration_sec": 1.8,
+      "purpose": "sensory_proof"
+    },
+    {
+      "shot_id": "pipette_drop_asmr",
+      "shot_type": "product_hero",
+      "description": "Giọt tinh chất rơi chậm từ ống dropper thủy tinh hoặc mở nắp hũ kem với âm thanh ASMR sạch",
+      "min_duration_sec": 1.6,
+      "purpose": "tactile_desire"
+    },
+    {
+      "shot_id": "ingredient_label_scan",
+      "shot_type": "detail_insert",
+      "description": "Quay rõ bảng thành phần hoạt chất (Niacinamide, Retinol, B5, Ceramide) trên bao bì thật",
+      "min_duration_sec": 1.5,
+      "purpose": "epistemic_trust"
+    },
+    {
+      "shot_id": "natural_daylight_finish",
+      "shot_type": "portrait_medium",
+      "description": "Gương mặt dưới ánh sáng cửa sổ không filter làm mịn giả, thể hiện độ ẩm bóng khỏe tự nhiên",
+      "min_duration_sec": 2.2,
+      "purpose": "authentic_result"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": true,
+    "forbidden_color_casts": [
+      "harsh_yellow_lut",
+      "heavy_orange_teal",
+      "cold_cyan_skin",
+      "warm_film_burn",
+      "digital_oversharpening"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)trị\\s+(nám|mụn|tàn\\s+nhang|sẹo|thâm)\\s+(vĩnh\\s+viễn|dứt\\s+điểm|tận\\s+gốc|100%|hoàn\\s+toàn)",
+        "reason": "Vi phạm quy định quảng cáo mỹ phẩm (mỹ phẩm không được cam kết điều trị y khoa dứt điểm/vĩnh viễn).",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Hỗ trợ làm mờ vết thâm nám và cải thiện đều màu da khi dùng đều đặn"
+      },
+      {
+        "pattern": "(?i)(trắng\\s+bật\\s+tông|hết\\s+mụn|xóa\\s+nhăn)\\s+(sau\\s+1\\s+đêm|ngay\\s+lập\\s+tức|tức\\s+thì\\s+100%)",
+        "reason": "Phóng đại hiệu quả phi thực tế, dễ bị bóp reach/từ chối duyệt TikTok Ads & Meta Ads.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Giúp da ẩm mịn sáng khỏe hơn rõ rệt sau chu trình 14-28 ngày"
+      },
+      {
+        "pattern": "(?i)(chữa\\s+khỏi|đặc\\s+trị\\s+bệnh|thay\\s+thế\\s+thuốc)",
+        "reason": "Mỹ phẩm không được gắn công dụng chữa bệnh như dược phẩm.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Chăm sóc và hỗ trợ phục hồi hàng rào bảo vệ da"
+      },
+      {
+        "pattern": "(?i)(cam\\s+kết\\s+hiệu\\s+quả\\s+100%|không\\s+kích\\s+ứng\\s+100%)",
+        "reason": "Mọi làn da có cơ địa khác nhau; cấm khẳng định tuyệt đối 100%.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Công thức dịu nhẹ, phù hợp da nhạy cảm (nên test vùng nhỏ trước khi dùng)"
+      }
+    ],
+    "hard_veto_guards": {
+      "skin_tone_hue_guard": true,
+      "zero_unsharp_mask_skin": true,
+      "warm_film_burn_veto": true,
+      "plastic_bevel_veto": true,
+      "macro_product_safebox_lock": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": false,
+      "trigger_regex": [
+        "(?i)(sau\\s+\\d+\\s+(ngày|tuần)|cải\\s+thiện|mờ\\s+thâm|mờ\\s+nám|giảm\\s+mụn|retinol|aha|bha)"
+      ],
+      "default_text_vi": "*Hiệu quả chăm sóc da tùy thuộc cơ địa và chu trình sử dụng mỗi người.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.78
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [2.2, 3.8],
+    "pattern_interrupt_sec": [2.6, 4.2],
+    "hook_window_sec": 2.2,
+    "hook_archetypes": [
+      "Sai lầm dưỡng da phổ biến: 'Dùng serum đắt tiền nhưng da vẫn xỉn vì bỏ qua bước này'",
+      "Texture ASMR Hook: Cận cảnh nhỏ giọt serum 0.8s kết hợp câu hỏi chạm nỗi đau da nhạy cảm",
+      "Routine 3 bước tối giản: '3 bước khóa ẩm chuẩn da sứ trong 90 giây mỗi tối'"
+    ],
+    "narrative_arc": "Sensory_Hook_Ingredient_Routine_GlowCTA",
+    "show_dont_tell_mix": {
+      "proof": 0.55,
+      "contrast": 0.25,
+      "expand": 0.20
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Minimalist Luxury R&B / Ethereal Felt Piano / Soft Lounge",
+    "bgm_bpm": [78, 102],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "high",
+    "allowed_sfx": [
+      "water_droplet_asmr",
+      "glass_pipette_clink",
+      "cream_swirl_foley",
+      "silk_brush_sweep",
+      "soft_chime_lock",
+      "velvet_air_whoosh"
+    ],
+    "banned_sfx": [
+      "glitch",
+      "cyber_whoosh",
+      "metal_scrape",
+      "harsh_buzzer",
+      "arcade_coin",
+      "heavy_industrial_slam",
+      "meme_airhorn"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "product_desire_and_cart_or_booking",
+    "cta_style": "refined_invitation",
+    "cta_templates_vi": [
+      "Lưu lại chu trình 3 bước này để áp dụng tối nay nhé.",
+      "Nhắn loại da của bạn dưới bình luận để được gợi ý routine phù hợp.",
+      "Chạm giỏ hàng góc trái để xem bảng thành phần chi tiết."
+    ],
+    "urgency_guardrail": "Tránh đếm ngược giả hoặc giật tít 'xả kho sập sàn'; ưu tiên trải nghiệm thử, mini-size hoặc tư vấn soi da."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L3_bento_3card",
+      "L1_fullbleed_zdepth",
+      "L2_split_50_50",
+      "L6_pip_floating"
+    ],
+    "recommended_typo_shaders": [
+      "T3_editorial_serif_swash",
+      "T1_lux_metallic_chrome",
+      "T6_handwritten_organic",
+      "T8_glass_frosted_badge",
+      "T4_clean_grotesk_minimal"
+    ],
+    "recommended_motion_physics": [
+      "M1_c2_velvet",
+      "M4_documentary_drift",
+      "M2_snappy_podcast_spring"
+    ],
+    "recommended_visual_props": [
+      "P5_tactile_card_receipt",
+      "P2_product_cutout_alpha",
+      "P4_real_stock_ai_broll",
+      "P1_3d_icon_procedural"
+    ],
+    "recommended_audio_genomes": [
+      "A3_asmr_foley_heavy",
+      "A1_wave_fast_slow_fast",
+      "A4_calm_narrative_lcut"
+    ],
+    "forbidden_axis_ids": [
+      "T7_news_doc_ticker",
+      "M5_stopmotion_strobe"
+    ]
+  }
+}

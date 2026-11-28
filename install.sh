@@ -3,14 +3,20 @@ set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_NAME="pro-filmcraft-director"
+FAST_MODE="${PFD_FAST_TESTS:-0}"
+for ARG in "$@"; do
+  case "$ARG" in
+    --fast|--quick) FAST_MODE="1" ;;
+  esac
+done
 
-echo "=== Installing ${SKILL_NAME} (v7.9.0) ==="
+echo "=== Installing ${SKILL_NAME} (v10.0.0) ==="
 
 # Requirements (checked below and by scripts/env_status.py):
 #   System (required): FilmCraft >= 0.13.0 in ~/.local/bin (or $CRAFT_BIN_DIR; compile gates 4/5 drive it via craftctl),
 #   Xvfb or Xephyr (apt install xvfb), node >= 22, Chrome/Chromium (headless), ffmpeg + ffprobe with libx264 / prores_ks / qtrle,
 #   a matte model (u2netp for Look S studio cutouts, or birefnet-portrait under ~/.rembg/models, or PFD_MATTE_MODEL=/path/model.onnx).
-#   Python 3.10+ with requirements.txt (opencv-python-headless 4.x).
+#   Python 3.10+ with requirements.txt (OpenCV 4.x / 5.x compatible via cv2.FaceDetectorYN; preserves v7.9.0+ per-test timeout runner).
 
 # 1. Symlink into Antigravity (~/.gemini/config/skills) & Claude (~/.claude/skills)
 for TARGET_ROOT in "$HOME/.gemini/config/skills" "$HOME/.claude/skills"; do
@@ -23,6 +29,12 @@ for TARGET_ROOT in "$HOME/.gemini/config/skills" "$HOME/.claude/skills"; do
     echo "[SKIP] $LINK_PATH exists as a real directory; keeping existing directory."
   fi
 done
+
+# 1b. Ensure 1-command runner is executable
+if [ -f "$SKILL_DIR/scripts/run_director.sh" ]; then
+  chmod +x "$SKILL_DIR/scripts/run_director.sh"
+  echo "[OK] Executable 1-command runner: $SKILL_DIR/scripts/run_director.sh"
+fi
 
 # 2. Verify Python venv or current Python
 VENV_PY="${FILMCRAFT_VENV_PYTHON:-$HOME/.venvs/video-skills/bin/python3}"
@@ -72,14 +84,30 @@ fi
 # 4. Preflight: env_status (node >= 22, Chrome, ffmpeg, matte model, fonts). Informational here; use --strict in CI.
 "$VENV_PY" "$SKILL_DIR/scripts/env_status.py" || echo "[WARN] env_status reported problems — see the remedies above."
 
-# 5. Run v7.9.0 self-test suites (per-test wall-clock limit: PFD_TEST_TIMEOUT seconds, default 900)
+# 5. Run verification suites (per-test wall-clock limit: PFD_TEST_TIMEOUT seconds, default 900)
 TEST_TIMEOUT="${PFD_TEST_TIMEOUT:-900}"
-for t in "$SKILL_DIR"/tests/test_*.py; do
+run_one_test() {
+  local t="$1"
   echo "== $(basename "$t")"
   if command -v timeout >/dev/null 2>&1; then
-    timeout "$TEST_TIMEOUT" "$VENV_PY" "$t"
+    timeout "$TEST_TIMEOUT" "$VENV_PY" "$t" </dev/null
   else
-    "$VENV_PY" "$t"
+    "$VENV_PY" "$t" </dev/null
   fi
-done
-echo "=== ${SKILL_NAME} v7.9.0 installed & verified! ==="
+}
+
+if [ "$FAST_MODE" = "1" ]; then
+  echo "[INFO] Running fast core suites (v7.3 + v8.0 + v9.0 + v9.5)..."
+  for t in \
+    "$SKILL_DIR/tests/test_skill_v73.py" \
+    "$SKILL_DIR/tests/test_skill_v80.py" \
+    "$SKILL_DIR/tests/test_skill_v90.py" \
+    "$SKILL_DIR/tests/test_skill_v95.py"; do
+    run_one_test "$t"
+  done
+else
+  for t in "$SKILL_DIR"/tests/test_*.py; do
+    run_one_test "$t"
+  done
+fi
+echo "=== ${SKILL_NAME} v10.0.0 installed & verified! ==="

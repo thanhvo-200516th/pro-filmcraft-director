@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-motion_gate.py (v8.1.0) — pixel-level hook gates on a rendered preview. Pure numpy / cv2, importable and CLI.
+motion_gate.py (v10.0.0) — pixel-level hook gates on a rendered preview. Pure numpy / cv2, importable and CLI.
 
 Why: the v3 hook sat static for 2.2-3.4 s (frame diff < 1.0), had a soft pop-out edge and text over the product. These gates measure
 the RENDERED pixels instead of trusting the plan.
@@ -45,7 +45,7 @@ from typing import Any, Sequence
 import cv2
 import numpy as np
 
-VERSION = "8.1.0"
+VERSION = "10.0.0"
 FLASH_DIFF = 18.0          # [UOC] mean gray diff (0..255) above which a frame pair is a cut / white flash, not camera motion
 STATIC_DIFF = 1.0          # [UOC] frame diff below this is "static" (the v3 window measured 1.20 mean, many frames < 1.0)
 STATIC_MAX_S = 0.6         # [UOC] longest tolerated static run

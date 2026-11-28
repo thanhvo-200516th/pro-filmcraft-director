@@ -1,0 +1,428 @@
+{
+  "schema_version": "8.3.0",
+  "catalog_name": "Pro FilmCraft Director v8.3.0 — Luxury Vietnamese Metallic Typography Shaders & Volumetric 3D Icon Library",
+  "engine": {
+    "plate_renderer": "scripts/web_cinema_plate_engine.mjs",
+    "shader_module": "scripts/luxury_typo_3d_shaders.py",
+    "assets_3d_module": "scripts/assets_3d_icon_library.py",
+    "plate_builder": "scripts/tools/web_plate_builder.py",
+    "default_fps": 60,
+    "default_alpha_codecs": ["qtrle", "prores4444"],
+    "determinism_hook": "window.__setFrame(frameIdx, totalFrames, fps)",
+    "offline_only": true,
+    "nfc_vietnamese_coverage": "134/134"
+  },
+  "filmcraft_3lane_placement_rules": {
+    "V2_behind_subject_hero_typo": {
+      "z_plane": "behind_subject",
+      "role": "Large luxury metallic hero headlines (`kt27`) & macro depth backdrops sitting behind the `V5` u2netp speaker matte with directional optical light-wrap.",
+      "recommended_templates": ["kt27_luxury_metallic_3d_hero", "kt13_zdepth_giant_editorial_sandwich"]
+    },
+    "V3_behind_subject_spatial_3d": {
+      "z_plane": "behind_subject",
+      "role": "2.5D/3D floating elements & matrix cascades (`isometric_villa_cube_3d` `matrix_cascade`, `gold_banknote_3d` `cascade`, `beveled_glass_clock_3d`, `frosted_balance_scale_3d`) behind `V5` matte.",
+      "recommended_templates": ["kt28_3d_icon_showcase_callout", "kt25_25d_spatial_backdrop_elements", "kt23_3d_orbit_pills_dual_plane"]
+    },
+    "V6_foreground_callout_and_3d_hero": {
+      "z_plane": "front",
+      "role": "Tactile foreground 3D punch-words (`kt27` `candy_red_3d_bevel`, `crimson_velvet_sweep`, `ruby_silver_script_lockup`) and volumetric 3D showcase icons/charts (`kt28`) cleanly over `V5` chest/flank safe rails.",
+      "recommended_templates": ["kt27_luxury_metallic_3d_hero", "kt28_3d_icon_showcase_callout"]
+    }
+  },
+  "luxury_typography_shaders": [
+    {
+      "shader_id": "horizon_gold_chrome",
+      "display_name": "Horizon Gold Chrome",
+      "reference_crop": "Crop 02 (Thích)",
+      "engine": "css_lux_stack",
+      "default_size": [1080, 560],
+      "default_duration_sec": 2.4,
+      "sweep_window_sec": [0.24, 1.58],
+      "variants": ["default"],
+      "palette": ["#0B0D12", "#CFD7E3", "#F5DDA4", "#FFD882"],
+      "recommended_lane": "V2",
+      "recommended_z_plane": "behind_subject",
+      "best_use_case": "Luxury emotional hooks, high-value desire keywords, prestige personal-brand statements.",
+      "kt27_example": {
+        "template": "kt27_luxury_metallic_3d_hero",
+        "props": {
+          "shader_id": "horizon_gold_chrome",
+          "hero_text": "Thích",
+          "font_size_px": 196,
+          "z_plane": "behind_subject"
+        }
+      }
+    },
+    {
+      "shader_id": "frosted_ice_chrome",
+      "display_name": "Frosted Ice Chrome",
+      "reference_crop": "Crop 04 (Rồi Nghĩ)",
+      "engine": "css_lux_stack",
+      "default_size": [1080, 560],
+      "default_duration_sec": 2.4,
+      "sweep_window_sec": [0.22, 1.54],
+      "variants": ["default"],
+      "palette": ["#0C182B", "#26466D", "#CBE0F5", "#FFFFFF"],
+      "recommended_lane": "V2",
+      "recommended_z_plane": "behind_subject",
+      "best_use_case": "Analytical realizations, calm contrast moments, tall stacked Vietnamese diacritics (Ồ, Ĩ, Ế).",
+      "kt27_example": {
+        "template": "kt27_luxury_metallic_3d_hero",
+        "props": {
+          "shader_id": "frosted_ice_chrome",
+          "hero_text": "Rồi Nghĩ",
+          "font_size_px": 176,
+          "z_plane": "behind_subject"
+        }
+      }
+    },
+    {
+      "shader_id": "crimson_velvet_sweep",
+      "display_name": "Crimson Velvet Sweep",
+      "reference_crop": "Crop 01 (MUA NHÀ)",
+      "engine": "css_lux_stack",
+      "default_size": [1080, 560],
+      "default_duration_sec": 2.4,
+      "sweep_window_sec": [0.18, 1.48],
+      "variants": ["default"],
+      "palette": ["#FF4B50", "#E51919", "#8E0910", "#FFFFFF"],
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "best_use_case": "High-stakes financial decisions, bold uppercase hero hooks, urgent cinema callouts.",
+      "kt27_example": {
+        "template": "kt27_luxury_metallic_3d_hero",
+        "props": {
+          "shader_id": "crimson_velvet_sweep",
+          "hero_text": "MUA NHÀ",
+          "font_size_px": 170,
+          "z_plane": "front"
+        }
+      }
+    },
+    {
+      "shader_id": "candy_red_3d_bevel",
+      "display_name": "Candy Red 3D Bevel",
+      "reference_crop": "Crop 06 (Chờ)",
+      "engine": "svg_3d_extrude",
+      "default_size": [1080, 560],
+      "default_duration_sec": 2.6,
+      "sweep_window_sec": [0.20, 1.65],
+      "variants": ["default"],
+      "palette": ["#FF626E", "#EE1826", "#9E0614", "#420107"],
+      "auto_perched_icon": "glossy_red_hourglass_3d",
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "best_use_case": "Tactile 11-layer SVG 3D lacquer punch-words, pause/wait emphasis, perched miniature hourglass icon anchor.",
+      "kt27_example": {
+        "template": "kt27_luxury_metallic_3d_hero",
+        "props": {
+          "shader_id": "candy_red_3d_bevel",
+          "hero_text": "Chờ",
+          "font_size_px": 205,
+          "perched_svg": "glossy_red_hourglass_3d",
+          "z_plane": "front"
+        }
+      }
+    },
+    {
+      "shader_id": "champagne_titanium_gold",
+      "display_name": "Champagne Titanium Gold",
+      "reference_crop": "Crop 08 (KHẢ NĂNG) & Crop 12 (THIẾU)",
+      "engine": "css_lux_stack",
+      "default_size": [1080, 560],
+      "default_duration_sec": 2.5,
+      "sweep_window_sec": [0.24, 1.62],
+      "variants": ["champagne_left", "titanium_split", "default"],
+      "palette": ["#FFF2CE", "#F7E4B6", "#E8C67D", "#3D3833", "#1F1D1C"],
+      "recommended_lane": "V2",
+      "recommended_z_plane": "behind_subject",
+      "best_use_case": "CNC brushed luxury wealth/capability headers paired with Playfair Display italic serif accent words.",
+      "kt27_example": {
+        "template": "kt27_luxury_metallic_3d_hero",
+        "props": {
+          "shader_id": "champagne_titanium_gold",
+          "hero_text": "THIẾU",
+          "sub_text": "Nhất",
+          "variant": "titanium_split",
+          "font_size_px": 168,
+          "z_plane": "behind_subject"
+        }
+      }
+    },
+    {
+      "shader_id": "liquid_mercury_silver",
+      "display_name": "Liquid Mercury Silver",
+      "reference_crop": "Crop 01 (Là của mình) & Crop 08 (Sẵn sàng hơn)",
+      "engine": "css_lux_stack",
+      "default_size": [1080, 560],
+      "default_duration_sec": 2.2,
+      "sweep_window_sec": [0.16, 1.24],
+      "variants": ["default"],
+      "palette": ["#FFFFFF", "#D8E2EE", "#181E29", "#94A3B8"],
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "best_use_case": "Sleek modern confidence phrases, crisp chrome sub-headlines with rapid easeOutQuint sheen.",
+      "kt27_example": {
+        "template": "kt27_luxury_metallic_3d_hero",
+        "props": {
+          "shader_id": "liquid_mercury_silver",
+          "hero_text": "Sẵn sàng hơn",
+          "font_size_px": 146,
+          "z_plane": "front"
+        }
+      }
+    },
+    {
+      "shader_id": "architectural_teal_ivory",
+      "display_name": "Architectural Teal Ivory",
+      "reference_crop": "Crop 09 (Rất nhiều NHÀ)",
+      "engine": "css_lux_stack",
+      "default_size": [1080, 560],
+      "default_duration_sec": 2.5,
+      "sweep_window_sec": [0.24, 1.60],
+      "variants": ["default"],
+      "palette": ["#0D535B", "#2A9D9E", "#F6F1E3", "#FFFDF7"],
+      "recommended_lane": "V2",
+      "recommended_z_plane": "behind_subject",
+      "best_use_case": "Real-estate & architecture statements combining a crisp white lead line over monumental emerald-teal/ivory type.",
+      "kt27_example": {
+        "template": "kt27_luxury_metallic_3d_hero",
+        "props": {
+          "shader_id": "architectural_teal_ivory",
+          "sub_text": "Rất nhiều",
+          "hero_text": "NHÀ",
+          "font_size_px": 178,
+          "z_plane": "behind_subject"
+        }
+      }
+    },
+    {
+      "shader_id": "ruby_silver_script_lockup",
+      "display_name": "Ruby Silver Script Lockup",
+      "reference_crop": "Crop 11 (Khác nhau / Hoàn toàn)",
+      "engine": "css_lux_stack_lockup",
+      "default_size": [1080, 560],
+      "default_duration_sec": 2.6,
+      "sweep_window_sec": [0.18, 1.56],
+      "variants": ["default"],
+      "palette": ["#FFFFFF", "#C6CFDE", "#B52234", "#7F0E1D"],
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "best_use_case": "Editorial contrast lockups pairing platinum-to-ruby chrome backing with -3.5deg calligraphy ink-wipe reveal.",
+      "kt27_example": {
+        "template": "kt27_luxury_metallic_3d_hero",
+        "props": {
+          "shader_id": "ruby_silver_script_lockup",
+          "hero_text": "Khác nhau",
+          "script_text": "Hoàn toàn",
+          "font_size_px": 152,
+          "z_plane": "front"
+        }
+      }
+    }
+  ],
+  "volumetric_3d_assets": [
+    {
+      "asset_id": "neon_hand_house_key",
+      "title": "Neon Hand + House & Key Charms",
+      "category": "neon_lineart_3d",
+      "native_size": [540, 540],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 0.92,
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "params_supported": ["hero_time_sec"],
+      "description": "Dual-layer neon bloom white hand holding a split ring with crimson-glass dangling key & house charms, Trim Paths draw-on, and multi-phase damped pendulum physics.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "neon_hand_house_key",
+          "z_plane": "front"
+        }
+      }
+    },
+    {
+      "asset_id": "gold_banknote_3d",
+      "title": "Extruded 3D Gold Bullion Banknote",
+      "category": "metallic_bullion_3d",
+      "native_size": [600, 400],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 1.15,
+      "modes": ["single", "cascade"],
+      "recommended_lane": "V3",
+      "recommended_z_plane": "behind_subject",
+      "params_supported": ["mode", "denomination", "hero_time_sec"],
+      "description": "CSS 3D perspective:920px 4-layer extruded gold-olive bullion USD banknote with guilloche border, baroque $/100 corners, sculpted portrait oval, 12-ray seals, and ry-coupled foil sheen.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "gold_banknote_3d",
+          "mode": "cascade",
+          "denomination": "100",
+          "z_plane": "behind_subject"
+        }
+      }
+    },
+    {
+      "asset_id": "glossy_red_hourglass_3d",
+      "title": "Glossy Candy-Red 3D Hourglass",
+      "category": "sculpted_glass_3d",
+      "native_size": [480, 560],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 1.15,
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "params_supported": ["hero_time_sec"],
+      "description": "Candy-red cylindrical glossy endcaps with white bevel rim, chrome side rods, blown-glass Fresnel bulbs, glowing falling sand stream (0..2.2s), plus anticipation + 180deg easeOutBack flip.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "glossy_red_hourglass_3d",
+          "z_plane": "front"
+        }
+      }
+    },
+    {
+      "asset_id": "metallic_house_icon_3d",
+      "title": "Metallic Champagne-Gold House Socket",
+      "category": "cad_socket_icon_3d",
+      "native_size": [256, 256],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 1.35,
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "params_supported": ["hero_time_sec"],
+      "description": "Recessed dark metallic socket with 135deg champagne-gold rim catch, 3-layer CAD beveled architectural house, -1.2px CNC edge catch, and sweeping diagonal specular sheen.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "metallic_house_icon_3d",
+          "z_plane": "front"
+        }
+      }
+    },
+    {
+      "asset_id": "metallic_cash_stack_3d",
+      "title": "Metallic Gold-Silver Cash Stack Socket",
+      "category": "cad_socket_icon_3d",
+      "native_size": [256, 256],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 1.40,
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "params_supported": ["hero_time_sec"],
+      "description": "Matching recessed dark metallic socket with 3-layer receding gold-silver banknote stack, notched corners, embossed oval medallion, staggered unfold, and dual-beam 45deg razor glint.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "metallic_cash_stack_3d",
+          "z_plane": "front"
+        }
+      }
+    },
+    {
+      "asset_id": "chrome_handshake_3d",
+      "title": "7-Layer Sculpted Chrome Handshake",
+      "category": "volumetric_sculpt_3d",
+      "native_size": [440, 340],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 1.25,
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "params_supported": ["hero_time_sec"],
+      "description": "7-layer sculpted volumetric metallic handshake with dark charcoal suit cuffs, white shirt peeks, silver cufflinks, crevice AO shadow, 4 individually shaded knuckles, clasp entrance, and 3D rotateY bob.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "chrome_handshake_3d",
+          "z_plane": "front"
+        }
+      }
+    },
+    {
+      "asset_id": "isometric_villa_cube_3d",
+      "title": "Isometric Emerald-Teal Luxury Villa",
+      "category": "architectural_iso_3d",
+      "native_size": [360, 380],
+      "matrix_size": [1080, 1920],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 1.35,
+      "modes": ["single", "matrix_cascade"],
+      "recommended_lane": "V3",
+      "recommended_z_plane": "behind_subject",
+      "params_supported": ["mode", "hero_time_sec"],
+      "description": "True 30deg isometric 3-face shaded emerald-teal villa with gold architectural trim, warm-lit skewed windows, and velocity-driven vertical motion blur filter for cascade rush-in.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "isometric_villa_cube_3d",
+          "mode": "matrix_cascade",
+          "z_plane": "behind_subject"
+        }
+      }
+    },
+    {
+      "asset_id": "frosted_balance_scale_3d",
+      "title": "Frosted Glass 3D Balance Scale Card",
+      "category": "frosted_glass_physics_3d",
+      "native_size": [440, 320],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 1.75,
+      "variants": ["balanced_slate", "tilted_crimson"],
+      "recommended_lane": "V3",
+      "recommended_z_plane": "behind_subject",
+      "params_supported": ["variant", "hero_time_sec"],
+      "description": "Frosted glass card with feTurbulence grain, beveled border, center glow, diagonal reflection sweep, and rigid-body gravity-locked pans holding mini cash stack & mini house (0deg slate vs +12.5deg crimson).",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "frosted_balance_scale_3d",
+          "variant": "tilted_crimson",
+          "z_plane": "behind_subject"
+        }
+      }
+    },
+    {
+      "asset_id": "beveled_glass_clock_3d",
+      "title": "Beveled Brushed-Metal Glass Clock",
+      "category": "horology_glass_3d",
+      "native_size": [420, 420],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 1.55,
+      "recommended_lane": "V3",
+      "recommended_z_plane": "behind_subject",
+      "params_supported": ["hero_time_sec"],
+      "description": "Brushed metallic 135deg outer bezel, 315deg inverted inner chamfer, recessed frosted dial, domed crystal crescent, 12 markers, 3D 2-tone tapered hands, accelerating time-lapse spin, and 4 ghost trails.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "beveled_glass_clock_3d",
+          "z_plane": "behind_subject"
+        }
+      }
+    },
+    {
+      "asset_id": "extruded_3d_pillar_chart",
+      "title": "Volumetric 3D Pillar Chart + Parabolic Pills",
+      "category": "dataviz_3d",
+      "native_size": [640, 560],
+      "default_duration_sec": 3.0,
+      "hero_time_sec": 2.35,
+      "recommended_lane": "V6",
+      "recommended_z_plane": "front",
+      "params_supported": ["left_label", "right_label", "pill_top", "pill_bottom", "hero_time_sec"],
+      "description": "Two volumetric cylindrical 3D shaded columns (HÔM NAY steel_blue vs NĂM SAU zero-flicker crimson_alert), glossy 3D pills gliding in a parabolic arc & morphing to crimson, plus glowing 3D red X badge.",
+      "kt28_example": {
+        "template": "kt28_3d_icon_showcase_callout",
+        "props": {
+          "asset_id": "extruded_3d_pillar_chart",
+          "left_label": "HÔM NAY",
+          "right_label": "NĂM SAU",
+          "pill_top": "Mong muốn",
+          "pill_bottom": "Ngân sách",
+          "z_plane": "front"
+        }
+      }
+    }
+  ]
+}

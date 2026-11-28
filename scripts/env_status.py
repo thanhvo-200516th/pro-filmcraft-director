@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-env_status.py (v8.1.0) — preflight of everything `pro-filmcraft-director` needs on this host.
+env_status.py (v10.0.0) — preflight of everything `pro-filmcraft-director` needs on this host.
 
     env_status.py [--json] [--strict]
 
@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "8.1.0"
+VERSION = "10.0.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
 VENDOR = SKILL_ROOT / "scripts" / "vendor" / "ovs_core"
@@ -56,6 +56,7 @@ _IMPORT_PROBE = (
     "        out[m] = {'ok': False, 'error': f'{type(e).__name__}: {e}'[:120]}\n"
     "if out.get('cv2', {}).get('ok'):\n"
     "    out['cv2']['cascade'] = hasattr(sys.modules['cv2'], 'CascadeClassifier')\n"
+    "    out['cv2']['yunet'] = hasattr(sys.modules['cv2'], 'FaceDetectorYN')\n"
     "print(json.dumps(out))\n"
 )
 
@@ -152,10 +153,15 @@ def gather() -> list[dict[str, object]]:
         for m in REQUIRED_IMPORTS)
     checks.append(_check("python_imports", not bad_imp, imp_detail,
                          f"{py} -m pip install -r {SKILL_ROOT / 'requirements.txt'} (failed imports: {', '.join(bad_imp)})"))
-    cv_ok = bool((imp.get("cv2") or {}).get("ok")) and bool((imp.get("cv2") or {}).get("cascade"))
+    has_cascade = bool((imp.get("cv2") or {}).get("cascade"))
+    has_yunet = bool((imp.get("cv2") or {}).get("yunet")) and (
+        (SKILL_ROOT / "data" / "yunet.onnx").is_file()
+        or (SKILL_ROOT / "data" / "face_detection_yunet_2023mar.onnx").is_file()
+    )
+    cv_ok = bool((imp.get("cv2") or {}).get("ok")) and (has_cascade or has_yunet)
     checks.append(_check("opencv_cascade", cv_ok,
-                         f"cv2 {(imp.get('cv2') or {}).get('version', '?')} CascadeClassifier={'yes' if cv_ok else 'NO'} (the Haar face gate silently falls back without it)",
-                         f"{py} -m pip uninstall -y opencv-python && {py} -m pip install 'opencv-python-headless>=4.9,<5' (OpenCV 5 has no CascadeClassifier)"))
+                         f"cv2 {(imp.get('cv2') or {}).get('version', '?')} CascadeClassifier={'yes' if has_cascade else 'NO'} FaceDetectorYN+YuNet={'yes' if has_yunet else 'NO'}",
+                         f"{py} -m pip install 'opencv-python-headless>=4.9' and keep data/yunet.onnx"))
 
     encs = _ffmpeg_encoders()
     gone_enc = [e for e in REQUIRED_ENCODERS if e not in encs]

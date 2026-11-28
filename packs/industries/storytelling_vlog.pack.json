@@ -1,0 +1,185 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "storytelling_vlog",
+  "display_name": "Kể Chuyện Điện Ảnh, Nhật Ký Cá Nhân & Nhân Hiệu (Storytelling & Vlog)",
+  "legacy_aliases": [
+    "S6",
+    "S7",
+    "cinematic_vlog",
+    "personal_brand",
+    "vlog",
+    "storytelling",
+    "lifestyle",
+    "creator_diary"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#14110F",
+      "light_bg": "#F7F3EA",
+      "surface": "#1F1A17",
+      "text": "#F8F5EE",
+      "text_on_light": "#1E1815",
+      "accent": "#EAB308",
+      "secondary_accent": "#E06D53",
+      "semantic_positive": "#6EE7B7",
+      "semantic_negative": "#F87171",
+      "muted": "#A89F96"
+    },
+    "color_grade_profile": "kodak_2383_pine_teal",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "SVN-Aaron Script",
+      "condensed_display": "DFVN West West Condensed",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "Kodak 2383 warm tungsten highlights with deep pine-teal organic shadows, delicate editorial serif & handwritten script captions, generous quiet visual breathing space.",
+    "framing_and_safe_zones": "Protect at least 35-50% clean breathing footage with zero graphic clutter; keep poetic subtitles whisper-light along lower-third or subtle Z-depth title behind subject."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "atmospheric_environment_establish",
+      "shot_type": "wide_static_or_drift",
+      "description": "Khung hình không gian đời thực (ánh nắng sớm qua cửa sổ, phố chiều, góc bàn làm việc) giữ nguyên âm thanh môi trường",
+      "min_duration_sec": 2.6,
+      "purpose": "emotional_immersion"
+    },
+    {
+      "shot_id": "hands_at_craft_detail",
+      "shot_type": "closeup_natural",
+      "description": "Cận cảnh đôi tay đang làm việc (pha cà phê, viết sổ tay, dựng máy, mở cửa) tạo nhịp kể chuyện chân thực",
+      "min_duration_sec": 2.2,
+      "purpose": "human_authenticity"
+    },
+    {
+      "shot_id": "candid_reflection_beat",
+      "shot_type": "medium_natural_light",
+      "description": "Khoảnh khắc lắng đọng, ánh mắt suy tư hoặc nụ cười tự nhiên không diễn cứng giữa cao trào câu chuyện",
+      "min_duration_sec": 2.4,
+      "purpose": "audience_affinity"
+    },
+    {
+      "shot_id": "closing_horizon_or_walkaway",
+      "shot_type": "wide_resolve",
+      "description": "Cú máy kết mở (đi ra xa, ánh đèn đêm, cuốn sổ đóng lại) cho cảm xúc kịp đọng lại sau câu kết",
+      "min_duration_sec": 2.2,
+      "purpose": "memorable_resolution"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": false,
+    "forbidden_color_casts": [
+      "harsh_clinical_blue",
+      "neon_cyberpunk_oversaturation"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(bỏ\\s+việc\\s+làm\\s+vlog\\s+kiếm\\s+\\d+\\s*(trăm\\s+triệu|tỷ)\\s+dễ\\s+như\\s+chơi)",
+        "reason": "Tránh thổi phồng thu nhập sáng tạo nội dung phi thực tế, mất tính chân thật của storytelling.",
+        "severity": "warn",
+        "safe_rewrite_hint": "Hành trình thật sau 12 tháng kiên trì quay dựng mỗi tuần và những lần từng muốn bỏ cuộc"
+      },
+      {
+        "pattern": "(?i)(100%\\s+thành\\s+công\\s+chỉ\\s+cần\\s+nghĩ\\s+tích\\s+cực|chữa\\s+lành\\s+trầm\\s+cảm\\s+khỏi\\s+hẳn\\s+100%)",
+        "reason": "Không thay thế tư vấn sức khỏe tâm thần chuyên môn bằng tuyên bố chữa lành tuyệt đối.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Trải nghiệm cá nhân giúp mình lấy lại cân bằng tinh thần (nếu cần hỗ trợ sâu, hãy gặp chuyên gia)"
+      }
+    ],
+    "hard_veto_guards": {
+      "min_clean_breathing_ratio_35pct": true,
+      "keep_ambient_room_tone": true,
+      "ui_card_clutter_veto": true,
+      "emotion_first_pacing": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": false,
+      "trigger_regex": [
+        "(?i)(tài\\s+trợ|sponsored|hợp\\s+tác\\s+nhãn\\s+hàng|quảng\\s+cáo)"
+      ],
+      "default_text_vi": "*Video có nội dung chia sẻ trải nghiệm cá nhân / hợp tác thương hiệu minh bạch.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.72
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [2.6, 5.2],
+    "pattern_interrupt_sec": [3.2, 6.0],
+    "hook_window_sec": 2.6,
+    "hook_archetypes": [
+      "In-Medias-Res Confession: 'Năm 27 tuổi, mình quyết định đóng cửa xưởng nhỏ đầu tiên — và đây là điều không ai nói trước'",
+      "Sensory Time-Stamp Hook: '5:30 sáng ở Đà Lạt, tiếng mưa trên mái tôn và 1 bài học đổi cả năm nay'",
+      "Contrarian Reflection: 'Chúng ta thường sợ bắt đầu chậm, nhưng thứ giết chết ước mơ lại là...'"
+    ],
+    "narrative_arc": "Atmosphere_Hook_TensionMoment_TurningPoint_QuietReflection",
+    "show_dont_tell_mix": {
+      "expand": 0.65,
+      "contrast": 0.20,
+      "proof": 0.15
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Indie Acoustic / Warm Vinyl Lo-Fi / Felt Piano & Cello",
+    "bgm_bpm": [72, 98],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "high",
+    "allowed_sfx": [
+      "35mm_shutter_click",
+      "vinyl_crackle_subtle",
+      "ambient_room_foley",
+      "footstep_wood_soft",
+      "tape_reel_start",
+      "breath_swell_organic"
+    ],
+    "banned_sfx": [
+      "ui_pop",
+      "glitch",
+      "cyber_whoosh",
+      "laser_zap",
+      "arcade_ding",
+      "meme_airhorn"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "community_comment_and_longterm_follow",
+    "cta_style": "conversational_question",
+    "cta_templates_vi": [
+      "Bạn có đang ở giai đoạn tương tự không? Kể mình nghe dưới bình luận nhé.",
+      "Gửi video này cho người bạn cần một chút bình yên tối nay.",
+      "Theo dõi kênh để đồng hành cùng tụi mình ở tập nhật ký tiếp theo."
+    ],
+    "urgency_guardrail": "Không chèn CTA bán hàng gắt hay pop-up nhấp nháy phá vỡ mạch cảm xúc điện ảnh."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L1_fullbleed_zdepth",
+      "L5_lower_third_doc",
+      "L2_split_50_50"
+    ],
+    "recommended_typo_shaders": [
+      "T3_editorial_serif_swash",
+      "T6_handwritten_organic",
+      "T4_clean_grotesk_minimal",
+      "T1_lux_metallic_chrome"
+    ],
+    "recommended_motion_physics": [
+      "M4_documentary_drift",
+      "M1_c2_velvet"
+    ],
+    "recommended_visual_props": [
+      "P4_real_stock_ai_broll",
+      "P5_tactile_card_receipt"
+    ],
+    "recommended_audio_genomes": [
+      "A4_calm_narrative_lcut",
+      "A3_asmr_foley_heavy",
+      "A1_wave_fast_slow_fast"
+    ],
+    "forbidden_axis_ids": [
+      "T7_news_doc_ticker",
+      "M3_ugc_high_energy_punch"
+    ]
+  }
+}

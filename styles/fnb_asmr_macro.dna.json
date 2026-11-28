@@ -1,0 +1,170 @@
+{
+  "schema_version": "9.0.0",
+  "style_id": "fnb_asmr_macro",
+  "display_name": "F&B Culinary ASMR Macro (High-Tempo 1.0–2.0s Cuts + Warm Appetizing Grade)",
+  "compatible_industries": [
+    "fnb_culinary",
+    "tactile_review"
+  ],
+  "source_telemetry": {
+    "distilled_from_mode": "domain_authored_preset",
+    "source_basenames": [
+      "fnb_culinary.pack.json"
+    ],
+    "sample_count": 0,
+    "native_fps_median": 60.0,
+    "aspect_ratio": "9:16",
+    "measured_summary": {
+      "asl_median_s": 1.45,
+      "asl_mean_s": 1.55,
+      "shot_dur_cv": 0.58,
+      "glide_ratio_ge_2s": 0.35,
+      "velvet_drift_ratio": 0.45,
+      "zoom_direction_bias": "zoom_in",
+      "zoom_signed_median_pct_s": 2.4,
+      "shadow_cr_minus_cb": 7.0,
+      "skin_hue_deg": 126.0,
+      "luma_dr_p95_p05": 155.0,
+      "inter_shot_luma_span": 55.0,
+      "typo_zone_shares": [
+        0.18,
+        0.26,
+        0.56
+      ],
+      "bpm": 114.0,
+      "lufs_source": -14.0,
+      "lra_lu": 3.4,
+      "sfx_per_40s": 16.0,
+      "lpf_centroid_jump_hz": 0.0,
+      "pre_drop_dip_db": -6.0
+    }
+  },
+  "pacing_camera": {
+    "asl_target_s": 1.5,
+    "asl_band_s": [
+      1.0,
+      2.0
+    ],
+    "shot_dur_cv_band": [
+      0.28,
+      1.35
+    ],
+    "glide_ratio_min": 0.2,
+    "velvet_drift_min": 0.35,
+    "p90_jerk_max": 26.0,
+    "zoom_direction_bias": "zoom_in",
+    "zoom_signed_rate_pct_s": 2.4,
+    "allow_continuous_spatial_walkthrough": false,
+    "target_fps": 60
+  },
+  "color_grade": {
+    "profile_id": "fnb_warm_appetizing",
+    "palette_hex": {
+      "bg": "#1B120C",
+      "accent": "#F97316",
+      "secondary": "#FACC15",
+      "light_polarity": "#FFF8EE"
+    },
+    "shadow_cr_minus_cb_target": 7.0,
+    "shadow_cr_minus_cb_band": [
+      2.0,
+      16.0
+    ],
+    "shadow_cr_minus_cb_outer": [
+      -1.5,
+      24.0
+    ],
+    "skin_hue_deg_band": [
+      108.0,
+      138.0
+    ],
+    "luma_dr_p95_p05_band": [
+      105.0,
+      215.0
+    ],
+    "black_toe_p05_max": 14.0,
+    "inter_shot_luma_span_min": 18.0,
+    "polarity_flip_required": false,
+    "top2_hue_concentration_min": 0.45,
+    "multi_hue_clutter_max_pct": 18.0,
+    "cri_d65_strict_lock": false,
+    "cold_tint_food_veto": true,
+    "light_canvas_expected": false,
+    "repair_grade_hint": {
+      "profile_id": "fnb_warm_appetizing",
+      "target_shadow_cr_minus_cb": 7.0,
+      "warm_tungsten_lift_rgb": [
+        8,
+        3,
+        -7
+      ],
+      "remove_cold_blue_cyan_cast": true,
+      "boost_caramelized_saturation_pct": 8
+    }
+  },
+  "typography_zdepth": {
+    "preferred_templates": [
+      "kt09_chest_tactile_word_rail",
+      "kt17_podcast_amber_dual_caption",
+      "kt22_dark_glass_highlight_box",
+      "kt27_luxury_metallic_3d_hero"
+    ],
+    "shader_engine": "tactile_warm_culinary_60fps",
+    "zdepth_mode": "hero_product_macro_unobstructed",
+    "zone_shares_target": {
+      "upper": 0.18,
+      "mid_behind": 0.26,
+      "chest": 0.56
+    },
+    "upper_share_max": 0.3,
+    "chest_mid_share_min": 0.68,
+    "zone_entropy_min": 0.52,
+    "top_kicker_ratio_max": 0.28,
+    "hard_vetoes": [
+      "webcam_box_on_white",
+      "corner_pip",
+      "neon_body_stroke",
+      "face_core_overlap"
+    ],
+    "allow_circular_iris_orbit": false,
+    "clean_breathing_min_pct": 4.0,
+    "clean_breathing_max_pct": 72.0,
+    "outro_flash_expected": false
+  },
+  "audio_master": {
+    "target_lufs_studio_master": -14.0,
+    "lufs_tolerance_lu": 0.75,
+    "max_true_peak_dbtp": -1.0,
+    "lra_band_lu": [
+      1.8,
+      6.8
+    ],
+    "bpm_target": 114.0,
+    "bpm_band": [
+      104.0,
+      124.0
+    ],
+    "lpf_drop_required": false,
+    "lpf_centroid_jump_min_hz": 0.0,
+    "lpf_centroid_ratio_min": 1.0,
+    "pre_drop_dip_max_db": -4.0,
+    "sfx_density_per40s_band": [
+      8.0,
+      28.0
+    ],
+    "diegetic_foley_priority": true
+  },
+  "critic_weights": {
+    "S1_pacing_camera": 0.18,
+    "S2_kinetic_typography": 0.16,
+    "S3_zdepth_framing": 0.14,
+    "S4_color_grade": 0.22,
+    "S5_audio_master": 0.2,
+    "S6_visual_arc_clutter": 0.1
+  },
+  "pass_gates": {
+    "composite_min": 86.0,
+    "subscore_min": 72.0,
+    "zero_hard_veto_failures": true
+  }
+}

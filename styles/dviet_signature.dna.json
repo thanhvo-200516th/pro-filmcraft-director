@@ -1,0 +1,182 @@
+{
+  "schema_version": "9.0.0",
+  "style_id": "dviet_signature",
+  "display_name": "@__dviet Cinematic Editorial Manifesto (Kodak 2383 + C2 Wave Pacing)",
+  "compatible_industries": [
+    "personal_brand",
+    "course_edtech",
+    "b2b_saas",
+    "agency_media"
+  ],
+  "source_telemetry": {
+    "distilled_from_mode": "empirical_plus_reference",
+    "source_basenames": [
+      "7706183278461570356.mp4",
+      "7707653827016674580.mp4"
+    ],
+    "sample_count": 2,
+    "native_fps_median": 27.0,
+    "aspect_ratio": "9:16",
+    "measured_summary": {
+      "asl_median_s": 2.1,
+      "asl_mean_s": 2.448,
+      "shot_dur_cv": 0.716,
+      "glide_ratio_ge_2s": 0.7893,
+      "velvet_drift_ratio": 0.4373,
+      "zoom_direction_bias": "balanced",
+      "zoom_signed_median_pct_s": 2.1,
+      "shadow_cr_minus_cb": 1.0,
+      "skin_hue_deg": 129.35,
+      "luma_dr_p95_p05": 148.5,
+      "inter_shot_luma_span": 148.75,
+      "typo_zone_shares": [
+        0.263,
+        0.387,
+        0.351
+      ],
+      "bpm": 133.85,
+      "lufs_source": -13.96,
+      "lra_lu": 1.85,
+      "sfx_per_40s": 8.21,
+      "lpf_centroid_jump_hz": 1324.7,
+      "pre_drop_dip_db": -12.0
+    },
+    "empirical_priors": {
+      "priors_basename": "dviet_19videos_empirical_priors.json",
+      "corpus_videos": 19,
+      "corpus_frames": 45582,
+      "asl_median_s": 3.82,
+      "shot_dur_cv_median": 0.956,
+      "lra_median_lu": 2.4,
+      "sfx_optimal_band": [
+        8.0,
+        18.0
+      ]
+    }
+  },
+  "pacing_camera": {
+    "asl_target_s": 3.82,
+    "asl_band_s": [
+      1.9,
+      12.8
+    ],
+    "shot_dur_cv_band": [
+      0.36,
+      1.55
+    ],
+    "glide_ratio_min": 0.68,
+    "velvet_drift_min": 0.5,
+    "p90_jerk_max": 16.0,
+    "zoom_direction_bias": "balanced",
+    "zoom_signed_rate_pct_s": 2.1,
+    "allow_continuous_spatial_walkthrough": false,
+    "target_fps": 60
+  },
+  "color_grade": {
+    "profile_id": "kodak2383_pine_teal",
+    "palette_hex": {
+      "bg": "#0F1215",
+      "accent": "#8C6CFF",
+      "secondary": "#2EE86E",
+      "light_polarity": "#EEF4EA"
+    },
+    "shadow_cr_minus_cb_target": -1.5,
+    "shadow_cr_minus_cb_band": [
+      -7.5,
+      4.0
+    ],
+    "shadow_cr_minus_cb_outer": [
+      -14.0,
+      14.0
+    ],
+    "skin_hue_deg_band": [
+      105.0,
+      135.8
+    ],
+    "luma_dr_p95_p05_band": [
+      92.0,
+      205.0
+    ],
+    "black_toe_p05_max": 14.0,
+    "inter_shot_luma_span_min": 44.0,
+    "polarity_flip_required": true,
+    "top2_hue_concentration_min": 0.56,
+    "multi_hue_clutter_max_pct": 8.0,
+    "cri_d65_strict_lock": false,
+    "cold_tint_food_veto": false,
+    "light_canvas_expected": false,
+    "repair_grade_hint": {
+      "profile_id": "kodak2383_pine_teal",
+      "shadow_lift_pine_teal_rgb": [-6, 2, 7],
+      "skin_vectorscope_lock_deg": 123.0,
+      "remove_double_tv_lutyuv_clamp": true
+    }
+  },
+  "typography_zdepth": {
+    "preferred_templates": [
+      "kt01..kt12",
+      "kt13_zdepth_giant_editorial_sandwich",
+      "kt14_luminance_blend_invert_kinetic",
+      "kt15_clone_wall_3d_strobe_hook",
+      "kt16_shutter_polaroid_flash_finisher"
+    ],
+    "shader_engine": "dviet_kinetic_v80",
+    "zdepth_mode": "behind_subject_matte",
+    "zone_shares_target": {
+      "upper": 0.263,
+      "mid_behind": 0.387,
+      "chest": 0.351
+    },
+    "upper_share_max": 0.31,
+    "chest_mid_share_min": 0.66,
+    "zone_entropy_min": 0.72,
+    "top_kicker_ratio_max": 0.32,
+    "hard_vetoes": [
+      "webcam_box_on_white",
+      "corner_pip",
+      "neon_body_stroke",
+      "face_core_overlap",
+      "hair_crown_guillotine"
+    ],
+    "allow_circular_iris_orbit": false,
+    "clean_breathing_min_pct": 11.0,
+    "clean_breathing_max_pct": 62.0,
+    "outro_flash_expected": true
+  },
+  "audio_master": {
+    "target_lufs_studio_master": -14.0,
+    "lufs_tolerance_lu": 0.75,
+    "max_true_peak_dbtp": -1.05,
+    "lra_band_lu": [
+      1.5,
+      5.8
+    ],
+    "bpm_target": 133.9,
+    "bpm_band": [
+      119.9,
+      147.9
+    ],
+    "lpf_drop_required": true,
+    "lpf_centroid_jump_min_hz": 950.0,
+    "lpf_centroid_ratio_min": 1.68,
+    "pre_drop_dip_max_db": -8.5,
+    "sfx_density_per40s_band": [
+      4.0,
+      20.0
+    ],
+    "diegetic_foley_priority": false
+  },
+  "critic_weights": {
+    "S1_pacing_camera": 0.18,
+    "S2_kinetic_typography": 0.22,
+    "S3_zdepth_framing": 0.2,
+    "S4_color_grade": 0.14,
+    "S5_audio_master": 0.16,
+    "S6_visual_arc_clutter": 0.1
+  },
+  "pass_gates": {
+    "composite_min": 86.0,
+    "subscore_min": 72.0,
+    "zero_hard_veto_failures": true
+  }
+}

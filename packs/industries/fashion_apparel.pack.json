@@ -1,0 +1,191 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "fashion_apparel",
+  "display_name": "Thời Trang, Lookbook & Local Brand (Fashion & Apparel)",
+  "legacy_aliases": [
+    "fashion",
+    "apparel",
+    "lookbook",
+    "clothing",
+    "local_brand",
+    "streetwear"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#111111",
+      "light_bg": "#F5F4F0",
+      "surface": "#1C1B19",
+      "text": "#F7F5F0",
+      "text_on_light": "#161514",
+      "accent": "#D4AF37",
+      "secondary_accent": "#E5E0D8",
+      "semantic_positive": "#84A98C",
+      "semantic_negative": "#B85C5C",
+      "muted": "#9A958E"
+    },
+    "color_grade_profile": "fashion_editorial_neutral",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "SVN-Aaron Script",
+      "condensed_display": "DFVN West West Condensed",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "True-to-life fabric swatch fidelity with editorial gallery contrast, crisp magazine serif + minimal size/fabric tags, zero color shift that distorts garment hue.",
+    "framing_and_safe_zones": "Keep full-body silhouette (head to hem/shoes) unobstructed in center column; anchor lookbook specs and price/size cards along bottom margin or top-left editorial masthead."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "full_silhouette_walk",
+      "shot_type": "full_body_tracking",
+      "description": "Góc toàn thân người mẫu bước đi tự nhiên để thấy rõ phom dáng, độ rủ vải và chuyển động trang phục",
+      "min_duration_sec": 2.2,
+      "purpose": "fit_and_drape"
+    },
+    {
+      "shot_id": "fabric_stitch_macro",
+      "shot_type": "macro_texture",
+      "description": "Cận cảnh thớ vải, đường may, nút áo, khóa kéo dưới ánh sáng trung thực không lệch màu",
+      "min_duration_sec": 1.6,
+      "purpose": "craft_quality"
+    },
+    {
+      "shot_id": "styling_3way_transition",
+      "shot_type": "medium_cut_sync",
+      "description": "Chuyển cảnh phối đồ 2-3 phong cách (đi làm / đi chơi / tối giản) ăn khớp nhịp nhạc",
+      "min_duration_sec": 1.8,
+      "purpose": "versatility_value"
+    },
+    {
+      "shot_id": "height_weight_fit_card",
+      "shot_type": "editorial_overlay",
+      "description": "Hiển thị rõ chiều cao, cân nặng người mẫu và size đang mặc để khách tự tin chọn size",
+      "min_duration_sec": 1.5,
+      "purpose": "return_rate_reduction"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": true,
+    "forbidden_color_casts": [
+      "heavy_orange_teal",
+      "neon_oversaturation",
+      "magenta_tint_shift",
+      "yellow_tint_on_white_shirt"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(hàng\\s+hiệu\\s+(rep\\s*1:1|super\\s+fake|like\\s+auth)|auth\\s+tuồn|xuất\\s+dư\\s+gucci|dior|louis\\s+vuitton)",
+        "reason": "Vi phạm chính sách sở hữu trí tuệ & hàng giả/nhái trên mọi nền tảng thương mại.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Thiết kế độc quyền từ xưởng may local brand — bảng vải chuẩn định lượng"
+      },
+      {
+        "pattern": "(?i)(không\\s+bao\\s+giờ\\s+(xù\\s+lông|phai\\s+màu|nhăn)\\s+100%|mặc\\s+10\\s+năm\\s+không\\s+hỏng)",
+        "reason": "Cấm tuyên bố độ bền tuyệt đối 100% phi thực tế cho hàng dệt may.",
+        "severity": "warn",
+        "safe_rewrite_hint": "Vải dệt mật độ cao hạn chế nhăn và giữ phom tốt sau nhiều lần giặt"
+      },
+      {
+        "pattern": "(?i)(mặc\\s+vào\\s+giảm\\s+ngay\\s+\\d+\\s*kg|hack\\s+giảm\\s+cân\\s+thần\\s+kỳ)",
+        "reason": "Cấm gây hiểu nhầm về giảm cân thể chất; chỉ mô tả hiệu ứng tôn dáng thị giác.",
+        "severity": "warn",
+        "safe_rewrite_hint": "Đường cắt cạp cao giúp tạo hiệu ứng thị giác tôn dáng và kéo dài tỷ lệ chân"
+      }
+    ],
+    "hard_veto_guards": {
+      "true_fabric_swatch_lock": true,
+      "cri100_garment_white_balance": true,
+      "full_silhouette_center_safe": true,
+      "shadow_crush_veto": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": false,
+      "trigger_regex": [
+        "(?i)(màu\\s+thật|bảng\\s+màu|chọn\\s+size|giảm\\s+giá)"
+      ],
+      "default_text_vi": "*Màu vải có thể chênh lệch nhẹ 3-5% tùy ánh sáng màn hình thiết bị.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.76
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [1.4, 2.8],
+    "pattern_interrupt_sec": [1.8, 3.2],
+    "hook_window_sec": 1.8,
+    "hook_archetypes": [
+      "1 Item — 3 Outfits: 'Chỉ 1 chiếc áo blazer linen nhưng cân trọn 3 lịch trình từ sáng tới tối'",
+      "Body-Type Fit Hook: 'Cao 1m58 mặc quần ống suông sao cho không bị nuốt dáng?'",
+      "Fabric Drop Hook: Cận cảnh thớ vải rủ nhẹ 1.0s + cắt nhanh theo nhịp beat sang full outfit"
+    ],
+    "narrative_arc": "Silhouette_Hook_FabricProof_3LookBeatSync_SizeCardCTA",
+    "show_dont_tell_mix": {
+      "contrast": 0.45,
+      "proof": 0.40,
+      "expand": 0.15
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Editorial House / French Indie Groove / Runway Minimal Beat",
+    "bgm_bpm": [105, 124],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "medium",
+    "allowed_sfx": [
+      "fabric_rustle_silk",
+      "camera_shutter_soft",
+      "zipper_clean_pull",
+      "velvet_air_whoosh",
+      "heel_step_minimal"
+    ],
+    "banned_sfx": [
+      "cartoon_boing",
+      "meme_airhorn",
+      "glitch_cyber_static",
+      "arcade_coin",
+      "harsh_buzzer"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "size_selection_and_cart_checkout",
+    "cta_style": "editorial_lookbook_tag",
+    "cta_templates_vi": [
+      "Bình luận chiều cao & cân nặng để tụi mình tư vấn size chuẩn phom nhé.",
+      "Chạm giỏ hàng để xem đủ 4 phối màu & bảng thông số chi tiết.",
+      "Lưu lại công thức phối đồ này cho tuần làm việc mới."
+    ],
+    "urgency_guardrail": "Thông báo đúng đợt restock/limited batch thực tế; tránh dùng banner khuyến mãi chớp nháy rẻ tiền."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L1_fullbleed_zdepth",
+      "L2_split_50_50",
+      "L3_bento_3card",
+      "L6_pip_floating"
+    ],
+    "recommended_typo_shaders": [
+      "T3_editorial_serif_swash",
+      "T1_lux_metallic_chrome",
+      "T4_clean_grotesk_minimal",
+      "T8_glass_frosted_badge"
+    ],
+    "recommended_motion_physics": [
+      "M1_c2_velvet",
+      "M2_snappy_podcast_spring",
+      "M5_stopmotion_strobe"
+    ],
+    "recommended_visual_props": [
+      "P5_tactile_card_receipt",
+      "P2_product_cutout_alpha",
+      "P4_real_stock_ai_broll"
+    ],
+    "recommended_audio_genomes": [
+      "A2_metronome_beat_cut",
+      "A1_wave_fast_slow_fast",
+      "A3_asmr_foley_heavy"
+    ],
+    "forbidden_axis_ids": [
+      "T7_news_doc_ticker"
+    ]
+  }
+}

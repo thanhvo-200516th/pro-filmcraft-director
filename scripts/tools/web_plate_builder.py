@@ -300,7 +300,235 @@ KINETIC_TYPO_TEMPLATES: dict[str, dict[str, Any]] = {
         "height": 440,
         "description": "Dual-mode @__dviet contrast: mode='whisper' ultra-clean 36-40px lowercase rail OR mode='directional_echo' #19 f_01362 stepped ghost echoes",
     },
+    "kt13_zdepth_giant_editorial_sandwich": {
+        "layout_silhouette": "SIL_ZDEPTH_GIANT",
+        "default_entrance_style": "player3_aircushion_zdepth_settle",
+        "default_z_plane": "behind_subject",
+        "default_rail": "zdepth_behind_subject_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 680,
+        "description": "v8.0 @__dviet 4-Plane Z-Depth Giant Editorial Sandwich (152-212px behind-subject Y in [320,1000] + bottom linear mask + optional temple_gap_px + -5.5deg Swash-Hybrid + 18f 22px->0 SVG vertical blur settle)",
+    },
+    "kt14_luminance_blend_invert_kinetic": {
+        "layout_silhouette": "SIL_BLEND_INVERT",
+        "default_entrance_style": "horiz_motion_blur_invert_glide",
+        "default_z_plane": "front",
+        "default_rail": "upper_editorial_stage",
+        "default_blend_mode": "difference",
+        "width": 1080,
+        "height": 560,
+        "description": "v8.0 @__dviet Pure #FAFAFA Luminance Blend Invert Kinetic (0px shadow on difference/exclusion, 96-156px Be Vietnam Pro 900 + 34px mono/sans tag, 15f dx -44px->0 SVG 36px->0 horizontal blur glide)",
+    },
+    "kt15_clone_wall_3d_strobe_hook": {
+        "layout_silhouette": "SIL_3D_WALL_STROBE",
+        "default_entrance_style": "wall_3d_2frame_strobe_rgb",
+        "default_z_plane": "front",
+        "default_rail": "wall_3d_perspective_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 680,
+        "description": "v8.0 @__dviet 7668334908615560469 CLONE Wall-Perspective 3D Strobe Hook (perspective 850px rotateY +-22deg + 128-164px #FFFFFF wonder glow r=28 + 72px Swash sub + 12f 2-frame strobe & +-5px->0 RGB split)",
+    },
+    "kt16_shutter_polaroid_flash_finisher": {
+        "layout_silhouette": "SIL_POLAROID_FINISHER",
+        "default_entrance_style": "shutter_flash_xray_polaroid_settle",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_polaroid_finisher",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.0 @__dviet 7672413018575146261 Shutter Flash (f0..f3) -> X-Ray Cyan Invert (f4..f7) -> -3.5deg #F5F2EB 760x960 Polaroid Finisher (f8..f24) with 46px #18181B Swash-Initial ink caption",
+    },
+    "kt17_podcast_amber_dual_caption": {
+        "layout_silhouette": "SIL_PODCAST_AMBER_DUAL",
+        "default_entrance_style": "podcast_amber_word_spring",
+        "default_z_plane": "front",
+        "default_rail": "center_chest_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 540,
+        "description": "v8.1 Podcast Amber Orbit Dual-Line Caption (@2x DPR 60fps): White Bold Italic lead + Heavy Gradient Amber-Orange ALL-CAPS Italic hero + optional docked micro-props (avatar_pill_3, ghost_question_marks, corner_badge, side_icons)",
+    },
+    "kt18_podcast_concentric_orbit_radar": {
+        "layout_silhouette": "SIL_PODCAST_ORBIT_RADAR",
+        "default_entrance_style": "concentric_orbit_expand",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_orbit_radar",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.1 Podcast Concentric Amber Orbit Radar (@2x DPR 60fps): transparent r=172px center speaker iris at (540,860), 3 glowing amber orbit rings (r=250/355/465), 4 staggered dark-glass orbital node pills, and chest dual-line caption",
+    },
+    "kt19_white_card_behind_orange_title": {
+        "layout_silhouette": "SIL_WHITE_CARD_ORANGE_BG",
+        "default_entrance_style": "white_polarity_title_rise",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_white_polarity",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.1 White Polarity Flip (@2x DPR 60fps): Pure #FFFFFF canvas, orange lead line, giant heavy condensed gradient-orange display headline rising behind a -1.5deg tilted 3D showcase card (860x470)",
+    },
+    "kt20_ar_floating_orange_nodes": {
+        "layout_silhouette": "SIL_AR_ORANGE_NODES",
+        "default_entrance_style": "ar_nodes_svg_connect",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_ar_overlay",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.1 AR Floating Glowing Orange Nodes (@2x DPR 60fps): 4 glowing radial-amber circular icon nodes strictly on outer flanks (0% face occlusion), animated SVG stroke-dashoffset connection web, and chest dual-line caption",
+    },
+    "kt21_white_dual_card_ribbon_swap": {
+        "layout_silhouette": "SIL_WHITE_DUAL_RIBBON",
+        "default_entrance_style": "ribbon_dual_card_swap",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_white_polarity",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.1 White Polarity Dual-Card Ribbon Swap (@2x DPR 60fps): Pure #FFFFFF canvas, diagonal curved #FF9436 ribbon arc, giant metallic-dark headline rising behind -5deg/+5deg 3D square cards + spinning 360deg sync icon",
+    },
+    "kt22_dark_glass_highlight_box": {
+        "layout_silhouette": "SIL_DARK_GLASS_HIGHLIGHT",
+        "default_entrance_style": "dark_glass_amber_wipe",
+        "default_z_plane": "front",
+        "default_rail": "center_chest_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 560,
+        "description": "v8.1 Frosted Dark-Glass Rounded Box (@2x DPR 60fps): 820px dark-glass card scaling cleanly open, white Bold Italic title swept left-to-right by warm golden-orange highlight (f12..f34) + word-by-word body reveal",
+    },
+    "kt23_3d_orbit_pills_dual_plane": {
+        "layout_silhouette": "SIL_3D_ORBIT_PILLS",
+        "default_entrance_style": "cylinder_orbit_dual_plane",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_3d_orbit",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.2 Real-Estate 3D Cylinder Orbit Pills Dual-Plane (@2x DPR 60fps): Replicates AE CC Cylinder pill carousel split cleanly across plane='back' (cos<0 behind V5 matte, dimmed/blurred, mirrored backface) and plane='front' (cos>=0 in front of V5 matte, #F5C451 gold rim, velvetC2 pauses)",
+    },
+    "kt24_realestate_progress_and_checklist": {
+        "layout_silhouette": "SIL_RE_PROGRESS_CHECKLIST",
+        "default_entrance_style": "realestate_progress_or_checklist",
+        "default_z_plane": "front",
+        "default_rail": "lower_chest_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.2 Real-Estate Progress Bar & Dual Metallic Checklist (@2x DPR 60fps): mode='progress_bar' (680x92 pearlescent track, burgundy 54%->100% sweep, floating red counter tooltip, metallic kicker & pop-in CTA) or mode='dual_checklist' (800x106 obsidian-metallic cards, gold SVG house/banknote icons, player3Snap stagger + specular sheen)",
+    },
+    "kt25_25d_spatial_backdrop_elements": {
+        "layout_silhouette": "SIL_25D_SPATIAL_BACKDROP",
+        "default_entrance_style": "spatial_25d_backdrop_z1",
+        "default_z_plane": "behind_subject",
+        "default_rail": "full_canvas_behind_subject",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.2 Behind-Subject 2.5D Spatial Backdrop (@2x DPR 60fps, Z1): 4 offline inline-SVG modes — floating_bills (14 USD bills), isometric_houses (32 teal/gold houses + scarcity highlight), shoulder_scales (2 tilted frosted-glass cards), and spinning_clocks (4 accelerating analog clocks)",
+    },
+    "kt26_3d_barchart_pill_shift": {
+        "layout_silhouette": "SIL_3D_BARCHART_SHIFT",
+        "default_entrance_style": "barchart_3d_parabolic_shift",
+        "default_z_plane": "front",
+        "default_rail": "lower_chest_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v8.2 Interactive 3D BarChart Pill Shift (@2x DPR 60fps): 2 isometric extruded columns (HÔM NAY 115px slate-blue vs NĂM SAU 215px morphing crimson #D11D3B + halo) + 2 stacked pills gliding across 3 C² parabolic phases into crimson #B91C2E with glowing X alert badge",
+    },
+    "kt27_luxury_metallic_3d_hero": {
+        "layout_silhouette": "SIL_LUXURY_METALLIC_3D",
+        "default_entrance_style": "luxury_metallic_sweep_3d",
+        "default_z_plane": "behind_subject",
+        "default_rail": "upper_editorial_stage",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 560,
+        "description": "v8.3 Luxury Vietnamese Metallic & 3D Glossy Typography Shaders (@2x DPR 60fps): delegates to luxury_typo_3d_shaders.build_luxury_typo_html supporting all 8 optical shaders (horizon_gold_chrome, frosted_ice_chrome, crimson_velvet_sweep, candy_red_3d_bevel with auto-perched hourglass, champagne_titanium_gold, liquid_mercury_silver, architectural_teal_ivory, ruby_silver_script_lockup)",
+    },
+    "kt28_3d_icon_showcase_callout": {
+        "layout_silhouette": "SIL_3D_ICON_CALLOUT",
+        "default_entrance_style": "volumetric_3d_icon_showcase",
+        "default_z_plane": "front",
+        "default_rail": "lower_chest_rail",
+        "default_blend_mode": "normal",
+        "width": 640,
+        "height": 560,
+        "description": "v8.3/v9.5 Volumetric 3D Assets & Icons Library Callout (@2x DPR 60fps): delegates to assets_3d_icon_library.build_3d_asset_html supporting all 18 offline procedural 3-Point Studio Lit 3D assets/icons with dynamic ASSET_META native dimensions",
+    },
+    "kt29_curved_crown_arc_and_split_halo": {
+        "layout_silhouette": "SIL_CROWN_ARC_HALO",
+        "default_entrance_style": "crown_arc_blur_pop_halo",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_crown_tracked",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v9.5 Subject-Tracked Curved SVG <textPath> crown arc + 3-frame directional horizontal blur chest keyword + optional back/front/both glowing 3D elliptical halo",
+    },
+    "kt30_chromatic_flash_word_stagger": {
+        "layout_silhouette": "SIL_WORD_IGNITION_RAIL",
+        "default_entrance_style": "chromatic_flash_word_stagger",
+        "default_z_plane": "front",
+        "default_rail": "lower_chest_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v9.5 100% Verbatim Word-by-Word rolling 2-line caption engine (flash_ignition | crimson_tile_cascade | editorial_blur_pop) with zero dropped words",
+    },
+    "kt31_grapheme_caret_and_kerning_collapse": {
+        "layout_silhouette": "SIL_CHAR_HUD_COLLAPSE",
+        "default_entrance_style": "grapheme_caret_or_kerning_collapse",
+        "default_z_plane": "front",
+        "default_rail": "center_chest_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v9.5 NFC-safe Char-by-Char engine (caret_typewriter_hud | kerning_collapse | crown_cylinder_ring) via Intl.Segmenter('vi')",
+    },
+    "kt32_liquid_glass_pill_and_bento_matrix": {
+        "layout_silhouette": "SIL_LIQUID_GLASS_BENTO",
+        "default_entrance_style": "liquid_glass_wipe_or_bento_matrix",
+        "default_z_plane": "front",
+        "default_rail": "lower_chest_rail",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v9.5 Sentence-by-Sentence engine: 5-layer 45deg frosted liquid_glass_pill, 4x3 bento_word_matrix, or bottom_aperture_sentence",
+    },
+    "kt33_framed_pip_chapter_and_bar_race": {
+        "layout_silhouette": "SIL_CHAPTER_HALO_BARRACE",
+        "default_entrance_style": "chapter_halo_hud_or_bar_race",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_editorial_hud",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v9.5 Hollow neon chapter_halo_hud step pill + corner HUD brackets OR dark-glass bar_race_card infographic + bottom verbatim word rail",
+    },
+    "kt34_shape_mask_transitions": {
+        "layout_silhouette": "SIL_SHAPE_MASK_WIPE",
+        "default_entrance_style": "geometric_shape_mask_transition",
+        "default_z_plane": "front",
+        "default_rail": "full_canvas_shape_mask",
+        "default_blend_mode": "normal",
+        "width": 1080,
+        "height": 1920,
+        "description": "v9.5 Video Entrance & Shape-Mask Transitions: tile_grid_3x3_unmask, square_aperture_hud_wipe, cream_gallery_collage_mat, or curved_frame_peel_outro",
+    },
 }
+
+_V80_PLUS_KT_TEMPLATES: frozenset[str] = frozenset(
+    k for k in KINETIC_TYPO_TEMPLATES
+    if not k.startswith((
+        "kt01_", "kt02_", "kt03_", "kt04_", "kt05_", "kt06_",
+        "kt07_", "kt08_", "kt09_", "kt10_", "kt11_", "kt12_",
+    ))
+)
 
 TEMPLATE_DEFAULTS: dict[str, dict[str, Any]] = {
     "dviet_overlapping_feather_cluster": {
@@ -6673,6 +6901,4569 @@ def _build_kt12_whisper_or_directional_echo(props: dict[str, Any], width: int, h
     return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme=theme_mode)
 
 
+# 13. `kt13_zdepth_giant_editorial_sandwich` (`SIL_ZDEPTH_GIANT`, default 1080x680, z_plane="behind_subject")
+def _split_temple_phrase(main_text: str, props: dict[str, Any]) -> tuple[str, str]:
+    l_explicit = nfc(props.get("left_text") or "").strip()
+    r_explicit = nfc(props.get("right_text") or "").strip()
+    if l_explicit and r_explicit:
+        return l_explicit, r_explicit
+    words = [w for w in nfc(main_text).strip().split() if w]
+    if len(words) >= 2:
+        mid = max(1, len(words) // 2)
+        return " ".join(words[:mid]), " ".join(words[mid:])
+    clean = nfc(main_text).strip()
+    if len(clean) >= 2:
+        mid_c = max(1, len(clean) // 2)
+        return clean[:mid_c], clean[mid_c:]
+    return clean, ""
+
+
+def _build_kt13_zdepth_giant_editorial_sandwich(props: dict[str, Any], width: int, height: int) -> str:
+    theme_mode, is_light, primary_ink, hero_shadow, _helper_shadow = _kt_theme_tokens(props)
+    pal = resolve_jewel_palette(props.get("jewel_accent") or props.get("accent") or "gold", theme=theme_mode)
+    align = nfc(props.get("align", "center")).lower()
+
+    main_text = nfc(props.get("main_text", "CHIỀU SÂU")).strip()
+    raw_acc = props.get("accent_text")
+    accent_text = nfc("Chuẩn Điện Ảnh" if raw_acc is None else raw_acc).strip()
+    temple_gap_px = max(0, int(round(float(props.get("temple_gap_px", 0)))))
+
+    font_choice = nfc(props.get("hero_font", "Be Vietnam Pro")).strip().lower()
+    hero_font_family = (
+        "'Montserrat', 'Be Vietnam Pro', sans-serif"
+        if "mont" in font_choice
+        else "'Be Vietnam Pro', 'Montserrat', sans-serif"
+    )
+
+    def _glyph_units(s: str) -> float:
+        total = 0.0
+        for ch in s:
+            if ch.isspace():
+                total += 0.40
+            elif ch in "MWĐƯƠỔỖỘỞỠỢỬỮỰẲẴẶẦẤẨẪẬ":
+                total += 0.78
+            else:
+                total += 0.67
+        return max(1.0, total)
+
+    pad_side_px = max(24, int(round(54.0 * (width / 1080.0))))
+    usable_w = max(420, width - temple_gap_px)
+    safe_inner_w = max(300, usable_w - 2 * pad_side_px)  # 972px on 1080px canvas -> x in [54, 1026]
+
+    hero_lines: list[str] = [ln.strip() for ln in main_text.split("\n") if ln.strip()] or [main_text]
+    if (
+        temple_gap_px == 0
+        and len(hero_lines) == 1
+        and len(main_text) > 10
+        and " " in main_text
+        and (_glyph_units(main_text) * 142.0 > safe_inner_w)
+    ):
+        words_m = main_text.split()
+        if len(words_m) >= 2:
+            best_split = 1
+            best_diff = 1e9
+            for sp_i in range(1, len(words_m)):
+                l_cand = " ".join(words_m[:sp_i])
+                r_cand = " ".join(words_m[sp_i:])
+                diff_u = abs(_glyph_units(l_cand) - _glyph_units(r_cand))
+                if diff_u < best_diff:
+                    best_diff = diff_u
+                    best_split = sp_i
+            hero_lines = [" ".join(words_m[:best_split]), " ".join(words_m[best_split:])]
+
+    max_line_units = max(_glyph_units(ln) for ln in hero_lines)
+    max_safe_px = int((safe_inner_w - 16) / max(max_line_units, 1.0))
+    auto_hero = _auto_typo_px(main_text, safe_inner_w, min_px=88, max_px=212, char_factor=0.67, usable_ratio=0.96)
+    req_hero = int(props.get("main_size") or auto_hero)
+    hero_px = max(84, min(212, req_hero, max_safe_px))
+    max_swash_px = int((safe_inner_w - 24) / max(len(accent_text) * 0.54, 1.0)) if accent_text else 102
+    swash_px = max(54, min(102, max_swash_px, int(props.get("accent_size") or round(max(136, hero_px) * 0.50))))
+    swash_rot_deg = float(props.get("swash_rot_deg", -5.5))
+
+    main_at_s = float(props.get("main_at_s", 0.02))
+    # Exact +9f @ 60fps (+0.15s) delayed syllable onset for Swash-Initial Hybrid counterpoint
+    accent_at_s = float(props.get("accent_at_s", main_at_s + (9.0 / 60.0)))
+    badge_at_s = float(props.get("badge_at_s", accent_at_s + 0.18))
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    hero_tone = nfc(props.get("hero_tone", "white")).lower()
+    hero_color = pal["hex"] if hero_tone == "jewel" else primary_ink
+
+    if temple_gap_px > 0:
+        l_part, r_part = _split_temple_phrase(main_text, props)
+        hero_inner_html = (
+            f'<div class="kt13-temple-row">'
+            f'<span class="kt13-temple-half">{esc(l_part)}</span>'
+            f'<span class="kt13-temple-half">{esc(r_part)}</span>'
+            f'</div>'
+        )
+    else:
+        hero_inner_html = "<br/>".join(esc(ln) for ln in hero_lines)
+
+    swash_html = (
+        f'<div class="kt13-swash-counterpoint" id="kt13Swash">{render_swash_hybrid_html_py(accent_text)}</div>'
+        if accent_text
+        else ""
+    )
+    pill_html = _kt_optional_pill_html(props)
+
+    css = _kt_shared_css(pal, width, align, theme=theme_mode) + f"""
+    .kt13-stage {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      padding: 0 {pad_side_px}px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity, filter;
+    }}
+
+    .kt13-hero-blur-wrap {{
+      position: relative;
+      z-index: 2;
+      max-width: {safe_inner_w}px;
+      filter: url(#kt13VertBlur);
+      will-change: transform, opacity, filter;
+    }}
+
+    /* Giant Z1 Behind-Subject Editorial Line: Safe-margin auto-fit <= 972px, lh 0.80, padding-top 0.28em NFC-safe, 0px stroke */
+    .kt13-hero {{
+      font-family: {hero_font_family};
+      font-weight: 900;
+      font-size: {hero_px}px;
+      line-height: 0.82;
+      letter-spacing: -0.045em;
+      color: {hero_color};
+      max-width: {safe_inner_w}px;
+      box-sizing: border-box;
+      padding: 0.28em 8px 0.18em 8px;
+      -webkit-text-stroke: 0px transparent !important;
+      white-space: nowrap;
+      text-align: center;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0,0,0,0.12) 100%);
+      mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0,0,0,0.12) 100%);
+    }}
+
+    .kt13-temple-row {{
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      column-gap: {temple_gap_px}px;
+    }}
+
+    .kt13-temple-half {{
+      display: inline-block;
+      white-space: nowrap;
+    }}
+
+    .kt13-swash-counterpoint {{
+      position: relative;
+      z-index: 5;
+      font-size: {swash_px}px;
+      line-height: 1.08;
+      color: {pal["hex"]};
+      padding: 0.30em 0.24em;
+      margin-top: -0.58em;
+      -webkit-text-stroke: 0px transparent !important;
+      white-space: nowrap;
+      will-change: transform, opacity, -webkit-mask-image;
+    }}
+
+    .kt13-swash-counterpoint .swash-hybrid-init {{
+      color: {pal["bright"]};
+    }}
+    """
+
+    body = f"""
+    <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+      <defs>
+        <filter id="kt13VertBlur" x="-20%" y="-45%" width="140%" height="190%">
+          <feGaussianBlur id="kt13BlurNode" in="SourceGraphic" stdDeviation="0 22" />
+        </filter>
+      </defs>
+    </svg>
+    <div class="kt13-stage" id="ktRig">
+      <div class="kt13-hero-blur-wrap" id="kt13HeroWrap">
+        <div class="kt13-hero" id="kt13Hero">{hero_inner_html}</div>
+      </div>
+      {swash_html}
+      {pill_html}
+    </div>
+    """
+
+    js = f"""
+    const MAIN_AT = {main_at_s};
+    const ACC_AT = {accent_at_s};
+    const SWASH_ROT = {swash_rot_deg};
+    const EXIT_DUR = {exit_dur_s};
+    const GLOW_IN = {json.dumps(pal["glow_inner"])};
+    const GLOW_OUT = {json.dumps(pal["glow_outer"])};
+    const GLOW_AMB = {json.dumps(pal["glow_ambient"])};
+    const IS_LIGHT = {json.dumps(is_light)};
+    const BASE_SH = {json.dumps(hero_shadow)};
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const settleDurSec = 18.0 / safeFps; // Exact 18f @ 60fps Player-3 Air-Cushion settle
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, ACC_AT + 0.85);
+
+      const rig = document.getElementById("ktRig");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+
+      const wrap = document.getElementById("kt13HeroWrap");
+      const heroEl = document.getElementById("kt13Hero");
+      const blurNode = document.getElementById("kt13BlurNode");
+      const SAFE_MAX_W = {safe_inner_w};
+      if (heroEl) {{
+        heroEl.style.transform = "";
+        const sw = heroEl.scrollWidth || 0;
+        if (sw > SAFE_MAX_W) {{
+          heroEl.style.transform = `scale(${{(SAFE_MAX_W / sw).toFixed(4)}})`;
+          heroEl.style.transformOrigin = "center center";
+        }}
+      }}
+      if (wrap) {{
+        const pM = timeProgress(tSec, MAIN_AT, settleDurSec, player3Snap);
+        const blurY = 22.0 * (1.0 - pM);
+        wrap.style.opacity = String((pM > 0 ? Math.min(1.0, pM * 1.35) : 0).toFixed(4));
+        wrap.style.transform = `translate3d(0, ${{((1.0 - pM) * 48.0).toFixed(2)}}px, 0) scale(${{(0.94 + 0.06 * pM).toFixed(4)}})`;
+        if (blurNode) {{
+          blurNode.setAttribute("stdDeviation", `0 ${{blurY.toFixed(2)}}`);
+        }}
+      }}
+
+      const swash = document.getElementById("kt13Swash");
+      if (swash) {{
+        const pS = timeProgress(tSec, ACC_AT, 0.30, velvetC2);
+        const uGlow = Math.max(0, (tSec - ACC_AT) / 0.54);
+        const hPulse = halationPulse(uGlow);
+        const stopSolid = Math.max(0, pS * 128 - 28);
+        const stopFade = Math.min(100, pS * 128);
+        const hMask = `linear-gradient(90deg, rgba(0,0,0,1) ${{stopSolid.toFixed(1)}}%, rgba(0,0,0,0) ${{stopFade.toFixed(1)}}%)`;
+        swash.style.opacity = String((pS > 0 ? Math.min(1.0, pS * 1.4) : 0).toFixed(4));
+        swash.style.webkitMaskImage = hMask;
+        swash.style.maskImage = hMask;
+        swash.style.transform = `rotate(${{SWASH_ROT.toFixed(2)}}deg) translate3d(${{((1.0 - pS) * -18.0).toFixed(2)}}px, ${{((1.0 - pS) * 12.0).toFixed(2)}}px, 0)`;
+        swash.style.textShadow = IS_LIGHT
+          ? BASE_SH
+          : (`0 0 ${{(14 * hPulse).toFixed(1)}}px ${{GLOW_IN}}, ` +
+             `0 0 ${{(36 * hPulse).toFixed(1)}}px ${{GLOW_OUT}}, ` +
+             `0 0 ${{(68 * hPulse).toFixed(1)}}px ${{GLOW_AMB}}, ` +
+             BASE_SH);
+      }}
+
+      applyOptionalPillEntrance(tSec, {badge_at_s}, 0.22);
+
+      if (rig) {{
+        applyHoldMicroFloat(rig, tSec, ACC_AT + 0.26, 4.0, 0.020);
+        if (totalFrames > 1) applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme=theme_mode)
+
+
+# 14. `kt14_luminance_blend_invert_kinetic` (`SIL_BLEND_INVERT`, default 1080x560)
+def _build_kt14_luminance_blend_invert_kinetic(props: dict[str, Any], width: int, height: int) -> str:
+    blend_mode = nfc(props.get("blend_mode", "difference")).strip().lower()
+    if blend_mode not in ("difference", "exclusion", "overlay_guarded"):
+        blend_mode = "difference"
+    is_pure_invert = blend_mode in ("difference", "exclusion")
+
+    align = nfc(props.get("align", "center")).lower()
+    flex_align = {"left": "flex-start", "right": "flex-end"}.get(align, "center")
+    text_align = {"left": "left", "right": "right"}.get(align, "center")
+
+    main_text = nfc(props.get("main_text", "TÁCH KHỐI THẬT")).strip()
+    raw_tag = props.get("tag_text")
+    if raw_tag is None:
+        raw_tag = props.get("sub_text") if "sub_text" in props else props.get("kicker", "01 // TƯƠNG PHẢN QUANG HỌC")
+    tag_text = nfc(raw_tag).strip()
+
+    hero_px = max(
+        96,
+        min(
+            156,
+            int(props.get("main_size") or _auto_typo_px(main_text, width, min_px=96, max_px=156, char_factor=0.56, usable_ratio=0.88)),
+        ),
+    )
+    tag_px = int(props.get("tag_size", 34))
+
+    tag_at_s = float(props.get("tag_at_s", props.get("kicker_at_s", 0.01)))
+    main_at_s = float(props.get("main_at_s", 0.04 if tag_text else 0.02))
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    pal = resolve_jewel_palette(props.get("jewel_accent") or props.get("accent") or "gold", theme="dark")
+    # Pure #FAFAFA with ZERO shadow/glow when difference/exclusion so |B - S| math is razor-clean!
+    tag_color = "#FAFAFA" if is_pure_invert else pal["hex"]
+    hero_shadow_css = "none" if is_pure_invert else "0 6px 18px rgba(0, 0, 0, 0.36)"
+
+    tag_html = f'<div class="kt14-tag" id="kt14Tag">{esc(tag_text)}</div>' if tag_text else ""
+
+    css = f"""
+    .kt14-rig {{
+      position: relative;
+      width: {int(width * 0.94)}px;
+      display: flex;
+      flex-direction: column;
+      align-items: {flex_align};
+      justify-content: center;
+      text-align: {text_align};
+      padding: 18px 28px;
+      will-change: transform, opacity;
+    }}
+
+    .kt14-tag {{
+      font-family: 'Studio Mono', 'Be Vietnam Pro', monospace;
+      font-weight: 600;
+      font-size: {tag_px}px;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      color: {tag_color};
+      padding: 0.24em 0.18em;
+      margin-bottom: -0.18em;
+      -webkit-text-stroke: 0px transparent !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      filter: url(#kt14TagBlur);
+      will-change: transform, opacity, filter;
+    }}
+
+    .kt14-hero {{
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-size: {hero_px}px;
+      line-height: 0.90;
+      letter-spacing: -0.035em;
+      color: #FAFAFA;
+      padding: 0.30em 0.24em;
+      -webkit-text-stroke: 0px transparent !important;
+      text-shadow: {hero_shadow_css} !important;
+      box-shadow: none !important;
+      white-space: {"nowrap" if len(main_text) <= 18 and "\\n" not in main_text else "normal"};
+      filter: url(#kt14HeroBlur);
+      will-change: transform, opacity, filter;
+    }}
+    """
+
+    body = f"""
+    <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+      <defs>
+        <filter id="kt14HeroBlur" x="-35%" y="-25%" width="170%" height="150%">
+          <feGaussianBlur id="kt14BlurNode" in="SourceGraphic" stdDeviation="36 0" />
+        </filter>
+        <filter id="kt14TagBlur" x="-35%" y="-25%" width="170%" height="150%">
+          <feGaussianBlur id="kt14TagBlurNode" in="SourceGraphic" stdDeviation="24 0" />
+        </filter>
+      </defs>
+    </svg>
+    <div class="kt14-rig" id="ktRig">
+      {tag_html}
+      <div class="kt14-hero" id="kt14Hero">{esc(main_text)}</div>
+    </div>
+    """
+
+    js = f"""
+    const TAG_AT = {tag_at_s};
+    const MAIN_AT = {main_at_s};
+    const EXIT_DUR = {exit_dur_s};
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const glideDurSec = 15.0 / safeFps; // Exact 15f @ 60fps cubic-bezier(0.16, 1, 0.3, 1)
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, MAIN_AT + 0.75);
+
+      const rig = document.getElementById("ktRig");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+      }}
+
+      const tag = document.getElementById("kt14Tag");
+      const tagBlur = document.getElementById("kt14TagBlurNode");
+      if (tag) {{
+        const pT = timeProgress(tSec, TAG_AT, glideDurSec, velvetC2);
+        tag.style.opacity = String((pT > 0 ? Math.min(0.94, pT * 1.35) : 0).toFixed(4));
+        tag.style.transform = `translate3d(${{((1.0 - pT) * -32.0).toFixed(2)}}px, 0, 0)`;
+        if (tagBlur) {{
+          tagBlur.setAttribute("stdDeviation", `${{(24.0 * (1.0 - pT)).toFixed(2)}} 0`);
+        }}
+      }}
+
+      const hero = document.getElementById("kt14Hero");
+      const heroBlur = document.getElementById("kt14BlurNode");
+      if (hero) {{
+        const pM = timeProgress(tSec, MAIN_AT, glideDurSec, velvetC2);
+        const dx = (1.0 - pM) * -44.0;
+        const stdX = 36.0 * (1.0 - pM);
+        hero.style.opacity = String((pM > 0 ? Math.min(1.0, pM * 1.45) : 0).toFixed(4));
+        hero.style.transform = `translate3d(${{dx.toFixed(2)}}px, 0, 0)`;
+        if (heroBlur) {{
+          heroBlur.setAttribute("stdDeviation", `${{stdX.toFixed(2)}} 0`);
+        }}
+      }}
+
+      if (rig) {{
+        applyHoldMicroFloat(rig, tSec, MAIN_AT + glideDurSec, 3.2, 0.016);
+        if (totalFrames > 1 && clipDurSec > EXIT_DUR * 1.6 && tSec > clipDurSec - EXIT_DUR) {{
+          const uEx = Math.max(0, Math.min(1, (tSec - (clipDurSec - EXIT_DUR)) / EXIT_DUR));
+          const eEx = solveCubicBezier(0.38, 0.0, 1.0, 1.0, uEx);
+          rig.style.opacity = String(Math.max(0, 1.0 - eEx).toFixed(4));
+          rig.style.transform = `${{rig.style.transform || ""}} translate3d(${{(28.0 * eEx).toFixed(2)}}px, 0, 0)`;
+          if (heroBlur) {{
+            heroBlur.setAttribute("stdDeviation", `${{(24.0 * eEx).toFixed(2)}} 0`);
+          }}
+        }}
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# 15. `kt15_clone_wall_3d_strobe_hook` (`SIL_3D_WALL_STROBE`, default 1080x680)
+def _build_kt15_clone_wall_3d_strobe_hook(props: dict[str, Any], width: int, height: int) -> str:
+    theme_mode, is_light, _primary_ink, hero_shadow, _helper_shadow = _kt_theme_tokens(props)
+    pal = resolve_jewel_palette(props.get("jewel_accent") or props.get("accent") or "ice_cyan", theme=theme_mode)
+
+    wall_side = nfc(props.get("wall_side", "right")).strip().lower()
+    is_left_wall = wall_side == "left"
+    rot_y = float(props.get("rot_y_deg", 22.0 if is_left_wall else -22.0))
+    rot_x = float(props.get("rot_x_deg", 10.0))
+    skew_y = float(props.get("skew_y_deg", 7.0 if is_left_wall else -7.0))
+
+    main_text = nfc(props.get("main_text", "PHÂN THÂN")).strip()
+    raw_acc = props.get("accent_text")
+    accent_text = nfc("Chuẩn Nhịp Điện Ảnh" if raw_acc is None else raw_acc).strip()
+
+    hero_px = max(
+        128,
+        min(
+            164,
+            int(props.get("main_size") or _auto_typo_px(main_text, width, min_px=128, max_px=164, char_factor=0.58, usable_ratio=0.84)),
+        ),
+    )
+    sub_px = int(props.get("accent_size", 72))
+    uppercase_css = "uppercase" if bool(props.get("uppercase", True)) else "none"
+
+    main_at_s = float(props.get("main_at_s", 0.0))
+    accent_at_s = float(props.get("accent_at_s", main_at_s + 0.14))
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    swash_sub_html = (
+        f'<div class="kt15-sub kt-diacritic-safe" id="kt15Sub">{render_swash_hybrid_html_py(accent_text)}</div>'
+        if accent_text
+        else ""
+    )
+
+    css = _kt_shared_css(pal, width, "center", theme=theme_mode) + f"""
+    .kt15-stage {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity, filter;
+    }}
+
+    .kt15-wall-plane {{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transform: perspective(850px) rotateY({rot_y:.2f}deg) rotateX({rot_x:.2f}deg) skewY({skew_y:.2f}deg);
+      will-change: transform, opacity;
+    }}
+
+    .kt15-hero {{
+      font-family: 'Be Vietnam Pro', 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: {hero_px}px;
+      line-height: 0.88;
+      letter-spacing: -0.035em;
+      text-transform: {uppercase_css};
+      color: #FFFFFF;
+      padding: 0.30em 0.24em;
+      -webkit-text-stroke: 0px transparent !important;
+      white-space: {"nowrap" if len(main_text) <= 16 and "\\n" not in main_text else "normal"};
+      will-change: opacity, text-shadow, transform;
+    }}
+
+    .kt15-sub {{
+      font-size: {sub_px}px;
+      line-height: 1.08;
+      color: {pal["hex"]};
+      margin-top: -0.44em;
+      white-space: nowrap;
+      will-change: opacity, transform, -webkit-mask-image;
+    }}
+
+    .kt15-sub .swash-hybrid-init {{
+      color: {pal["bright"]};
+    }}
+    """
+
+    body = f"""
+    <div class="kt15-stage" id="ktRig">
+      <div class="kt15-wall-plane" id="kt15Plane">
+        <div class="kt15-hero" id="kt15Hero">{esc(main_text)}</div>
+        {swash_sub_html}
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const MAIN_AT = {main_at_s};
+    const ACC_AT = {accent_at_s};
+    const EXIT_DUR = {exit_dur_s};
+    const ROT_Y = {rot_y};
+    const ROT_X = {rot_x};
+    const SKEW_Y = {skew_y};
+    const GLOW_IN = {json.dumps(pal["glow_inner"])};
+    const GLOW_OUT = {json.dumps(pal["glow_outer"])};
+    const BASE_SH = {json.dumps(hero_shadow)};
+    // Authentic @__dviet 7668334908615560469 2-Frame Strobe (12f @ 60fps -> lock at 1.0)
+    const STROBE_SEQ = [1.0, 0.12, 1.0, 0.05, 0.88, 0.25, 1.0];
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, ACC_AT + 0.75);
+
+      const rig = document.getElementById("ktRig");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+
+      const relFrames = (tSec - MAIN_AT) * safeFps;
+      const hero = document.getElementById("kt15Hero");
+      if (hero) {{
+        if (relFrames < -0.01) {{
+          hero.style.opacity = "0";
+        }} else {{
+          const fInt = Math.max(0, Math.floor(relFrames + 1e-4));
+          const stepIdx = fInt < 12 ? Math.min(5, Math.floor(fInt / 2)) : 6;
+          const strobeOp = STROBE_SEQ[stepIdx];
+          // +-5px -> 0px RGB split damped cleanly across 12f
+          const rgbSplit = fInt < 12 ? (5.0 * (1.0 - fInt / 12.0) * (fInt % 2 === 0 ? 1.0 : -1.0)) : 0.0;
+          hero.style.opacity = String(strobeOp.toFixed(4));
+          const wonderGlow = `0 0 14px rgba(255, 255, 255, 0.72), 0 0 28px ${{GLOW_IN}}, 0 0 56px ${{GLOW_OUT}}, ${{BASE_SH}}`;
+          if (Math.abs(rgbSplit) > 0.05) {{
+            hero.style.textShadow = `${{(-rgbSplit).toFixed(2)}}px 0 0 rgba(0, 240, 255, 0.90), ${{rgbSplit.toFixed(2)}}px 0 0 rgba(255, 42, 84, 0.90), ${{wonderGlow}}`;
+          }} else {{
+            hero.style.textShadow = wonderGlow;
+          }}
+        }}
+      }}
+
+      const sub = document.getElementById("kt15Sub");
+      if (sub) {{
+        const pSub = timeProgress(tSec, ACC_AT, 0.28, velvetC2);
+        const s1 = Math.max(0, pSub * 128 - 28);
+        const s2 = Math.min(100, pSub * 128);
+        const mask = `linear-gradient(90deg, rgba(0,0,0,1) ${{s1.toFixed(1)}}%, rgba(0,0,0,0) ${{s2.toFixed(1)}}%)`;
+        sub.style.opacity = String((pSub > 0 ? Math.min(1.0, pSub * 1.35) : 0).toFixed(4));
+        sub.style.webkitMaskImage = mask;
+        sub.style.maskImage = mask;
+        sub.style.transform = `translate3d(0, ${{((1.0 - pSub) * 16.0).toFixed(2)}}px, 0)`;
+        sub.style.textShadow = `0 0 16px ${{GLOW_IN}}, 0 0 34px ${{GLOW_OUT}}, ${{BASE_SH}}`;
+      }}
+
+      const plane = document.getElementById("kt15Plane");
+      if (plane && relFrames >= 0) {{
+        const pSettle = Math.min(1.0, Math.max(0.0, relFrames / 14.0));
+        const eS = velvetC2(pSettle);
+        const breathe = relFrames > 14 ? Math.sin((relFrames - 14) / safeFps * 2.4) * 1.2 : 0.0;
+        const sc = 1.08 - 0.08 * eS;
+        plane.style.transform = `perspective(850px) rotateY(${{(ROT_Y + breathe).toFixed(2)}}deg) rotateX(${{ROT_X.toFixed(2)}}deg) skewY(${{SKEW_Y.toFixed(2)}}deg) scale(${{sc.toFixed(4)}})`;
+      }}
+
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme=theme_mode)
+
+
+# 16. `kt16_shutter_polaroid_flash_finisher` (`SIL_POLAROID_FINISHER`, default 1080x1920)
+def _build_kt16_shutter_polaroid_flash_finisher(props: dict[str, Any], width: int, height: int) -> str:
+    pal = resolve_jewel_palette(props.get("jewel_accent") or props.get("accent") or "gold", theme="light")
+    caption_text = nfc(
+        props.get("caption_text") or props.get("main_text") or props.get("accent_text") or "Khoảnh Khắc Thật"
+    ).strip()
+    meta_stamp = nfc(props.get("meta_stamp", "REC • 60FPS")).strip()
+
+    raw_snap = props.get("snapshot_data_uri") or props.get("snapshot_path") or props.get("image_src")
+    has_snapshot = bool(raw_snap and str(raw_snap).strip())
+    snap_uri = image_to_safe_data_url(raw_snap, fallback_variant="after", fallback_label="POLAROID") if has_snapshot else ""
+
+    tilt_deg = float(props.get("tilt_deg", -3.5))
+    center_x = float(props.get("center_x", 540.0)) * (width / 1080.0)
+    center_y = float(props.get("center_y", 930.0)) * (height / 1920.0)
+    card_w = int(round(760 * (width / 1080.0)))
+    card_h = int(round(960 * (height / 1920.0)))
+    pad_top = int(round(34 * (height / 1920.0)))
+    pad_side = int(round(34 * (width / 1080.0)))
+    pad_bot = int(round(148 * (height / 1920.0)))
+    cap_px = int(round(float(props.get("caption_size", 46)) * (width / 1080.0)))
+
+    start_at_s = float(props.get("start_at_s", props.get("main_at_s", 0.0)))
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    swash_caption_html = render_swash_hybrid_html_py(
+        caption_text, rest_font_family="'Playfair Display', 'Be Vietnam Pro', Georgia, serif"
+    )
+
+    if has_snapshot:
+        aperture_inner_html = f'<img class="kt16-snap-img" id="kt16SnapImg" src="{snap_uri}" alt="" />'
+    else:
+        aperture_inner_html = f"""
+        <div class="kt16-studio-window" id="kt16StudioWin">
+          <span class="kt16-vf-corner kt16-vf-tl"></span>
+          <span class="kt16-vf-corner kt16-vf-tr"></span>
+          <span class="kt16-vf-corner kt16-vf-bl"></span>
+          <span class="kt16-vf-corner kt16-vf-br"></span>
+          <div class="kt16-sheen"></div>
+          <div class="kt16-stamp">{esc(meta_stamp)}</div>
+        </div>
+        """
+
+    css = f"""
+    .kt16-root {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      background: transparent;
+      overflow: hidden;
+    }}
+
+    .kt16-shutter-flash {{
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 48%, #FFFFFF 0%, rgba(255, 255, 255, 0.94) 62%, rgba(224, 242, 254, 0.78) 100%);
+      will-change: opacity, background;
+    }}
+
+    .kt16-polaroid {{
+      position: absolute;
+      left: {center_x:.1f}px;
+      top: {center_y:.1f}px;
+      width: {card_w}px;
+      height: {card_h}px;
+      padding: {pad_top}px {pad_side}px {pad_bot}px {pad_side}px;
+      background: #F5F2EB;
+      border-radius: 8px;
+      box-shadow:
+        0 38px 86px rgba(0, 0, 0, 0.62),
+        0 14px 30px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      transform: translate(-50%, -50%) rotate({tilt_deg:.2f}deg);
+      z-index: 10;
+      will-change: transform, opacity, filter, background-color, box-shadow;
+    }}
+
+    .kt16-aperture {{
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      overflow: hidden;
+      background: {"#0C1017" if has_snapshot else "rgba(12, 18, 26, 0.14)"};
+      box-shadow: inset 0 0 0 1.5px rgba(24, 24, 27, 0.14), inset 0 10px 26px rgba(0, 0, 0, 0.24);
+    }}
+
+    .kt16-snap-img {{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      will-change: filter, transform;
+    }}
+
+    .kt16-studio-window {{
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }}
+
+    .kt16-vf-corner {{
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: rgba(255, 255, 255, 0.76);
+      border-style: solid;
+    }}
+    .kt16-vf-tl {{ top: 22px; left: 22px; border-width: 2.5px 0 0 2.5px; }}
+    .kt16-vf-tr {{ top: 22px; right: 22px; border-width: 2.5px 2.5px 0 0; }}
+    .kt16-vf-bl {{ bottom: 22px; left: 22px; border-width: 0 0 2.5px 2.5px; }}
+    .kt16-vf-br {{ bottom: 22px; right: 22px; border-width: 0 2.5px 2.5px 0; }}
+
+    .kt16-sheen {{
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(125deg, rgba(255,255,255,0) 36%, rgba(255,255,255,0.16) 49%, rgba(255,255,255,0) 62%);
+      pointer-events: none;
+    }}
+
+    .kt16-stamp {{
+      position: absolute;
+      top: 24px;
+      left: 60px;
+      font-family: 'Studio Mono', 'Be Vietnam Pro', monospace;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.86);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }}
+
+    .kt16-footer {{
+      position: absolute;
+      left: {pad_side}px;
+      right: {pad_side}px;
+      bottom: 0;
+      height: {pad_bot}px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }}
+
+    .kt16-caption {{
+      font-size: {cap_px}px;
+      line-height: 1.08;
+      color: #18181B;
+      padding: 0.24em 0.20em;
+      -webkit-text-stroke: 0px transparent !important;
+      white-space: nowrap;
+      will-change: opacity, -webkit-mask-image, transform;
+    }}
+
+    .kt16-caption .swash-hybrid-init {{
+      color: {pal["hex"]};
+    }}
+    """
+
+    body = f"""
+    <div class="kt16-root" id="ktRig">
+      <div class="kt16-polaroid" id="kt16Card">
+        <div class="kt16-aperture" id="kt16Aperture">
+          {aperture_inner_html}
+        </div>
+        <div class="kt16-footer">
+          <div class="kt16-caption" id="kt16Caption">{swash_caption_html}</div>
+        </div>
+      </div>
+      <div class="kt16-shutter-flash" id="kt16Flash"></div>
+    </div>
+    """
+
+    js = f"""
+    const START_AT = {start_at_s};
+    const TILT_DEG = {tilt_deg};
+    const EXIT_DUR = {exit_dur_s};
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, START_AT + 0.85);
+      const relF = (tSec - START_AT) * safeFps;
+
+      const rig = document.getElementById("ktRig");
+      const flash = document.getElementById("kt16Flash");
+      const card = document.getElementById("kt16Card");
+      const snap = document.getElementById("kt16SnapImg");
+      const aperture = document.getElementById("kt16Aperture");
+      const cap = document.getElementById("kt16Caption");
+
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+
+      if (relF < -0.01) {{
+        if (flash) flash.style.opacity = "0";
+        if (card) card.style.opacity = "0";
+        return;
+      }}
+
+      // Phase 1 (f0..f3): Camera shutter white flash
+      if (relF < 4.0) {{
+        const uFl = Math.max(0, Math.min(1, relF / 4.0));
+        if (flash) {{
+          flash.style.background = "radial-gradient(circle at 50% 48%, #FFFFFF 0%, rgba(255,255,255,0.96) 65%, rgba(240,249,255,0.82) 100%)";
+          flash.style.opacity = String((0.96 - 0.18 * uFl).toFixed(4));
+        }}
+        if (card) {{
+          card.style.opacity = "1";
+          card.style.backgroundColor = "#FFFFFF";
+          card.style.transform = `translate(-50%, -50%) rotate(1.80deg) scale(1.20)`;
+          card.style.filter = "brightness(1.65)";
+        }}
+        if (cap) cap.style.opacity = "0";
+      }}
+      // Phase 2 (f4..f7): X-ray cyan-black negative invert
+      else if (relF < 8.0) {{
+        const uXr = (relF - 4.0) / 4.0;
+        if (flash) {{
+          flash.style.background = "radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.34) 0%, rgba(3, 19, 26, 0.72) 100%)";
+          flash.style.opacity = String((0.68 * (1.0 - 0.55 * uXr)).toFixed(4));
+        }}
+        if (card) {{
+          card.style.opacity = "1";
+          card.style.backgroundColor = "#06131A";
+          card.style.boxShadow = "0 0 46px rgba(34, 211, 238, 0.65), inset 0 0 0 2.5px #38F6FF";
+          card.style.transform = `translate(-50%, -50%) rotate(${{(1.2 - 2.0 * uXr).toFixed(2)}}deg) scale(${{(1.18 - 0.04 * uXr).toFixed(4)}})`;
+          card.style.filter = "none";
+        }}
+        if (snap) {{
+          snap.style.filter = "invert(1) hue-rotate(172deg) saturate(1.85) contrast(1.32)";
+        }} else if (aperture) {{
+          aperture.style.background = "rgba(4, 26, 36, 0.78)";
+        }}
+        if (cap) cap.style.opacity = "0";
+      }}
+      // Phase 3 (f8..f24+): cubic-bezier(0.16, 1, 0.3, 1) settle into -3.5deg #F5F2EB Polaroid + ink signature
+      else {{
+        const uSettle = Math.max(0.0, Math.min(1.0, (relF - 8.0) / 16.0));
+        const eS = velvetC2(uSettle); // exact cubic-bezier(0.16, 1.0, 0.30, 1.0)
+        if (flash) {{
+          flash.style.opacity = String(Math.max(0.0, 0.22 * (1.0 - eS * 2.2)).toFixed(4));
+        }}
+        const rotNow = 1.2 * (1.0 - eS) + TILT_DEG * eS;
+        const scNow = 1.14 * (1.0 - eS) + 1.00 * eS;
+        const dyNow = -22.0 * (1.0 - eS);
+        const holdFloat = relF > 24.0 ? Math.sin((relF - 24.0) / safeFps * 2.1) * 3.0 : 0.0;
+        if (card) {{
+          card.style.opacity = "1";
+          card.style.backgroundColor = "#F5F2EB";
+          card.style.boxShadow = "0 38px 86px rgba(0, 0, 0, 0.62), 0 14px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.88)";
+          card.style.filter = "none";
+          card.style.transform = `translate(-50%, calc(-50% + ${{(dyNow + holdFloat).toFixed(2)}}px)) rotate(${{rotNow.toFixed(2)}}deg) scale(${{scNow.toFixed(4)}})`;
+        }}
+        if (snap) {{
+          snap.style.filter = "none";
+        }} else if (aperture) {{
+          aperture.style.background = "rgba(12, 18, 26, 0.14)";
+        }}
+        if (cap) {{
+          const uInk = Math.max(0.0, Math.min(1.0, (relF - 12.0) / 18.0));
+          const eInk = velvetC2(uInk);
+          const s1 = Math.max(0.0, eInk * 126.0 - 26.0);
+          const s2 = Math.min(100.0, eInk * 126.0);
+          const inkMask = `linear-gradient(90deg, rgba(0,0,0,1) ${{s1.toFixed(1)}}%, rgba(0,0,0,0) ${{s2.toFixed(1)}}%)`;
+          cap.style.opacity = String((eInk > 0 ? Math.min(1.0, eInk * 1.5) : 0).toFixed(4));
+          cap.style.webkitMaskImage = inkMask;
+          cap.style.maskImage = inkMask;
+          cap.style.transform = `translate3d(${{((1.0 - eInk) * -10.0).toFixed(2)}}px, 0, 0)`;
+        }}
+      }}
+
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="light")
+
+
+# ---------------------------------------------------------------------------
+# v8.1: 6 High-Retention Podcast Amber Orbit Templates (`kt17`..`kt22`, @2x DPR 60fps)
+# ---------------------------------------------------------------------------
+
+def _podcast_warm_amber_svg_fallback(variant: str = "showcase_card", label: str = "") -> str:
+    """Warm-obsidian & golden-amber / metallic-silver SVG artwork fallbacks for kt17..kt22."""
+    lbl = esc(label)
+    if variant == "avatar_1":
+        svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <defs>
+            <radialGradient id="a1" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FFD466"/>
+              <stop offset="58%" stop-color="#FF8418"/>
+              <stop offset="100%" stop-color="#2B1406"/>
+            </radialGradient>
+          </defs>
+          <rect width="120" height="120" rx="60" fill="url(#a1)"/>
+          <circle cx="60" cy="46" r="19" fill="#FFF7EB"/>
+          <path d="M28 104 C28 80 42 70 60 70 C78 70 92 80 92 104 Z" fill="#FFF7EB" fill-opacity="0.92"/>
+        </svg>"""
+    elif variant == "avatar_2":
+        svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <defs>
+            <radialGradient id="a2" cx="40%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#3B2414"/>
+              <stop offset="65%" stop-color="#191310"/>
+              <stop offset="100%" stop-color="#0A090C"/>
+            </radialGradient>
+            <linearGradient id="mic" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFD466"/>
+              <stop offset="100%" stop-color="#FF6B08"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="60" fill="url(#a2)"/>
+          <rect x="46" y="26" width="28" height="44" rx="14" fill="url(#mic)"/>
+          <path d="M34 58 C34 74 45 84 60 84 C75 84 86 74 86 58" fill="none" stroke="#FFB43B" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="60" y1="84" x2="60" y2="98" stroke="#FFB43B" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="46" y1="98" x2="74" y2="98" stroke="#FFB43B" stroke-width="5.5" stroke-linecap="round"/>
+        </svg>"""
+    elif variant == "avatar_3":
+        svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="a3" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF9A2E"/>
+              <stop offset="55%" stop-color="#C84604"/>
+              <stop offset="100%" stop-color="#1B0E08"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="60" fill="url(#a3)"/>
+          <path d="M60 22 L68 48 L95 54 L68 62 L60 88 L52 62 L25 54 L52 48 Z" fill="#FFFDF7"/>
+          <circle cx="88" cy="30" r="5" fill="#FFE299"/>
+        </svg>"""
+    elif variant == "collab_left":
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+          <defs>
+            <linearGradient id="clbg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3A2212"/>
+              <stop offset="52%" stop-color="#1C1310"/>
+              <stop offset="100%" stop-color="#0B090C"/>
+            </linearGradient>
+            <radialGradient id="clglow" cx="68%" cy="28%" r="62%">
+              <stop offset="0%" stop-color="#FFB43B" stop-opacity="0.62"/>
+              <stop offset="55%" stop-color="#FF6B08" stop-opacity="0.24"/>
+              <stop offset="100%" stop-color="#0B090C" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="420" height="420" fill="url(#clbg)"/>
+          <rect width="420" height="420" fill="url(#clglow)"/>
+          <circle cx="210" cy="158" r="64" fill="#FDE6C4" fill-opacity="0.92"/>
+          <path d="M98 395 C106 292 148 256 210 256 C272 256 314 292 322 395 Z" fill="#2A1C16"/>
+          <rect x="192" y="252" width="36" height="62" rx="18" fill="#141418" stroke="#FFB43B" stroke-width="3"/>
+          <text x="210" y="392" text-anchor="middle" fill="rgba(255,220,170,0.68)" font-family="sans-serif" font-weight="700" font-size="18" letter-spacing="3">{lbl or "CREATOR"}</text>
+        </svg>"""
+    elif variant == "collab_right":
+        svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+          <defs>
+            <linearGradient id="crbg" x1="0" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#F1F3F6"/>
+              <stop offset="48%" stop-color="#CFD5DE"/>
+              <stop offset="100%" stop-color="#8C939F"/>
+            </linearGradient>
+            <linearGradient id="crfig" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4A505A"/>
+              <stop offset="100%" stop-color="#1E2026"/>
+            </linearGradient>
+          </defs>
+          <rect width="420" height="420" fill="url(#crbg)"/>
+          <circle cx="210" cy="154" r="68" fill="url(#crfig)"/>
+          <path d="M68 420 C76 294 134 252 210 252 C286 252 344 294 352 420 Z" fill="url(#crfig)"/>
+        </svg>"""
+    else:
+        # Warm editorial golden-peach studio showcase card fallback (matches #11-#12)
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470">
+          <defs>
+            <linearGradient id="scbg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFE0BC"/>
+              <stop offset="48%" stop-color="#F3B882"/>
+              <stop offset="100%" stop-color="#9A4918"/>
+            </linearGradient>
+            <radialGradient id="scsun" cx="28%" cy="22%" r="68%">
+              <stop offset="0%" stop-color="#FFF5E1" stop-opacity="0.85"/>
+              <stop offset="60%" stop-color="#FF9A36" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#2A1205" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="couch" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D95D16"/>
+              <stop offset="100%" stop-color="#6B2506"/>
+            </linearGradient>
+          </defs>
+          <rect width="860" height="470" fill="url(#scbg)"/>
+          <rect width="860" height="470" fill="url(#scsun)"/>
+          <rect x="64" y="286" width="732" height="148" rx="34" fill="url(#couch)"/>
+          <circle cx="330" cy="196" r="44" fill="#2A1B14"/>
+          <path d="M254 345 C262 264 292 246 330 246 C368 246 398 264 406 345 Z" fill="#1D222B"/>
+          <circle cx="520" cy="192" r="42" fill="#2F1F17"/>
+          <path d="M448 345 C456 262 486 244 520 244 C554 244 584 262 592 345 Z" fill="#2A2F3A"/>
+          <rect x="348" y="294" width="164" height="16" rx="8" fill="#F8FAFC" fill-opacity="0.88"/>
+          <text x="430" y="446" text-anchor="middle" fill="rgba(255,244,228,0.72)" font-family="sans-serif" font-weight="700" font-size="18" letter-spacing="4">{lbl or "STUDIO SESSION"}</text>
+        </svg>"""
+    b64 = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    return f"data:image/svg+xml;base64,{b64}"
+
+
+def _normalize_podcast_word_onsets(
+    lead_words: list[str],
+    hero_words: list[str],
+    raw_onsets: Any,
+    *,
+    lead_start_s: float = 0.02,
+    lead_step_s: float = 0.065,
+    hero_gap_s: float = 0.06,
+    hero_step_s: float = 0.085,
+) -> tuple[list[float], list[float]]:
+    """Normalizes optional `syllable_onsets` (floats or dicts) onto `(lead_times, hero_times)`."""
+    parsed: list[float] = []
+    if isinstance(raw_onsets, (list, tuple)):
+        for item in raw_onsets:
+            if isinstance(item, dict):
+                v = item.get("at_s", item.get("start", item.get("t")))
+                if v is not None:
+                    parsed.append(max(0.0, float(v)))
+            else:
+                try:
+                    parsed.append(max(0.0, float(item)))
+                except (TypeError, ValueError):
+                    pass
+
+    n_lead = len(lead_words)
+    n_hero = len(hero_words)
+    total = n_lead + n_hero
+
+    if len(parsed) >= total and total > 0:
+        return parsed[:n_lead], parsed[n_lead : n_lead + n_hero]
+    if n_hero > 0 and len(parsed) == n_hero:
+        h_times = list(parsed)
+        first_h = h_times[0]
+        l_start = max(0.0, first_h - max(0.06, n_lead * lead_step_s + hero_gap_s))
+        l_times = [round(l_start + i * lead_step_s, 4) for i in range(n_lead)]
+        return l_times, h_times
+
+    l_times = [round(lead_start_s + i * lead_step_s, 4) for i in range(n_lead)]
+    h_base = (l_times[-1] + lead_step_s + hero_gap_s) if l_times else lead_start_s
+    if parsed and n_lead > 0:
+        for i in range(min(len(parsed), n_lead)):
+            l_times[i] = parsed[i]
+        h_base = l_times[-1] + lead_step_s + hero_gap_s
+    h_times = [round(h_base + i * hero_step_s, 4) for i in range(n_hero)]
+    if parsed and len(parsed) > n_lead:
+        for i in range(min(len(parsed) - n_lead, n_hero)):
+            h_times[i] = parsed[n_lead + i]
+    return l_times, h_times
+
+
+# 17. `kt17_podcast_amber_dual_caption` (`SIL_PODCAST_AMBER_DUAL`, default 1080x540)
+def _build_kt17_podcast_amber_dual_caption(props: dict[str, Any], width: int, height: int) -> str:
+    raw_lead = props.get("lead_text")
+    raw_hero = props.get("hero_text")
+    if raw_lead is None and raw_hero is None and not props.get("main_text"):
+        lead_text = "Điều ít ai nói"
+        hero_text = "THÁCH THỨC LỚN NHẤT"
+    else:
+        lead_text = nfc(raw_lead if raw_lead is not None else (props.get("setup_text") or props.get("sub_text") or "")).strip()
+        hero_text = nfc(raw_hero if raw_hero is not None else (props.get("main_text") or "")).strip()
+
+    dock_prop = nfc(props.get("dock_prop") or "").strip().lower()
+    badge_label = nfc(props.get("badge_label") or "60").strip()
+    invert_lines = bool(props.get("invert_lines", False))
+    exit_dur_s = float(props.get("exit_dur_s", 0.12))
+
+    lead_words = lead_text.split() if lead_text else []
+    hero_words = hero_text.split() if hero_text else []
+    lead_times, hero_times = _normalize_podcast_word_onsets(
+        lead_words,
+        hero_words,
+        props.get("syllable_onsets"),
+        lead_start_s=float(props.get("lead_at_s", 0.02)),
+    )
+
+    sx = width / 1080.0
+    max_text_w = int(round(960 * sx))
+    lead_px = int(
+        round(
+            (
+                int(props["lead_size"])
+                if props.get("lead_size")
+                else _auto_typo_px(lead_text or "A", 1080, min_px=46, max_px=54, char_factor=0.52, usable_ratio=0.86)
+            )
+            * sx
+        )
+    )
+    hero_px = int(
+        round(
+            (
+                int(props["hero_size"])
+                if props.get("hero_size")
+                else _auto_typo_px(hero_text or "A", 1080, min_px=60, max_px=82, char_factor=0.66, usable_ratio=0.88)
+            )
+            * sx
+        )
+    )
+    hero_wrap = "wrap" if len(hero_text) > 20 or "\n" in hero_text else "nowrap"
+
+    # Build lead words HTML
+    lead_spans = " ".join(
+        f'<span class="kt17-lead-word" data-idx="{i}" data-at="{lead_times[i]:.4f}">{esc(w)}</span>'
+        for i, w in enumerate(lead_words)
+    )
+    hero_spans = " ".join(
+        f'<span class="kt17-hero-word-wrap" data-idx="{i}" data-at="{hero_times[i]:.4f}">'
+        f'<span class="kt17-hero-word">{esc(w)}</span></span>'
+        for i, w in enumerate(hero_words)
+    )
+
+    # Optional docked micro-props
+    side_left_html = ""
+    side_right_html = ""
+    if dock_prop == "side_icons":
+        side_left_html = """
+        <div class="kt17-side-icon kt17-side-left" id="kt17SideL">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <circle cx="18" cy="18" r="10.5" stroke="#1E1004" stroke-width="2.4" fill="rgba(255,255,255,0.28)"/>
+            <circle cx="14.5" cy="15.5" r="1.7" fill="#1E1004"/>
+            <circle cx="21.5" cy="15.5" r="1.7" fill="#1E1004"/>
+            <path d="M14 21.8 Q18 19.2 22 21.8" stroke="#1E1004" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>"""
+        side_right_html = """
+        <div class="kt17-side-icon kt17-side-right" id="kt17SideR">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <path d="M18 6 L21.2 14.2 L29.8 16.5 L21.2 19.2 L18 28 L14.8 19.2 L6.2 16.5 L14.8 14.2 Z" fill="#1E1004"/>
+          </svg>
+        </div>"""
+
+    ghost_q_html = ""
+    if dock_prop == "ghost_question_marks":
+        ghost_q_html = '<div class="kt17-ghost-q" id="kt17GhostQ">???</div>'
+
+    corner_badge_html = ""
+    if dock_prop == "corner_badge":
+        corner_badge_html = f'<div class="kt17-corner-badge" id="kt17CornerBadge"><span>{esc(badge_label)}</span></div>'
+
+    avatar_pill_html = ""
+    if dock_prop == "avatar_pill_3":
+        raw_thumbs = props.get("thumb_data_uris") or props.get("thumbs") or []
+        thumb_uris: list[str] = []
+        for idx_t in range(3):
+            if idx_t < len(raw_thumbs) and raw_thumbs[idx_t]:
+                thumb_uris.append(
+                    image_to_safe_data_url(raw_thumbs[idx_t], fallback_variant="raw1")
+                )
+            else:
+                thumb_uris.append(_podcast_warm_amber_svg_fallback(f"avatar_{idx_t + 1}"))
+        avatars_markup = "".join(
+            f'<div class="kt17-avatar-ring"><img src="{u}" alt="" /></div>'
+            for u in thumb_uris
+        )
+        avatar_pill_html = f'<div class="kt17-avatar-pill" id="kt17AvatarPill">{avatars_markup}</div>'
+
+    if dock_prop == "side_icons":
+        default_dock_at = (lead_times[0] + 0.04) if lead_times else 0.06
+    else:
+        default_dock_at = (hero_times[0] + 0.08) if hero_times else ((lead_times[0] + 0.08) if lead_times else 0.14)
+    dock_at_s = round(float(props.get("dock_at_s", default_dock_at)), 4)
+
+    lead_row_html = (
+        f'<div class="kt17-lead-row">{side_left_html}<div class="kt17-lead-line">{lead_spans}</div>{side_right_html}</div>'
+        if lead_words
+        else ""
+    )
+    hero_row_html = (
+        f'<div class="kt17-hero-row">{ghost_q_html}<div class="kt17-hero-line">{hero_spans}{corner_badge_html}</div></div>'
+        if hero_words
+        else ""
+    )
+    ordered_lines = (hero_row_html + lead_row_html) if invert_lines else (lead_row_html + hero_row_html)
+
+    css = f"""
+    .kt17-stage {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      will-change: transform, opacity, filter;
+    }}
+
+    .kt17-stack {{
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: {max_text_w}px;
+      padding: 16px 24px;
+    }}
+
+    .kt17-lead-row {{
+      position: relative;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 4px;
+    }}
+
+    .kt17-lead-line {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.24em;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: {lead_px}px;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+      padding: 0.24em 0.14em 0.08em 0.10em;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.92), 0 2px 6px rgba(0, 0, 0, 0.85);
+    }}
+
+    .kt17-lead-word {{
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt17-hero-row {{
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: {max_text_w}px;
+    }}
+
+    .kt17-ghost-q {{
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -52%);
+      z-index: 1;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      font-size: {int(round(164 * sx))}px;
+      line-height: 1.0;
+      letter-spacing: 0.04em;
+      color: transparent;
+      -webkit-text-stroke: 2.5px rgba(255, 138, 40, 0.58);
+      filter: drop-shadow(0 0 22px rgba(255, 122, 24, 0.48));
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt17-hero-line {{
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: {hero_wrap};
+      align-items: baseline;
+      justify-content: center;
+      column-gap: 0.22em;
+      row-gap: 0.08em;
+      max-width: {max_text_w}px;
+      padding: 0.10em 0.14em;
+    }}
+
+    .kt17-hero-word-wrap {{
+      display: inline-block;
+      opacity: 0;
+      filter: drop-shadow(0 0 18px rgba(255, 122, 24, 0.55)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.90));
+      will-change: transform, opacity;
+    }}
+
+    .kt17-hero-word {{
+      display: inline-block;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      font-size: {hero_px}px;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      padding: 0.26em 0.16em 0.14em 0.10em;
+      margin: -0.22em -0.06em -0.10em -0.04em;
+      background: linear-gradient(180deg, #FFC44D 0%, #FF8418 55%, #E85200 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }}
+
+    .kt17-corner-badge {{
+      position: absolute;
+      top: -18px;
+      right: -34px;
+      width: {int(round(56 * sx))}px;
+      height: {int(round(56 * sx))}px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 28%, #FFE082 0%, #FFB43B 36%, #FF7A18 76%, #D94E00 100%);
+      border: 2px solid rgba(255, 240, 200, 0.88);
+      box-shadow: 0 0 24px rgba(255, 128, 24, 0.78), 0 6px 14px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-size: {int(round(22 * sx))}px;
+      color: #160A02;
+      opacity: 0;
+      z-index: 6;
+      will-change: transform, opacity;
+    }}
+
+    .kt17-side-icon {{
+      width: {int(round(58 * sx))}px;
+      height: {int(round(58 * sx))}px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #FFE082 0%, #FFB43B 42%, #FF7A18 85%, #E05800 100%);
+      border: 2px solid rgba(255, 236, 186, 0.82);
+      box-shadow: 0 0 24px rgba(255, 130, 24, 0.65), 0 6px 16px rgba(0, 0, 0, 0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt17-avatar-pill {{
+      position: relative;
+      z-index: 5;
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(15, 15, 20, 0.88);
+      border: 2px solid #FF8A2B;
+      box-shadow: 0 0 24px rgba(255, 122, 24, 0.45), 0 12px 28px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt17-avatar-ring {{
+      width: {int(round(68 * sx))}px;
+      height: {int(round(68 * sx))}px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255, 186, 86, 0.82);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.60);
+      background: #181414;
+    }}
+
+    .kt17-avatar-ring img {{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }}
+    """
+
+    body = f"""
+    <div class="kt17-stage" id="ktRig">
+      <div class="kt17-stack" id="kt17Stack">
+        {ordered_lines}
+        {avatar_pill_html}
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const DOCK_AT = {dock_at_s};
+    const EXIT_DUR = {exit_dur_s};
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, Math.max(0.85, DOCK_AT + 0.55));
+
+      const rig = document.getElementById("ktRig");
+      const stack = document.getElementById("kt17Stack");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+      if (stack) {{
+        stack.style.transform = "";
+      }}
+
+      const leadEls = document.querySelectorAll(".kt17-lead-word");
+      let lastBirth = 0.05;
+      leadEls.forEach((el) => {{
+        const at = Number(el.dataset.at || 0);
+        lastBirth = Math.max(lastBirth, at + 0.16);
+        const p = timeProgress(tSec, at, 0.16, velvetC2);
+        const sc = 0.88 + 0.12 * p;
+        const dy = (1.0 - p) * 10.0;
+        el.style.opacity = String(Math.min(1.0, p * 1.45).toFixed(4));
+        el.style.transform = `translate3d(0, ${{dy.toFixed(2)}}px, 0) scale(${{sc.toFixed(4)}})`;
+      }});
+
+      const heroEls = document.querySelectorAll(".kt17-hero-word-wrap");
+      heroEls.forEach((el) => {{
+        const at = Number(el.dataset.at || 0);
+        lastBirth = Math.max(lastBirth, at + 0.18);
+        const rawU = Math.max(0, Math.min(1, (tSec - at) / 0.18));
+        if (rawU <= 0) {{
+          el.style.opacity = "0";
+          el.style.transform = "scale(0.84)";
+        }} else {{
+          // Snappy spring pop: 0.84 -> 1.05 -> 1.00
+          const sp = easeOutBack(rawU, 1.55);
+          const sc = 0.84 + 0.16 * sp;
+          const dy = (1.0 - velvetC2(rawU)) * 12.0;
+          el.style.opacity = String(Math.min(1.0, rawU * 2.4).toFixed(4));
+          el.style.transform = `translate3d(0, ${{dy.toFixed(2)}}px, 0) scale(${{sc.toFixed(4)}})`;
+        }}
+      }});
+
+      const pill = document.getElementById("kt17AvatarPill");
+      if (pill) {{
+        const rawP = Math.max(0, Math.min(1, (tSec - DOCK_AT) / 0.22));
+        const sp = easeOutBack(rawP, 1.35);
+        pill.style.opacity = String(Math.min(1.0, rawP * 2.2).toFixed(4));
+        pill.style.transform = `translate3d(0, ${{(18.0 * (1.0 - velvetC2(rawP))).toFixed(2)}}px, 0) scale(${{(0.76 + 0.24 * sp).toFixed(4)}})`;
+      }}
+
+      const ghostQ = document.getElementById("kt17GhostQ");
+      if (ghostQ) {{
+        const pQ = timeProgress(tSec, Math.max(0, DOCK_AT - 0.10), 0.24, velvetC2);
+        const pulse = 1.0 + 0.045 * Math.sin(Math.max(0, tSec - DOCK_AT) * 4.2);
+        ghostQ.style.opacity = String((0.92 * pQ).toFixed(4));
+        ghostQ.style.transform = `translate(-50%, -52%) scale(${{((0.84 + 0.16 * pQ) * pulse).toFixed(4)}})`;
+      }}
+
+      const badge = document.getElementById("kt17CornerBadge");
+      if (badge) {{
+        const rawB = Math.max(0, Math.min(1, (tSec - DOCK_AT) / 0.20));
+        const spB = easeOutBack(rawB, 1.85);
+        const rot = -16.0 + 20.0 * velvetC2(rawB);
+        badge.style.opacity = String(Math.min(1.0, rawB * 2.5).toFixed(4));
+        badge.style.transform = `scale(${{(0.40 + 0.60 * spB).toFixed(4)}}) rotate(${{rot.toFixed(2)}}deg)`;
+      }}
+
+      const sideL = document.getElementById("kt17SideL");
+      const sideR = document.getElementById("kt17SideR");
+      if (sideL && sideR) {{
+        const rawS = Math.max(0, Math.min(1, (tSec - Math.max(0.02, DOCK_AT - 0.06)) / 0.22));
+        const spS = easeOutBack(rawS, 1.45);
+        const bob = Math.sin(tSec * 4.0) * 3.5 * velvetC2(rawS);
+        sideL.style.opacity = String(Math.min(1.0, rawS * 2.4).toFixed(4));
+        sideR.style.opacity = String(Math.min(1.0, rawS * 2.4).toFixed(4));
+        sideL.style.transform = `translate3d(${{(-14.0 * (1.0 - velvetC2(rawS))).toFixed(2)}}px, ${{bob.toFixed(2)}}px, 0) scale(${{(0.68 + 0.32 * spS).toFixed(4)}}) rotate(-8deg)`;
+        sideR.style.transform = `translate3d(${{(14.0 * (1.0 - velvetC2(rawS))).toFixed(2)}}px, ${{(-bob).toFixed(2)}}px, 0) scale(${{(0.68 + 0.32 * spS).toFixed(4)}}) rotate(8deg)`;
+      }}
+
+      if (stack) {{
+        applyHoldMicroFloat(stack, tSec, lastBirth, 2.8, 0.014);
+      }}
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# 18. `kt18_podcast_concentric_orbit_radar` (`SIL_PODCAST_ORBIT_RADAR`, default 1080x1920)
+def _build_kt18_podcast_concentric_orbit_radar(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    sy = height / 1920.0
+    iris_cx = float(props.get("iris_cx", 540.0)) * sx
+    iris_cy = float(props.get("iris_cy", 860.0)) * sy
+    iris_r = float(props.get("iris_r", 172.0)) * sx
+    r1 = 250.0 * sx
+    r2 = 355.0 * sx
+    r3 = 465.0 * sx
+
+    raw_nodes = props.get("nodes")
+    if isinstance(raw_nodes, (list, tuple)) and len(raw_nodes) > 0:
+        nodes = [nfc(x).strip() for x in raw_nodes[:4] if nfc(x).strip()]
+    else:
+        nodes = ["Góc rộng", "Ánh sáng", "Khóa Logo", "60fps"]
+    while len(nodes) < 4:
+        nodes.append(["Góc rộng", "Ánh sáng", "Khóa Logo", "60fps"][len(nodes)])
+
+    lead_text = nfc(
+        props.get("lead_text") if props.get("lead_text") is not None else "xây dựng hệ"
+    ).strip()
+    hero_text = nfc(
+        props.get("hero_text") or props.get("main_text") or "CỘNG ĐỒNG SÁNG TẠO"
+    ).strip()
+
+    lead_px = int(round(48 * sx))
+    hero_px = int(
+        round(
+            _auto_typo_px(hero_text or "A", 1080, min_px=58, max_px=78, char_factor=0.66, usable_ratio=0.86) * sx
+        )
+    )
+    cap_y = float(props.get("caption_y", 1230.0)) * sy
+    exit_dur_s = float(props.get("exit_dur_s", 0.16))
+
+    # 4 balanced orbital pill anchors on rings (never overlapping center iris r=172 or caption Y=1230)
+    node_anchors = [
+        (338.0 * sx, 442.0 * sy, 0.14),   # Top-left on outer/mid orbit
+        (782.0 * sx, 558.0 * sy, 0.273),  # Top-right (+8f)
+        (196.0 * sx, 790.0 * sy, 0.406),  # Mid-left (+16f)
+        (816.0 * sx, 1088.0 * sy, 0.540), # Bottom-right (+24f)
+    ]
+
+    node_icon_svgs = [
+        '<circle cx="12" cy="9" r="3.4" fill="#FFF8EC"/><path d="M6.2 19.2 C6.6 15.6 8.8 14.2 12 14.2 C15.2 14.2 17.4 15.6 17.8 19.2 Z" fill="#FFF8EC"/>',
+        '<path d="M12 4.5 L13.9 9.8 L19.4 11.4 L13.9 13.2 L12 18.6 L10.1 13.2 L4.6 11.4 L10.1 9.8 Z" fill="#FFF8EC"/>',
+        '<circle cx="12" cy="9" r="3.4" fill="#FFF8EC"/><path d="M6.2 19.2 C6.6 15.6 8.8 14.2 12 14.2 C15.2 14.2 17.4 15.6 17.8 19.2 Z" fill="#FFF8EC"/>',
+        '<circle cx="12" cy="12" r="4.2" fill="#FFF8EC"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#FFF8EC" stroke-width="1.6" stroke-dasharray="3 3"/>',
+    ]
+
+    pills_html = []
+    for idx, label in enumerate(nodes[:4]):
+        nx, ny, at_s = node_anchors[idx]
+        pills_html.append(
+            f"""
+            <div class="kt18-node-pill" id="kt18Node{idx}" data-at="{at_s:.4f}" data-idx="{idx}" style="left:{nx:.1f}px;top:{ny:.1f}px;">
+              <span class="kt18-node-dot"><svg viewBox="0 0 24 24" width="18" height="18">{node_icon_svgs[idx]}</svg></span>
+              <span class="kt18-node-label">{esc(label)}</span>
+            </div>
+            """
+        )
+
+    lead_words = lead_text.split() if lead_text else []
+    hero_words = hero_text.split() if hero_text else []
+    lead_times, hero_times = _normalize_podcast_word_onsets(
+        lead_words,
+        hero_words,
+        props.get("syllable_onsets"),
+        lead_start_s=float(props.get("caption_at_s", 0.24)),
+    )
+    lead_spans = " ".join(
+        f'<span class="kt18-lead-w" data-at="{lead_times[i]:.4f}">{esc(w)}</span>'
+        for i, w in enumerate(lead_words)
+    )
+    hero_spans = " ".join(
+        f'<span class="kt18-hero-w-wrap" data-at="{hero_times[i]:.4f}"><span class="kt18-hero-w">{esc(w)}</span></span>'
+        for i, w in enumerate(hero_words)
+    )
+
+    css = f"""
+    .kt18-root {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      background: transparent;
+      overflow: hidden;
+      will-change: opacity, transform, filter;
+    }}
+
+    .kt18-svg {{
+      position: absolute;
+      inset: 0;
+      width: {width}px;
+      height: {height}px;
+      pointer-events: none;
+    }}
+
+    .kt18-node-pill {{
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.72);
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 22px 11px 13px;
+      border-radius: 999px;
+      background: rgba(14, 14, 18, 0.90);
+      border: 1.6px solid rgba(255, 138, 40, 0.62);
+      box-shadow: 0 0 24px rgba(255, 122, 24, 0.30), 0 10px 26px rgba(0, 0, 0, 0.78);
+      opacity: 0;
+      white-space: nowrap;
+      z-index: 6;
+      will-change: transform, opacity;
+    }}
+
+    .kt18-node-dot {{
+      width: {int(round(30 * sx))}px;
+      height: {int(round(30 * sx))}px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFD466 0%, #FF8418 65%, #D94E00 100%);
+      box-shadow: 0 0 14px rgba(255, 138, 40, 0.72);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }}
+
+    .kt18-node-label {{
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 600;
+      font-size: {int(round(25 * sx))}px;
+      line-height: 1.15;
+      color: #F8FAFC;
+      padding: 0.16em 0.04em 0.06em 0;
+    }}
+
+    .kt18-caption {{
+      position: absolute;
+      left: 50%;
+      top: {cap_y:.1f}px;
+      transform: translateX(-50%);
+      width: {int(round(960 * sx))}px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 8;
+    }}
+
+    .kt18-lead-line {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.24em;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: {lead_px}px;
+      line-height: 1.18;
+      color: #FFFFFF;
+      padding: 0.24em 0.12em 0.04em 0.12em;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.92);
+    }}
+
+    .kt18-lead-w {{
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt18-hero-line {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 0.22em;
+      row-gap: 0.08em;
+      margin-top: 2px;
+    }}
+
+    .kt18-hero-w-wrap {{
+      display: inline-block;
+      opacity: 0;
+      filter: drop-shadow(0 0 18px rgba(255, 122, 24, 0.58)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.92));
+      will-change: transform, opacity;
+    }}
+
+    .kt18-hero-w {{
+      display: inline-block;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      font-size: {hero_px}px;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      padding: 0.26em 0.16em 0.14em 0.10em;
+      margin: -0.22em -0.06em -0.10em -0.04em;
+      background: linear-gradient(180deg, #FFC44D 0%, #FF8418 55%, #E85200 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }}
+    """
+
+    body = f"""
+    <div class="kt18-root" id="ktRig">
+      <svg class="kt18-svg" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="kt18CoreGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="11" result="b1"/>
+            <feMerge>
+              <feMergeNode in="b1"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <filter id="kt18RingGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4.5" result="b2"/>
+            <feMerge>
+              <feMergeNode in="b2"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <g id="kt18OrbitGroup" transform="translate({iris_cx:.1f} {iris_cy:.1f})">
+          <!-- Outer 3 concentric glowing amber orbit rings -->
+          <g id="kt18Ring3">
+            <circle cx="0" cy="0" r="{r3:.1f}" fill="none" stroke="rgba(255,138,40,0.34)" stroke-width="1.8" filter="url(#kt18RingGlow)"/>
+            <circle cx="0" cy="{-r3:.1f}" r="5.5" fill="#FFB43B" filter="url(#kt18RingGlow)"/>
+            <circle cx="{r3:.1f}" cy="0" r="4.0" fill="#FF7A18" opacity="0.85"/>
+          </g>
+          <g id="kt18Ring2">
+            <circle cx="0" cy="0" r="{r2:.1f}" fill="none" stroke="rgba(255,138,40,0.52)" stroke-width="2.1" filter="url(#kt18RingGlow)"/>
+            <circle cx="0" cy="0" r="{r2:.1f}" fill="none" stroke="rgba(255,204,110,0.45)" stroke-width="1.5" stroke-dasharray="14 26"/>
+            <circle cx="{-r2 * 0.707:.1f}" cy="{r2 * 0.707:.1f}" r="5.0" fill="#FFD26A" filter="url(#kt18RingGlow)"/>
+          </g>
+          <g id="kt18Ring1">
+            <circle cx="0" cy="0" r="{r1:.1f}" fill="none" stroke="rgba(255,148,54,0.66)" stroke-width="2.4" filter="url(#kt18RingGlow)"/>
+            <circle cx="{r1 * 0.866:.1f}" cy="{-r1 * 0.5:.1f}" r="4.8" fill="#FFE099" filter="url(#kt18RingGlow)"/>
+          </g>
+          <!-- Glowing orange core ring hugging transparent r=172px speaker iris -->
+          <g id="kt18CoreRing">
+            <circle cx="0" cy="0" r="{iris_r + 3.0:.1f}" fill="none" stroke="rgba(255,122,24,0.65)" stroke-width="10" filter="url(#kt18CoreGlow)"/>
+            <circle cx="0" cy="0" r="{iris_r + 2.0:.1f}" fill="none" stroke="#FFC44D" stroke-width="3.2"/>
+          </g>
+        </g>
+      </svg>
+      {"".join(pills_html)}
+      <div class="kt18-caption" id="kt18Caption">
+        <div class="kt18-lead-line">{lead_spans}</div>
+        <div class="kt18-hero-line">{hero_spans}</div>
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const CX = {iris_cx:.2f};
+    const CY = {iris_cy:.2f};
+    const EXIT_DUR = {exit_dur_s};
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 1.15);
+
+      const rig = document.getElementById("ktRig");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+
+      const pCore = timeProgress(tSec, 0.0, 0.24, velvetC2);
+      const pR1 = timeProgress(tSec, 0.04, 0.30, velvetC2);
+      const pR2 = timeProgress(tSec, 0.10, 0.34, velvetC2);
+      const pR3 = timeProgress(tSec, 0.16, 0.38, velvetC2);
+
+      const coreEl = document.getElementById("kt18CoreRing");
+      if (coreEl) {{
+        const pulse = 1.0 + 0.014 * Math.sin(tSec * 3.6);
+        coreEl.setAttribute("opacity", String(pCore.toFixed(4)));
+        coreEl.setAttribute("transform", `scale(${{((0.86 + 0.14 * pCore) * pulse).toFixed(4)}})`);
+      }}
+      const r1El = document.getElementById("kt18Ring1");
+      if (r1El) {{
+        r1El.setAttribute("opacity", String(pR1.toFixed(4)));
+        r1El.setAttribute("transform", `rotate(${{(tSec * 9.5).toFixed(2)}}) scale(${{(0.58 + 0.42 * pR1).toFixed(4)}})`);
+      }}
+      const r2El = document.getElementById("kt18Ring2");
+      if (r2El) {{
+        r2El.setAttribute("opacity", String(pR2.toFixed(4)));
+        r2El.setAttribute("transform", `rotate(${{(-tSec * 7.2).toFixed(2)}}) scale(${{(0.54 + 0.46 * pR2).toFixed(4)}})`);
+      }}
+      const r3El = document.getElementById("kt18Ring3");
+      if (r3El) {{
+        r3El.setAttribute("opacity", String(pR3.toFixed(4)));
+        r3El.setAttribute("transform", `rotate(${{(tSec * 5.4).toFixed(2)}}) scale(${{(0.50 + 0.50 * pR3).toFixed(4)}})`);
+      }}
+
+      for (let i = 0; i < 4; i++) {{
+        const pill = document.getElementById(`kt18Node${{i}}`);
+        if (!pill) continue;
+        const at = Number(pill.dataset.at || (0.14 + i * (8.0 / 60.0)));
+        const rawU = Math.max(0, Math.min(1, (tSec - at) / 0.22));
+        if (rawU <= 0) {{
+          pill.style.opacity = "0";
+          pill.style.transform = "translate(-50%, -50%) scale(0.70)";
+        }} else {{
+          const sp = easeOutBack(rawU, 1.45);
+          const sc = 0.72 + 0.28 * sp;
+          const age = Math.max(0, tSec - at);
+          const floatX = Math.cos(age * 2.1 + i * 1.6) * 5.0 * velvetC2(rawU);
+          const floatY = Math.sin(age * 2.5 + i * 1.4) * 6.5 * velvetC2(rawU);
+          pill.style.opacity = String(Math.min(1.0, rawU * 2.4).toFixed(4));
+          pill.style.transform = `translate(calc(-50% + ${{floatX.toFixed(2)}}px), calc(-50% + ${{floatY.toFixed(2)}}px)) scale(${{sc.toFixed(4)}})`;
+        }}
+      }}
+
+      document.querySelectorAll(".kt18-lead-w").forEach((el) => {{
+        const at = Number(el.dataset.at || 0.24);
+        const p = timeProgress(tSec, at, 0.16, velvetC2);
+        el.style.opacity = String(Math.min(1.0, p * 1.45).toFixed(4));
+        el.style.transform = `translate3d(0, ${{(10.0 * (1.0 - p)).toFixed(2)}}px, 0) scale(${{(0.88 + 0.12 * p).toFixed(4)}})`;
+      }});
+      document.querySelectorAll(".kt18-hero-w-wrap").forEach((el) => {{
+        const at = Number(el.dataset.at || 0.34);
+        const rawU = Math.max(0, Math.min(1, (tSec - at) / 0.18));
+        if (rawU <= 0) {{
+          el.style.opacity = "0";
+        }} else {{
+          const sp = easeOutBack(rawU, 1.55);
+          el.style.opacity = String(Math.min(1.0, rawU * 2.4).toFixed(4));
+          el.style.transform = `translate3d(0, ${{(12.0 * (1.0 - velvetC2(rawU))).toFixed(2)}}px, 0) scale(${{(0.84 + 0.16 * sp).toFixed(4)}})`;
+        }}
+      }});
+
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# 19. `kt19_white_card_behind_orange_title` (`SIL_WHITE_CARD_ORANGE_BG`, default 1080x1920)
+def _build_kt19_white_card_behind_orange_title(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    sy = height / 1920.0
+    lead_text = nfc(
+        props.get("lead_text") if props.get("lead_text") is not None else "Như bạn và tôi"
+    ).strip()
+    hero_text = nfc(
+        props.get("hero_text") or props.get("main_text") or "ĐÃ LÀM ĐIỀU NÀY"
+    ).strip()
+
+    raw_card = props.get("card_image_data_uri") or props.get("card_image_path") or props.get("image_src")
+    if raw_card and str(raw_card).strip():
+        card_uri = image_to_safe_data_url(raw_card, fallback_variant="raw1")
+    else:
+        card_uri = _podcast_warm_amber_svg_fallback("showcase_card", props.get("card_label", "STUDIO SESSION"))
+
+    # Condensed optical scaleX(0.84) gives authentic tall poster condensed proportions with 100% NFC Be Vietnam Pro glyphs
+    scale_x = 0.84
+    raw_len = max(1, len(hero_text))
+    # Visual width ≈ raw_len * 0.65 * scale_x * font_px <= 940px
+    auto_hero_px = int(min(136, max(78, (940.0 / max(5.0, raw_len * 0.65 * scale_x)))))
+    hero_px = int(round(int(props.get("hero_size") or auto_hero_px) * sx))
+    lead_px = int(round(int(props.get("lead_size") or 44) * sx))
+
+    lead_y = int(round(620 * sy))
+    card_w = int(round(860 * sx))
+    card_h = int(round(470 * sy))
+    card_x = int(round((width - card_w) * 0.5))
+    card_y = int(round(785 * sy))
+    # Headline bottom sits tucked cleanly behind the top edge of the card (card_y = 785)
+    hero_top = int(round((785 - auto_hero_px * 1.05) * sy))
+
+    lead_at_s = float(props.get("lead_at_s", 0.04))
+    hero_at_s = float(props.get("hero_at_s", props.get("main_at_s", 0.14)))
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    css = f"""
+    .kt19-root {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      background: #FFFFFF;
+      overflow: hidden;
+      will-change: opacity;
+    }}
+
+    .kt19-lead {{
+      position: absolute;
+      left: {card_x + int(round(6 * sx))}px;
+      top: {lead_y - int(round(46 * sy))}px;
+      max-width: {card_w}px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-size: {lead_px}px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #FF7A18;
+      padding: 0.24em 0.08em 0.06em 0;
+      z-index: 6;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt19-hero-wrap {{
+      position: absolute;
+      left: 50%;
+      top: {hero_top}px;
+      width: {int(round(1120 * sx))}px;
+      transform: translateX(-50%);
+      display: flex;
+      justify-content: center;
+      z-index: 4;
+      pointer-events: none;
+    }}
+
+    .kt19-hero {{
+      display: inline-block;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-size: {hero_px}px;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding: 0.26em 0.14em 0.14em 0.14em;
+      background: linear-gradient(180deg, #FF9933 0%, #FF7812 52%, #E55200 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      transform-origin: center bottom;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt19-card-wrap {{
+      position: absolute;
+      left: {card_x}px;
+      top: {card_y}px;
+      width: {card_w}px;
+      height: {card_h}px;
+      z-index: 8;
+      perspective: 1200px;
+    }}
+
+    .kt19-card {{
+      width: 100%;
+      height: 100%;
+      border-radius: {int(round(18 * sx))}px;
+      overflow: hidden;
+      background: #1C1410;
+      box-shadow:
+        0 30px 65px rgba(0, 0, 0, 0.34),
+        0 12px 24px rgba(0, 0, 0, 0.18),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+      transform: rotate(-1.5deg);
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt19-card img {{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }}
+    """
+
+    body = f"""
+    <div class="kt19-root" id="ktRig">
+      <div class="kt19-lead" id="kt19Lead">{esc(lead_text)}</div>
+      <div class="kt19-hero-wrap">
+        <div class="kt19-hero" id="kt19Hero">{esc(hero_text)}</div>
+      </div>
+      <div class="kt19-card-wrap">
+        <div class="kt19-card" id="kt19Card">
+          <img src="{card_uri}" alt="" />
+        </div>
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const LEAD_AT = {lead_at_s};
+    const HERO_AT = {hero_at_s};
+    const SCALE_X = {scale_x};
+    const EXIT_DUR = {exit_dur_s};
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, HERO_AT + 0.65);
+
+      const lead = document.getElementById("kt19Lead");
+      if (lead) {{
+        const pL = timeProgress(tSec, LEAD_AT, 0.22, velvetC2);
+        lead.style.opacity = String(pL.toFixed(4));
+        lead.style.transform = `translate3d(0, ${{(16.0 * (1.0 - pL)).toFixed(2)}}px, 0)`;
+      }}
+
+      const card = document.getElementById("kt19Card");
+      if (card) {{
+        const pC = timeProgress(tSec, 0.0, 0.26, velvetC2);
+        const breathe = tSec > 0.26 ? Math.sin((tSec - 0.26) * 2.2) * 0.45 : 0.0;
+        const rot = -3.2 * (1.0 - pC) + (-1.5 + breathe) * pC;
+        const sc = 0.93 + 0.07 * pC;
+        const dy = 24.0 * (1.0 - pC);
+        card.style.opacity = String(Math.min(1.0, pC * 1.6).toFixed(4));
+        card.style.transform = `translate3d(0, ${{dy.toFixed(2)}}px, 0) rotate(${{rot.toFixed(2)}}deg) scale(${{sc.toFixed(4)}})`;
+      }}
+
+      const hero = document.getElementById("kt19Hero");
+      if (hero) {{
+        const pH = timeProgress(tSec, HERO_AT, 0.34, velvetC2);
+        // Rises smoothly upward (+90px -> 0) from BEHIND the top edge of the tilted 3D card!
+        const dy = 90.0 * (1.0 - pH);
+        const holdLift = tSec > HERO_AT + 0.34 ? -Math.sin((tSec - HERO_AT - 0.34) * 2.0) * 3.0 : 0.0;
+        hero.style.opacity = String(Math.min(1.0, pH * 1.8).toFixed(4));
+        hero.style.transform = `translate3d(0, ${{(dy + holdLift).toFixed(2)}}px, 0) scaleX(${{SCALE_X}})`;
+      }}
+
+      const rig = document.getElementById("ktRig");
+      if (rig && totalFrames > 1 && clipDurSec > EXIT_DUR * 1.6 && tSec > clipDurSec - EXIT_DUR) {{
+        const uEx = Math.max(0, Math.min(1, (tSec - (clipDurSec - EXIT_DUR)) / EXIT_DUR));
+        rig.style.opacity = String(Math.max(0, 1.0 - velvetC2(uEx)).toFixed(4));
+      }} else if (rig) {{
+        rig.style.opacity = "1";
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="light")
+
+
+# 20. `kt20_ar_floating_orange_nodes` (`SIL_AR_ORANGE_NODES`, default 1080x1920)
+def _build_kt20_ar_floating_orange_nodes(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    sy = height / 1920.0
+    lead_text = nfc(
+        props.get("lead_text") if props.get("lead_text") is not None else "Kết nối trực tiếp"
+    ).strip()
+    hero_text = nfc(
+        props.get("hero_text") or props.get("main_text") or "CÙNG ĐỘI NGŨ"
+    ).strip()
+
+    raw_labels = props.get("node_labels")
+    node_labels: list[str] = []
+    if isinstance(raw_labels, (list, tuple)):
+        node_labels = [nfc(x).strip() for x in raw_labels[:4]]
+    while len(node_labels) < 4:
+        node_labels.append("")
+
+    # Strict outer left/right flank coordinates -> 0% face occlusion!
+    node_y_off = float(props.get("node_y_offset", 0.0))
+    cap_y = float(props.get("caption_y", 1090.0)) * sy
+    node_coords = [
+        (165.0 * sx, (580.0 + node_y_off) * sy, 0.06),
+        (135.0 * sx, (920.0 + node_y_off) * sy, 0.16),
+        (925.0 * sx, (720.0 + node_y_off) * sy, 0.26),
+        (905.0 * sx, (1080.0 + node_y_off) * sy, 0.36),
+    ]
+    node_r = 44.0 * sx
+    node_d = int(round(node_r * 2.0))
+
+    # Minimal crisp white vector icons inside each radial-amber orb
+    orb_svgs = [
+        '<circle cx="24" cy="18" r="6.2" fill="#FFFFFF"/><path d="M12.5 36 C13.2 29.2 17.6 26.5 24 26.5 C30.4 26.5 34.8 29.2 35.5 36 Z" fill="#FFFFFF"/>',
+        '<circle cx="24" cy="18" r="6.2" fill="#FFFFFF"/><path d="M12.5 36 C13.2 29.2 17.6 26.5 24 26.5 C30.4 26.5 34.8 29.2 35.5 36 Z" fill="#FFFFFF"/>',
+        '<circle cx="24" cy="18" r="6.2" fill="#FFFFFF"/><path d="M12.5 36 C13.2 29.2 17.6 26.5 24 26.5 C30.4 26.5 34.8 29.2 35.5 36 Z" fill="#FFFFFF"/>',
+        '<circle cx="24" cy="18" r="6.2" fill="#FFFFFF"/><path d="M12.5 36 C13.2 29.2 17.6 26.5 24 26.5 C30.4 26.5 34.8 29.2 35.5 36 Z" fill="#FFFFFF"/>',
+    ]
+
+    orbs_html = []
+    for idx, (nx, ny, at_s) in enumerate(node_coords):
+        lbl_html = f'<div class="kt20-orb-lbl">{esc(node_labels[idx])}</div>' if node_labels[idx] else ""
+        orbs_html.append(
+            f"""
+            <div class="kt20-node-wrap" id="kt20Node{idx}" data-at="{at_s:.4f}" data-idx="{idx}" style="left:{nx:.1f}px;top:{ny:.1f}px;">
+              <div class="kt20-orb">
+                <svg viewBox="0 0 48 48" width="{int(round(46 * sx))}" height="{int(round(46 * sx))}">{orb_svgs[idx]}</svg>
+              </div>
+              {lbl_html}
+            </div>
+            """
+        )
+
+    # SVG connections routed strictly around flanks & lower shoulder/chest arc (NEVER crossing the face!)
+    p0x, p0y = node_coords[0][0], node_coords[0][1]
+    p1x, p1y = node_coords[1][0], node_coords[1][1]
+    p2x, p2y = node_coords[2][0], node_coords[2][1]
+    p3x, p3y = node_coords[3][0], node_coords[3][1]
+    hub_x = 540.0 * sx
+    hub_y = float(props.get("hub_y", (cap_y / max(1e-6, sy)) - 70.0)) * sy
+    arc_l_y = hub_y - 2.0 * sy
+    arc_r_y = hub_y - 35.0 * sy
+
+    svg_paths = [
+        (f"M {p0x:.1f} {p0y:.1f} L {p1x:.1f} {p1y:.1f}", 0.14),
+        (f"M {p1x:.1f} {p1y:.1f} Q {330 * sx:.1f} {arc_l_y:.1f} {hub_x:.1f} {hub_y:.1f} T {p3x:.1f} {p3y:.1f}", 0.24),
+        (f"M {p2x:.1f} {p2y:.1f} L {p3x:.1f} {p3y:.1f}", 0.32),
+        (f"M {p2x:.1f} {p2y:.1f} Q {760 * sx:.1f} {arc_r_y:.1f} {hub_x:.1f} {hub_y:.1f}", 0.36),
+    ]
+    lines_markup = "".join(
+        f'<path class="kt20-conn" id="kt20Conn{i}" data-at="{at_s:.4f}" d="{d}" fill="none" '
+        f'stroke="url(#kt20LineGrad)" stroke-width="{2.8 * sx:.2f}" stroke-linecap="round" filter="url(#kt20LineGlow)" />'
+        for i, (d, at_s) in enumerate(svg_paths)
+    )
+
+    lead_words = lead_text.split() if lead_text else []
+    hero_words = hero_text.split() if hero_text else []
+    lead_times, hero_times = _normalize_podcast_word_onsets(
+        lead_words,
+        hero_words,
+        props.get("syllable_onsets"),
+        lead_start_s=float(props.get("caption_at_s", 0.12)),
+    )
+    lead_px = int(round(48 * sx))
+    hero_px = int(
+        round(_auto_typo_px(hero_text or "A", 1080, min_px=54, max_px=74, char_factor=0.66, usable_ratio=0.72) * sx)
+    )
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    lead_spans = " ".join(
+        f'<span class="kt20-lead-w" data-at="{lead_times[i]:.4f}">{esc(w)}</span>'
+        for i, w in enumerate(lead_words)
+    )
+    hero_spans = " ".join(
+        f'<span class="kt20-hero-w-wrap" data-at="{hero_times[i]:.4f}"><span class="kt20-hero-w">{esc(w)}</span></span>'
+        for i, w in enumerate(hero_words)
+    )
+
+    css = f"""
+    .kt20-root {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      background: transparent;
+      overflow: hidden;
+      will-change: opacity, transform, filter;
+    }}
+
+    .kt20-svg {{
+      position: absolute;
+      inset: 0;
+      width: {width}px;
+      height: {height}px;
+      z-index: 2;
+      pointer-events: none;
+    }}
+
+    .kt20-node-wrap {{
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      z-index: 6;
+      will-change: transform, opacity;
+    }}
+
+    .kt20-orb {{
+      width: {node_d}px;
+      height: {node_d}px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #FFE082 0%, #FFD25A 28%, #FF9428 65%, #FF7A18 86%, #D94E00 100%);
+      border: 2px solid rgba(255, 240, 200, 0.78);
+      box-shadow:
+        0 0 36px rgba(255, 138, 40, 0.75),
+        0 0 68px rgba(255, 110, 12, 0.36),
+        0 10px 22px rgba(0, 0, 0, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }}
+
+    .kt20-orb-lbl {{
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(14, 14, 18, 0.86);
+      border: 1px solid rgba(255, 152, 56, 0.52);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.62);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 600;
+      font-size: {int(round(20 * sx))}px;
+      line-height: 1.15;
+      color: #FFF7EB;
+      white-space: nowrap;
+      padding-top: 0.22em;
+    }}
+
+    .kt20-caption {{
+      position: absolute;
+      left: 50%;
+      top: {cap_y:.1f}px;
+      transform: translateX(-50%);
+      width: {int(round(780 * sx))}px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 8;
+    }}
+
+    .kt20-lead-line {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.24em;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: {lead_px}px;
+      line-height: 1.18;
+      color: #FFFFFF;
+      padding: 0.24em 0.12em 0.04em 0.12em;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.92);
+    }}
+
+    .kt20-lead-w {{
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt20-hero-line {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 0.22em;
+      row-gap: 0.06em;
+    }}
+
+    .kt20-hero-w-wrap {{
+      display: inline-block;
+      opacity: 0;
+      filter: drop-shadow(0 0 18px rgba(255, 122, 24, 0.56)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.92));
+      will-change: transform, opacity;
+    }}
+
+    .kt20-hero-w {{
+      display: inline-block;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      font-size: {hero_px}px;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      padding: 0.26em 0.16em 0.14em 0.10em;
+      margin: -0.22em -0.06em -0.10em -0.04em;
+      background: linear-gradient(180deg, #FFC44D 0%, #FF8418 55%, #E85200 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }}
+    """
+
+    body = f"""
+    <div class="kt20-root" id="ktRig">
+      <svg class="kt20-svg" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="kt20LineGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFD466" stop-opacity="0.95"/>
+            <stop offset="50%" stop-color="#FF9428" stop-opacity="0.88"/>
+            <stop offset="100%" stop-color="#FF6B08" stop-opacity="0.92"/>
+          </linearGradient>
+          <filter id="kt20LineGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="5" result="gl"/>
+            <feMerge>
+              <feMergeNode in="gl"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        {lines_markup}
+      </svg>
+      {"".join(orbs_html)}
+      <div class="kt20-caption">
+        <div class="kt20-lead-line">{lead_spans}</div>
+        <div class="kt20-hero-line">{hero_spans}</div>
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const EXIT_DUR = {exit_dur_s};
+
+    const connLens = [];
+    document.querySelectorAll(".kt20-conn").forEach((p, idx) => {{
+      const L = Math.max(1, p.getTotalLength());
+      connLens[idx] = L;
+      p.style.strokeDasharray = `${{L.toFixed(1)}}`;
+      p.style.strokeDashoffset = `${{L.toFixed(1)}}`;
+    }});
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 1.05);
+
+      const rig = document.getElementById("ktRig");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+
+      for (let i = 0; i < 4; i++) {{
+        const el = document.getElementById(`kt20Node${{i}}`);
+        if (!el) continue;
+        const at = Number(el.dataset.at || (0.06 + i * 0.10));
+        const rawU = Math.max(0, Math.min(1, (tSec - at) / 0.22));
+        if (rawU <= 0) {{
+          el.style.opacity = "0";
+          el.style.transform = "translate(-50%, -50%) scale(0.45)";
+        }} else {{
+          const sp = easeOutBack(rawU, 1.55);
+          const sc = 0.50 + 0.50 * sp;
+          const age = Math.max(0, tSec - at);
+          const bobY = Math.sin(age * 2.6 + i * 1.5) * 7.5 * velvetC2(rawU);
+          const bobX = Math.cos(age * 1.9 + i * 1.1) * 4.0 * velvetC2(rawU);
+          el.style.opacity = String(Math.min(1.0, rawU * 2.5).toFixed(4));
+          el.style.transform = `translate(calc(-50% + ${{bobX.toFixed(2)}}px), calc(-50% + ${{bobY.toFixed(2)}}px)) scale(${{sc.toFixed(4)}})`;
+        }}
+      }}
+
+      document.querySelectorAll(".kt20-conn").forEach((p, idx) => {{
+        const at = Number(p.dataset.at || 0.14);
+        const L = connLens[idx] || 600;
+        const pr = timeProgress(tSec, at, 0.34, velvetC2);
+        p.style.strokeDashoffset = `${{(L * (1.0 - pr)).toFixed(1)}}`;
+        p.style.opacity = String((pr > 0.005 ? Math.min(0.95, pr * 1.6) : 0).toFixed(4));
+      }});
+
+      document.querySelectorAll(".kt20-lead-w").forEach((el) => {{
+        const at = Number(el.dataset.at || 0.12);
+        const p = timeProgress(tSec, at, 0.16, velvetC2);
+        el.style.opacity = String(Math.min(1.0, p * 1.45).toFixed(4));
+        el.style.transform = `translate3d(0, ${{(10.0 * (1.0 - p)).toFixed(2)}}px, 0) scale(${{(0.88 + 0.12 * p).toFixed(4)}})`;
+      }});
+      document.querySelectorAll(".kt20-hero-w-wrap").forEach((el) => {{
+        const at = Number(el.dataset.at || 0.24);
+        const rawU = Math.max(0, Math.min(1, (tSec - at) / 0.18));
+        if (rawU <= 0) {{
+          el.style.opacity = "0";
+        }} else {{
+          const sp = easeOutBack(rawU, 1.55);
+          el.style.opacity = String(Math.min(1.0, rawU * 2.4).toFixed(4));
+          el.style.transform = `translate3d(0, ${{(12.0 * (1.0 - velvetC2(rawU))).toFixed(2)}}px, 0) scale(${{(0.84 + 0.16 * sp).toFixed(4)}})`;
+        }}
+      }});
+
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# 21. `kt21_white_dual_card_ribbon_swap` (`SIL_WHITE_DUAL_RIBBON`, default 1080x1920)
+def _build_kt21_white_dual_card_ribbon_swap(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    sy = height / 1920.0
+    lead_text = nfc(
+        props.get("lead_text") if props.get("lead_text") is not None else "cùng các nhà sáng tạo"
+    ).strip()
+    hero_text = nfc(
+        props.get("hero_text") or props.get("main_text") or "HỢP TÁC ĐỒNG BỘ"
+    ).strip()
+
+    raw_left = props.get("card_left_data_uri") or props.get("card_left_path")
+    raw_right = props.get("card_right_data_uri") or props.get("card_right_path")
+    left_uri = (
+        image_to_safe_data_url(raw_left, fallback_variant="raw1")
+        if (raw_left and str(raw_left).strip())
+        else _podcast_warm_amber_svg_fallback("collab_left", props.get("card_left_label", "CREATOR"))
+    )
+    right_uri = (
+        image_to_safe_data_url(raw_right, fallback_variant="raw2")
+        if (raw_right and str(raw_right).strip())
+        else _podcast_warm_amber_svg_fallback("collab_right")
+    )
+
+    scale_x = 0.85
+    raw_len = max(1, len(hero_text))
+    auto_hero_px = int(min(142, max(82, (940.0 / max(5.0, raw_len * 0.64 * scale_x)))))
+    hero_px = int(round(int(props.get("hero_size") or auto_hero_px) * sx))
+    lead_px = int(round(int(props.get("lead_size") or 44) * sx))
+
+    card_sz = int(round(390 * sx))
+    card_r = int(round(34 * sx))
+    cards_cy = int(round(1015 * sy))
+    left_cx = int(round(335 * sx))
+    right_cx = int(round(745 * sx))
+    hero_top = int(round((820 - auto_hero_px * 1.02) * sy))
+    lead_top = int(round(hero_top - 74 * sy))
+
+    lead_at_s = float(props.get("lead_at_s", 0.14))
+    hero_at_s = float(props.get("hero_at_s", props.get("main_at_s", 0.08)))
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    css = f"""
+    .kt21-root {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      background: #FFFFFF;
+      overflow: hidden;
+      will-change: opacity;
+    }}
+
+    .kt21-ribbon-svg {{
+      position: absolute;
+      inset: 0;
+      width: {width}px;
+      height: {height}px;
+      z-index: 2;
+      pointer-events: none;
+    }}
+
+    .kt21-lead {{
+      position: absolute;
+      left: 50%;
+      top: {lead_top}px;
+      transform: translateX(-50%);
+      width: {int(round(920 * sx))}px;
+      text-align: center;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-size: {lead_px}px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #141418;
+      padding: 0.24em 0.12em 0.04em 0.12em;
+      z-index: 6;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt21-hero-wrap {{
+      position: absolute;
+      left: 50%;
+      top: {hero_top}px;
+      width: {int(round(1120 * sx))}px;
+      transform: translateX(-50%);
+      display: flex;
+      justify-content: center;
+      z-index: 4;
+      pointer-events: none;
+    }}
+
+    .kt21-hero {{
+      display: inline-block;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-size: {hero_px}px;
+      line-height: 1.02;
+      letter-spacing: -0.038em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding: 0.26em 0.14em 0.14em 0.14em;
+      background: linear-gradient(180deg, #16181D 0%, #2B2E38 56%, #4A4E59 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      transform-origin: center bottom;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt21-card {{
+      position: absolute;
+      width: {card_sz}px;
+      height: {card_sz}px;
+      border-radius: {card_r}px;
+      overflow: hidden;
+      background: #E2E6EC;
+      border: 2.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 26px 56px rgba(0, 0, 0, 0.28),
+        0 8px 18px rgba(0, 0, 0, 0.14);
+      z-index: 8;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt21-card img {{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }}
+
+    .kt21-card-left {{
+      left: {left_cx}px;
+      top: {cards_cy}px;
+    }}
+
+    .kt21-card-right {{
+      left: {right_cx}px;
+      top: {cards_cy}px;
+    }}
+
+    .kt21-sync-badge {{
+      position: absolute;
+      left: {width * 0.5:.1f}px;
+      top: {cards_cy}px;
+      width: {int(round(86 * sx))}px;
+      height: {int(round(86 * sx))}px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid rgba(20, 20, 24, 0.12);
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.28),
+        0 0 24px rgba(255, 148, 54, 0.40);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt21-sync-svg {{
+      width: {int(round(48 * sx))}px;
+      height: {int(round(48 * sx))}px;
+      will-change: transform;
+    }}
+    """
+
+    body = f"""
+    <div class="kt21-root" id="ktRig">
+      <svg class="kt21-ribbon-svg" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="kt21RibGrad" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFA94D"/>
+            <stop offset="52%" stop-color="#FF9436"/>
+            <stop offset="100%" stop-color="#FF7812"/>
+          </linearGradient>
+        </defs>
+        <!-- Bold sweeping diagonal curved Orange Ribbon Arc from top-right down across center-left -->
+        <path id="kt21RibbonPath"
+          d="M {width + 90 * sx:.1f} {420 * sy:.1f} C {920 * sx:.1f} {910 * sy:.1f}, {560 * sx:.1f} {1240 * sy:.1f}, {-90 * sx:.1f} {1265 * sy:.1f}"
+          fill="none" stroke="url(#kt21RibGrad)" stroke-width="{118 * sx:.1f}" stroke-linecap="round" />
+      </svg>
+
+      <div class="kt21-lead" id="kt21Lead">{esc(lead_text)}</div>
+      <div class="kt21-hero-wrap">
+        <div class="kt21-hero" id="kt21Hero">{esc(hero_text)}</div>
+      </div>
+
+      <div class="kt21-card kt21-card-left" id="kt21CardL">
+        <img src="{left_uri}" alt="" />
+      </div>
+      <div class="kt21-card kt21-card-right" id="kt21CardR">
+        <img src="{right_uri}" alt="" />
+      </div>
+
+      <div class="kt21-sync-badge" id="kt21SyncBadge">
+        <svg class="kt21-sync-svg" id="kt21SyncSvg" viewBox="0 0 48 48" fill="none">
+          <path d="M36.5 20.5 A13.5 13.5 0 0 0 13.8 14.2" stroke="#1D1F24" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M12.2 8.2 L12.8 15.8 L20.4 15.0" stroke="#1D1F24" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.5 27.5 A13.5 13.5 0 0 0 34.2 33.8" stroke="#FF7A18" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M35.8 39.8 L35.2 32.2 L27.6 33.0" stroke="#FF7A18" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const LEAD_AT = {lead_at_s};
+    const HERO_AT = {hero_at_s};
+    const SCALE_X = {scale_x};
+    const EXIT_DUR = {exit_dur_s};
+
+    const ribPath = document.getElementById("kt21RibbonPath");
+    const ribLen = ribPath ? Math.max(1, ribPath.getTotalLength()) : 1800;
+    if (ribPath) {{
+      ribPath.style.strokeDasharray = `${{ribLen.toFixed(1)}}`;
+      ribPath.style.strokeDashoffset = `${{ribLen.toFixed(1)}}`;
+    }}
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 0.95);
+
+      if (ribPath) {{
+        const pRib = timeProgress(tSec, 0.0, 0.34, velvetC2);
+        ribPath.style.strokeDashoffset = `${{(ribLen * (1.0 - pRib)).toFixed(1)}}`;
+      }}
+
+      const cardL = document.getElementById("kt21CardL");
+      const cardR = document.getElementById("kt21CardR");
+      const pCards = timeProgress(tSec, 0.02, 0.28, velvetC2);
+      const holdOsc = tSec > 0.30 ? Math.sin((tSec - 0.30) * 2.2) : 0.0;
+      if (cardL) {{
+        const dxL = -68.0 * (1.0 - pCards);
+        const rotL = -10.0 * (1.0 - pCards) + (-5.0 + holdOsc * 0.7) * pCards;
+        cardL.style.opacity = String(Math.min(1.0, pCards * 1.7).toFixed(4));
+        cardL.style.transform = `translate(calc(-50% + ${{dxL.toFixed(2)}}px), -50%) rotate(${{rotL.toFixed(2)}}deg) scale(${{(0.90 + 0.10 * pCards).toFixed(4)}})`;
+      }}
+      if (cardR) {{
+        const dxR = 68.0 * (1.0 - pCards);
+        const rotR = 10.0 * (1.0 - pCards) + (5.0 - holdOsc * 0.7) * pCards;
+        cardR.style.opacity = String(Math.min(1.0, pCards * 1.7).toFixed(4));
+        cardR.style.transform = `translate(calc(-50% + ${{dxR.toFixed(2)}}px), -50%) rotate(${{rotR.toFixed(2)}}deg) scale(${{(0.90 + 0.10 * pCards).toFixed(4)}})`;
+      }}
+
+      const hero = document.getElementById("kt21Hero");
+      if (hero) {{
+        const pH = timeProgress(tSec, HERO_AT, 0.32, velvetC2);
+        const dyH = 85.0 * (1.0 - pH);
+        hero.style.opacity = String(Math.min(1.0, pH * 1.8).toFixed(4));
+        hero.style.transform = `translate3d(0, ${{dyH.toFixed(2)}}px, 0) scaleX(${{SCALE_X}})`;
+      }}
+
+      const lead = document.getElementById("kt21Lead");
+      if (lead) {{
+        const pL = timeProgress(tSec, LEAD_AT, 0.24, velvetC2);
+        lead.style.opacity = String(pL.toFixed(4));
+        lead.style.transform = `translate(calc(-50%), ${{(16.0 * (1.0 - pL)).toFixed(2)}}px)`;
+      }}
+
+      const syncBadge = document.getElementById("kt21SyncBadge");
+      const syncSvg = document.getElementById("kt21SyncSvg");
+      if (syncBadge) {{
+        const rawS = Math.max(0, Math.min(1, (tSec - 0.16) / 0.24));
+        const spS = easeOutBack(rawS, 1.55);
+        syncBadge.style.opacity = String(Math.min(1.0, rawS * 2.4).toFixed(4));
+        syncBadge.style.transform = `translate(-50%, -50%) scale(${{(0.55 + 0.45 * spS).toFixed(4)}})`;
+      }}
+      if (syncSvg) {{
+        const spinDur = Math.max(0.65, clipDurSec > 0.2 ? clipDurSec - 0.16 : 1.15);
+        const uSpin = Math.max(0, Math.min(1, (tSec - 0.16) / spinDur));
+        const deg = 360.0 * velvetC2(uSpin);
+        syncSvg.style.transform = `rotate(${{deg.toFixed(2)}}deg)`;
+      }}
+
+      const rig = document.getElementById("ktRig");
+      if (rig && totalFrames > 1 && clipDurSec > EXIT_DUR * 1.6 && tSec > clipDurSec - EXIT_DUR) {{
+        const uEx = Math.max(0, Math.min(1, (tSec - (clipDurSec - EXIT_DUR)) / EXIT_DUR));
+        rig.style.opacity = String(Math.max(0, 1.0 - velvetC2(uEx)).toFixed(4));
+      }} else if (rig) {{
+        rig.style.opacity = "1";
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="light")
+
+
+# 22. `kt22_dark_glass_highlight_box` (`SIL_DARK_GLASS_HIGHLIGHT`, default 1080x560)
+def _build_kt22_dark_glass_highlight_box(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    hero_text = nfc(
+        props.get("hero_text") or props.get("main_text") or "Hiệu ứng giữ chân"
+    ).strip()
+    body_text = nfc(
+        props.get("body_text") if props.get("body_text") is not None else (props.get("sub_text") or "thực sự tạo khác biệt lớn ở ba giây đầu tiên")
+    ).strip()
+
+    card_w = int(round(820 * sx))
+    inner_w = int(round(720 * sx))
+    hero_px = int(
+        round(
+            (
+                int(props["hero_size"])
+                if props.get("hero_size")
+                else _auto_typo_px(hero_text or "A", 720, min_px=38, max_px=48, char_factor=0.56, usable_ratio=0.94)
+            )
+            * sx
+        )
+    )
+    body_px = int(round(int(props.get("body_size") or 36) * sx))
+
+    body_words = body_text.split() if body_text else []
+    raw_body_onsets = props.get("body_onsets") or props.get("syllable_onsets")
+    _, body_times = _normalize_podcast_word_onsets(
+        [],
+        body_words,
+        raw_body_onsets,
+        lead_start_s=float(props.get("body_at_s", 0.28)),
+        hero_step_s=float(props.get("body_word_step_s", 0.085)),
+    )
+    body_spans = " ".join(
+        f'<span class="kt22-body-w" data-at="{body_times[i]:.4f}">{esc(w)}</span>'
+        for i, w in enumerate(body_words)
+    )
+
+    wipe_start_f = float(props.get("wipe_start_frame", 12.0))
+    wipe_end_f = float(props.get("wipe_end_frame", 34.0))
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    css = f"""
+    .kt22-stage {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      will-change: transform, opacity, filter;
+    }}
+
+    .kt22-card {{
+      position: relative;
+      width: {card_w}px;
+      padding: {int(round(38 * sx))}px {int(round(48 * sx))}px {int(round(42 * sx))}px {int(round(48 * sx))}px;
+      border-radius: {int(round(26 * sx))}px;
+      background: linear-gradient(180deg, rgba(16, 17, 22, 0.90) 0%, rgba(12, 13, 18, 0.87) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt22-title-wrap {{
+      position: relative;
+      display: inline-block;
+      max-width: {inner_w}px;
+      margin-bottom: {int(round(16 * sx))}px;
+    }}
+
+    .kt22-title-base,
+    .kt22-title-amber {{
+      display: inline-block;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: {hero_px}px;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      padding: 0.24em 0.16em 0.12em 0.10em;
+      margin: -0.20em -0.08em -0.08em -0.04em;
+      white-space: nowrap;
+    }}
+
+    .kt22-title-base {{
+      color: #FFFFFF;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+    }}
+
+    .kt22-title-amber {{
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: linear-gradient(180deg, #FFD25A 0%, #FFB43B 42%, #FF7A18 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 138, 36, 0.68));
+      pointer-events: none;
+      will-change: -webkit-mask-image, mask-image, opacity;
+    }}
+
+    .kt22-divider {{
+      width: 100%;
+      height: 2px;
+      margin-bottom: {int(round(18 * sx))}px;
+      background: linear-gradient(90deg, rgba(255,180,59,0) 0%, rgba(255,152,48,0.55) 50%, rgba(255,122,24,0) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt22-body {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 0.24em;
+      row-gap: 0.10em;
+      max-width: {inner_w}px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 400;
+      font-style: italic;
+      font-size: {body_px}px;
+      line-height: 1.42;
+      color: #E5E7EB;
+      padding: 0.16em 0.08em 0.08em 0.08em;
+    }}
+
+    .kt22-body-w {{
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+    """
+
+    body = f"""
+    <div class="kt22-stage" id="ktRig">
+      <div class="kt22-card" id="kt22Card">
+        <div class="kt22-title-wrap">
+          <span class="kt22-title-base">{esc(hero_text)}</span>
+          <span class="kt22-title-amber" id="kt22TitleAmber">{esc(hero_text)}</span>
+        </div>
+        <div class="kt22-divider" id="kt22Divider"></div>
+        <div class="kt22-body">{body_spans}</div>
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const WIPE_F0 = {wipe_start_f};
+    const WIPE_F1 = {wipe_end_f};
+    const EXIT_DUR = {exit_dur_s};
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 0 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 1.15);
+      const fNow = tSec * safeFps;
+
+      const rig = document.getElementById("ktRig");
+      const card = document.getElementById("kt22Card");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+
+      if (card) {{
+        const pCard = timeProgress(tSec, 0.0, 12.0 / 60.0, velvetC2);
+        const sc = 0.86 + 0.14 * pCard;
+        const dy = 16.0 * (1.0 - pCard);
+        card.style.opacity = String(Math.min(1.0, pCard * 1.4).toFixed(4));
+        card.style.transform = `translate3d(0, ${{dy.toFixed(2)}}px, 0) scale(${{sc.toFixed(4)}})`;
+        applyHoldMicroFloat(card, tSec, 0.24, 2.4, 0.010);
+      }}
+
+      // Smooth warm golden-orange light sweep across title over frames 12..34!
+      const amber = document.getElementById("kt22TitleAmber");
+      const divEl = document.getElementById("kt22Divider");
+      const uWipe = Math.max(0.0, Math.min(1.0, (fNow - WIPE_F0) / Math.max(1.0, WIPE_F1 - WIPE_F0)));
+      const eWipe = velvetC2(uWipe);
+      if (amber) {{
+        if (eWipe <= 0.002) {{
+          amber.style.opacity = "0";
+        }} else {{
+          const s1 = Math.max(0.0, eWipe * 116.0 - 16.0);
+          const s2 = Math.min(100.0, eWipe * 116.0);
+          const mask = `linear-gradient(90deg, rgba(0,0,0,1) ${{s1.toFixed(1)}}%, rgba(0,0,0,0) ${{s2.toFixed(1)}}%)`;
+          amber.style.opacity = "1";
+          amber.style.webkitMaskImage = mask;
+          amber.style.maskImage = mask;
+        }}
+      }}
+      if (divEl) {{
+        divEl.style.opacity = String((0.85 * eWipe).toFixed(4));
+        divEl.style.transform = `scaleX(${{eWipe.toFixed(4)}})`;
+      }}
+
+      document.querySelectorAll(".kt22-body-w").forEach((el) => {{
+        const at = Number(el.dataset.at || 0.28);
+        const p = timeProgress(tSec, at, 0.15, velvetC2);
+        el.style.opacity = String(Math.min(1.0, p * 1.5).toFixed(4));
+        el.style.transform = `translate3d(0, ${{(10.0 * (1.0 - p)).toFixed(2)}}px, 0)`;
+      }});
+
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# 23. `kt23_3d_orbit_pills_dual_plane` (`SIL_3D_ORBIT_PILLS`, default 1080x1920)
+def _build_kt23_3d_orbit_pills_dual_plane(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    sy = height / 1920.0
+    raw_items = props.get("items") or ["Vị trí", "Diện tích", "mức giá"]
+    if isinstance(raw_items, str):
+        items = [nfc(x).strip() for x in raw_items.split(",") if nfc(x).strip()]
+    else:
+        items = [nfc(x).strip() for x in raw_items if nfc(x).strip()]
+    if not items:
+        items = ["Vị trí", "Diện tích", "mức giá"]
+
+    plane = nfc(props.get("plane") or "front").strip().lower()
+    if plane not in ("front", "back", "both"):
+        plane = "front"
+
+    orbit_rx = float(props.get("orbit_radius_x", 395.0)) * sx
+    orbit_rz = float(props.get("orbit_radius_z", 280.0)) * sx
+    tilt_x_deg = float(props.get("orbit_tilt_x_deg", -7.5))
+    center_x = float(props.get("center_x", 540.0)) * sx
+    center_y = float(props.get("center_y", 1075.0)) * sy
+    pause_sec = float(props.get("pause_sec", 0.35))
+    exit_dur_s = float(props.get("exit_dur_s", 0.16))
+    font_px = int(round(int(props.get("font_size") or 60) * sx))
+    border_w = round(3.4 * sx, 2)
+
+    pills_html = "\n".join(
+        f'''      <div class="kt23-pill" id="kt23Pill{i}" data-idx="{i}">
+        <span class="kt23-pill-label">{esc(lbl)}</span>
+      </div>'''
+        for i, lbl in enumerate(items)
+    )
+
+    css = f"""
+    .kt23-stage {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      overflow: hidden;
+      background: transparent;
+      will-change: opacity;
+    }}
+
+    .kt23-pill {{
+      position: absolute;
+      left: 0;
+      top: 0;
+      min-width: {int(round(344 * sx))}px;
+      padding: {int(round(22 * sy))}px {int(round(56 * sx))}px {int(round(24 * sy))}px {int(round(56 * sx))}px;
+      border-radius: 999px;
+      background: linear-gradient(155deg, rgba(24, 28, 38, 0.94) 0%, rgba(20, 23, 30, 0.92) 55%, rgba(12, 14, 20, 0.95) 100%);
+      border: {border_w}px solid #F5C451;
+      box-shadow:
+        0 0 {int(round(26 * sx))}px rgba(245, 196, 81, 0.44),
+        0 {int(round(16 * sy))}px {int(round(36 * sy))}px rgba(0, 0, 0, 0.58),
+        inset 0 1.5px 0 rgba(255, 244, 204, 0.34),
+        inset 0 -2px 10px rgba(245, 196, 81, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      -webkit-backface-visibility: visible;
+      opacity: 0;
+      will-change: transform, opacity, filter;
+    }}
+
+    .kt23-pill-label {{
+      display: inline-block;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: {font_px}px;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+      padding-top: 0.24em;
+      padding-bottom: 0.08em;
+      margin-top: -0.18em;
+      white-space: nowrap;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.72);
+      backface-visibility: visible;
+      -webkit-backface-visibility: visible;
+    }}
+    """
+
+    body = f"""
+    <div class="kt23-stage" id="ktRig">
+{pills_html}
+    </div>
+    """
+
+    js = f"""
+    const ITEMS_COUNT = {len(items)};
+    const PLANE_MODE = {json.dumps(plane)};
+    const ORBIT_RX = {orbit_rx:.3f};
+    const ORBIT_RZ = {orbit_rz:.3f};
+    const TILT_X_DEG = {tilt_x_deg:.3f};
+    const TILT_X_RAD = TILT_X_DEG * Math.PI / 180.0;
+    const CENTER_X = {center_x:.3f};
+    const CENTER_Y = {center_y:.3f};
+    const PAUSE_SEC = {pause_sec:.4f};
+    const EXIT_DUR = {exit_dur_s:.4f};
+
+    function _normAngle(rad) {{
+      let a = rad % (Math.PI * 2.0);
+      if (a > Math.PI) a -= Math.PI * 2.0;
+      if (a < -Math.PI) a += Math.PI * 2.0;
+      return a;
+    }}
+
+    function _computeOrbitAngle(tSec, clipDurSec) {{
+      const N = Math.max(1, ITEMS_COUNT);
+      const stepRad = (Math.PI * 2.0) / N;
+      const tIn = Math.min(0.24, clipDurSec * 0.08);
+      const tEnd = Math.max(tIn + 0.6, clipDurSec - Math.min(0.22, clipDurSec * 0.08));
+      const win = Math.max(0.4, tEnd - tIn);
+      const effPause = Math.min(PAUSE_SEC, (win * 0.55) / N);
+      const transCount = Math.max(1, N - 1);
+      const glideDur = Math.max(0.18, (win - N * effPause) / transCount);
+
+      if (tSec < tIn) {{
+        const u = Math.max(0.0, Math.min(1.0, tSec / Math.max(0.001, tIn)));
+        return 0.42 * (1.0 - velvetC2(u));
+      }}
+
+      let cursor = tIn;
+      for (let k = 0; k < N; k++) {{
+        const pauseEnd = cursor + effPause;
+        if (tSec <= pauseEnd || k === N - 1) {{
+          const breathe = 0.018 * Math.sin(tSec * 2.6);
+          return -k * stepRad + breathe;
+        }}
+        const glideEnd = pauseEnd + glideDur;
+        if (tSec <= glideEnd) {{
+          const u = Math.max(0.0, Math.min(1.0, (tSec - pauseEnd) / Math.max(0.001, glideDur)));
+          return -(k + velvetC2(u)) * stepRad;
+        }}
+        cursor = glideEnd;
+      }}
+      return -(N - 1) * stepRad;
+    }}
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 3.6 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 2.95);
+
+      const rig = document.getElementById("ktRig");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+
+      const pEnter = timeProgress(tSec, 0.0, 0.24, velvetC2);
+      const baseAngle = _computeOrbitAngle(tSec, clipDurSec);
+      const stepRad = (Math.PI * 2.0) / Math.max(1, ITEMS_COUNT);
+      const persp = 1120.0;
+
+      for (let i = 0; i < ITEMS_COUNT; i++) {{
+        const el = document.getElementById("kt23Pill" + i);
+        if (!el) continue;
+        const theta = _normAngle(baseAngle + i * stepRad);
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+
+        const isBack = cosT < 0.0;
+        if ((PLANE_MODE === "back" && !isBack) || (PLANE_MODE === "front" && isBack)) {{
+          el.style.opacity = "0";
+          el.style.visibility = "hidden";
+          continue;
+        }}
+        el.style.visibility = "visible";
+
+        const x3d = ORBIT_RX * sinT;
+        const z3d = ORBIT_RZ * cosT;
+        const y3d = -z3d * Math.sin(TILT_X_RAD);
+        const depthScale = ((persp - ORBIT_RZ * 0.42) / Math.max(260.0, persp - z3d)) * (0.86 + 0.18 * pEnter);
+        const rotYDeg = (theta * 180.0) / Math.PI;
+        const px = CENTER_X + x3d;
+        const py = CENTER_Y + y3d;
+
+        el.style.zIndex = String(Math.round(1000 + z3d));
+        el.style.transform =
+          `translate3d(${{px.toFixed(2)}}px, ${{py.toFixed(2)}}px, 0) ` +
+          `translate(-50%, -50%) perspective(1120px) ` +
+          `rotateX(${{TILT_X_DEG.toFixed(2)}}deg) rotateY(${{rotYDeg.toFixed(2)}}deg) ` +
+          `scale(${{depthScale.toFixed(4)}})`;
+
+        if (isBack) {{
+          el.style.filter = "brightness(0.58) blur(1.4px)";
+          el.style.opacity = String((Math.min(1.0, pEnter * 1.25) * 0.88).toFixed(4));
+        }} else {{
+          el.style.filter = "none";
+          const frontAlpha = Math.min(1.0, pEnter * 1.35) * (0.86 + 0.14 * cosT);
+          el.style.opacity = String(frontAlpha.toFixed(4));
+        }}
+      }}
+
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# 24. `kt24_realestate_progress_and_checklist` (`SIL_RE_PROGRESS_CHECKLIST`, default 1080x1920)
+def _build_kt24_realestate_progress_and_checklist(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    sy = height / 1920.0
+    mode = nfc(props.get("mode") or "progress_bar").strip().lower()
+    if mode not in ("progress_bar", "dual_checklist"):
+        mode = "progress_bar"
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    if mode == "progress_bar":
+        kicker_text = nfc(props.get("kicker_text") or props.get("kicker") or "Gần").strip()
+        bar_label = nfc(props.get("bar_label") or props.get("main_text") or "BÀN GIAO").strip()
+        bottom_text = nfc(props.get("bottom_text") or props.get("accent_text") or "Quay lại mua").strip()
+        start_pct = float(props.get("start_pct", 54.0))
+        end_pct = float(props.get("end_pct", 100.0))
+        sweep_start_s = float(props.get("sweep_start_s", 0.14))
+        sweep_end_s = float(props.get("sweep_end_s", 1.26))
+        bottom_at_s = float(props.get("bottom_at_s", 1.08))
+        center_y = float(props.get("center_y", 1060.0)) * sy
+
+        track_w = int(round(680 * sx))
+        track_h = int(round(92 * sy))
+        kicker_px = int(round(int(props.get("kicker_size") or 56) * sx))
+        label_px = int(round(int(props.get("label_size") or 38) * sx))
+        bottom_px = int(round(int(props.get("bottom_size") or 66) * sx))
+
+        css = f"""
+        .kt24-stage {{
+          position: relative;
+          width: {width}px;
+          height: {height}px;
+          overflow: hidden;
+          background: transparent;
+          will-change: transform, opacity;
+        }}
+
+        .kt24-pb-rig {{
+          position: absolute;
+          left: 50%;
+          top: {center_y:.1f}px;
+          width: {track_w}px;
+          transform: translate(-50%, -50%);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }}
+
+        .kt24-pb-header {{
+          position: relative;
+          width: 100%;
+          height: {int(round(74 * sy))}px;
+          margin-bottom: {int(round(12 * sy))}px;
+        }}
+
+        .kt24-kicker {{
+          position: absolute;
+          left: {int(round(8 * sx))}px;
+          bottom: {int(round(2 * sy))}px;
+          font-family: 'Be Vietnam Pro', sans-serif;
+          font-weight: 800;
+          font-size: {kicker_px}px;
+          line-height: 1.1;
+          padding-top: 0.24em;
+          padding-bottom: 0.06em;
+          background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 52%, #94A3B8 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          -webkit-text-fill-color: transparent;
+          filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.72));
+          opacity: 0;
+          will-change: transform, opacity;
+        }}
+
+        .kt24-tooltip {{
+          position: absolute;
+          bottom: {int(round(4 * sy))}px;
+          left: 0px;
+          transform: translateX(-50%);
+          padding: {int(round(8 * sy))}px {int(round(18 * sx))}px;
+          border-radius: {int(round(12 * sx))}px;
+          background: linear-gradient(180deg, #EF4444 0%, #DC2626 52%, #991B1B 100%);
+          border: 1.6px solid rgba(254, 202, 202, 0.75);
+          box-shadow: 0 8px 22px rgba(220, 38, 38, 0.55), 0 4px 10px rgba(0, 0, 0, 0.48);
+          font-family: 'Be Vietnam Pro', sans-serif;
+          font-weight: 800;
+          font-size: {int(round(28 * sx))}px;
+          color: #FFFFFF;
+          white-space: nowrap;
+          opacity: 0;
+          will-change: transform, left, opacity;
+        }}
+
+        .kt24-tooltip::after {{
+          content: '';
+          position: absolute;
+          left: 50%;
+          bottom: -{int(round(9 * sy))}px;
+          transform: translateX(-50%);
+          border-left: {int(round(9 * sx))}px solid transparent;
+          border-right: {int(round(9 * sx))}px solid transparent;
+          border-top: {int(round(10 * sy))}px solid #991B1B;
+        }}
+
+        .kt24-track {{
+          position: relative;
+          width: {track_w}px;
+          height: {track_h}px;
+          border-radius: {int(round(22 * sx))}px;
+          overflow: hidden;
+          background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 52%, #CBD5E1 100%);
+          border: 2.4px solid rgba(255, 255, 255, 0.90);
+          box-shadow:
+            0 {int(round(18 * sy))}px {int(round(42 * sy))}px rgba(0, 0, 0, 0.56),
+            inset 0 2px 6px rgba(255, 255, 255, 0.85),
+            inset 0 -3px 8px rgba(15, 23, 42, 0.18);
+          opacity: 0;
+          will-change: transform, opacity;
+        }}
+
+        .kt24-fill {{
+          position: absolute;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 54%;
+          background: linear-gradient(90deg, #4C1324 0%, #881D3B 54%, #B8254B 100%);
+          box-shadow: inset 0 2px 0 rgba(255, 200, 215, 0.35), 4px 0 18px rgba(184, 37, 75, 0.55);
+          will-change: width;
+        }}
+
+        .kt24-fill::after {{
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 0;
+          height: 44%;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.0) 100%);
+        }}
+
+        .kt24-bar-label {{
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-family: 'Be Vietnam Pro', sans-serif;
+          font-weight: 800;
+          font-size: {label_px}px;
+          letter-spacing: 0.08em;
+          color: #FFFFFF;
+          padding-top: 0.24em;
+          margin-top: -0.14em;
+          text-shadow: 0 3px 12px rgba(20, 6, 12, 0.82), 0 0 2px rgba(0, 0, 0, 0.65);
+          z-index: 3;
+        }}
+
+        .kt24-bottom-cta {{
+          margin-top: {int(round(20 * sy))}px;
+          font-family: 'Be Vietnam Pro', sans-serif;
+          font-weight: 900;
+          font-size: {bottom_px}px;
+          line-height: 1.12;
+          letter-spacing: -0.02em;
+          padding: 0.24em 0.14em 0.10em 0.14em;
+          background: linear-gradient(180deg, #FB7185 0%, #BE123C 44%, #6B1028 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          -webkit-text-fill-color: transparent;
+          -webkit-text-stroke: {round(1.6 * sx, 2)}px rgba(255, 240, 245, 0.88);
+          filter: drop-shadow(0 8px 22px rgba(76, 19, 36, 0.78));
+          opacity: 0;
+          will-change: transform, opacity;
+        }}
+        """
+
+        body = f"""
+        <div class="kt24-stage" id="ktRig">
+          <div class="kt24-pb-rig">
+            <div class="kt24-pb-header">
+              <div class="kt24-kicker" id="kt24Kicker">{esc(kicker_text)}</div>
+              <div class="kt24-tooltip" id="kt24Tooltip">{int(round(start_pct))}%</div>
+            </div>
+            <div class="kt24-track" id="kt24Track">
+              <div class="kt24-fill" id="kt24Fill"></div>
+              <div class="kt24-bar-label">{esc(bar_label)}</div>
+            </div>
+            <div class="kt24-bottom-cta" id="kt24Bottom">{esc(bottom_text)}</div>
+          </div>
+        </div>
+        """
+
+        js = f"""
+        const START_PCT = {start_pct:.3f};
+        const END_PCT = {end_pct:.3f};
+        const SWEEP_S0 = {sweep_start_s:.4f};
+        const SWEEP_S1 = {sweep_end_s:.4f};
+        const BOTTOM_AT = {bottom_at_s:.4f};
+        const TRACK_W = {track_w};
+        const EXIT_DUR = {exit_dur_s:.4f};
+
+        window.__setFrame = function(frameIdx, totalFrames, fps) {{
+          const safeFps = Math.max(1, Number(fps) || 60);
+          const clipDurSec = totalFrames <= 1 ? 2.0 : totalFrames / safeFps;
+          const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 1.45);
+
+          const rig = document.getElementById("ktRig");
+          if (rig) {{
+            rig.style.opacity = "1";
+            rig.style.transform = "";
+            rig.style.filter = "none";
+          }}
+
+          const pTrack = timeProgress(tSec, 0.0, 0.22, player3Snap);
+          const pKick = timeProgress(tSec, 0.05, 0.22, velvetC2);
+          const uSweep = Math.max(0.0, Math.min(1.0, (tSec - SWEEP_S0) / Math.max(0.05, SWEEP_S1 - SWEEP_S0)));
+          const eSweep = uSweep * uSweep * uSweep * (uSweep * (uSweep * 6.0 - 15.0) + 10.0);
+          const pct = START_PCT + (END_PCT - START_PCT) * eSweep;
+
+          const track = document.getElementById("kt24Track");
+          const fill = document.getElementById("kt24Fill");
+          const tip = document.getElementById("kt24Tooltip");
+          const kick = document.getElementById("kt24Kicker");
+          const bot = document.getElementById("kt24Bottom");
+
+          if (track) {{
+            track.style.opacity = String(Math.min(1.0, pTrack * 1.4).toFixed(4));
+            track.style.transform = `translate3d(0, ${{(18.0 * (1.0 - pTrack)).toFixed(2)}}px, 0) scale(${{(0.92 + 0.08 * pTrack).toFixed(4)}})`;
+          }}
+          if (fill) {{
+            fill.style.width = `${{pct.toFixed(2)}}%`;
+          }}
+          if (tip) {{
+            const edgeX = Math.max(46, Math.min(TRACK_W - 44, (pct / 100.0) * TRACK_W));
+            tip.style.left = `${{edgeX.toFixed(1)}}px`;
+            tip.textContent = `${{Math.round(pct)}}%`;
+            tip.style.opacity = String(Math.min(1.0, pTrack * 1.4).toFixed(4));
+            const bobY = -2.5 * Math.sin(tSec * 5.2) * (1.0 - uSweep);
+            tip.style.transform = `translateX(-50%) translate3d(0, ${{(12.0 * (1.0 - pTrack) + bobY).toFixed(2)}}px, 0)`;
+          }}
+          if (kick) {{
+            kick.style.opacity = String(Math.min(1.0, pKick * 1.4).toFixed(4));
+            kick.style.transform = `translate3d(${{(-16.0 * (1.0 - pKick)).toFixed(2)}}px, 0, 0)`;
+          }}
+          if (bot) {{
+            const pBot = timeProgress(tSec, BOTTOM_AT, 0.24, player3Snap);
+            bot.style.opacity = String(Math.min(1.0, pBot * 1.45).toFixed(4));
+            bot.style.transform = `translate3d(0, ${{(26.0 * (1.0 - pBot)).toFixed(2)}}px, 0) scale(${{(0.84 + 0.16 * pBot).toFixed(4)}})`;
+          }}
+
+          if (rig && totalFrames > 1) {{
+            applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+          }}
+        }};
+        window.__setFrame(1, 1, 60);
+        """
+        return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+    # mode == "dual_checklist"
+    default_items = [
+        {"icon": "house", "text": "LÀ NHÀ XÂY XONG"},
+        {"icon": "banknote", "text": "TIỀN CHUẨN BỊ ĐỦ"},
+    ]
+    raw_items = props.get("items") or default_items
+    cards: list[dict[str, str]] = []
+    for idx_c, it in enumerate(list(raw_items)[:3]):
+        if isinstance(it, dict):
+            cards.append({
+                "icon": nfc(it.get("icon") or ("house" if idx_c == 0 else "banknote")).strip().lower(),
+                "text": nfc(it.get("text") or it.get("label") or "").strip(),
+            })
+        else:
+            cards.append({
+                "icon": "house" if idx_c == 0 else "banknote",
+                "text": nfc(it).strip(),
+            })
+    if not cards:
+        cards = default_items
+
+    lead_text = nfc(props.get("lead_text") if props.get("lead_text") is not None else "Và Quyết định").strip()
+    raw_triggers = props.get("card_triggers_s")
+    if isinstance(raw_triggers, list) and len(raw_triggers) >= len(cards):
+        card_triggers = [float(x) for x in raw_triggers[: len(cards)]]
+    else:
+        stagger_s = float(props.get("stagger_s", 0.85))
+        card_triggers = [round(0.14 + i * stagger_s, 4) for i in range(len(cards))]
+    lead_at_s = float(props.get("lead_at_s", card_triggers[-1] + 0.78))
+    center_y = float(props.get("center_y", 1415.0)) * sy
+
+    card_w = int(round(800 * sx))
+    card_h = int(round(106 * sy))
+    icon_box = int(round(68 * sx))
+    card_px = int(round(int(props.get("font_size") or 34) * sx))
+    lead_px = int(round(int(props.get("lead_size") or 54) * sx))
+
+    def _svg_icon(kind: str) -> str:
+        if kind == "banknote":
+            return (
+                '<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#F3D48B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'
+                '<rect x="5" y="11" width="38" height="26" rx="4"/>'
+                '<circle cx="24" cy="24" r="6.5"/>'
+                '<path d="M10 16h2M36 16h2M10 32h2M36 32h2"/>'
+                '<path d="M24 20.5v7M22 22.3c0-1 4-1 4 0s-4 1.6-4 2.8 4 1.2 4 0"/>'
+                '</svg>'
+            )
+        if kind == "check":
+            return (
+                '<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#F3D48B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
+                '<circle cx="24" cy="24" r="16"/>'
+                '<path d="M16 24.5l5.5 5.5L33 18.5"/>'
+                '</svg>'
+            )
+        return (
+            '<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#F3D48B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M7 22.5L24 8l17 14.5"/>'
+            '<path d="M12 19v20h24V19"/>'
+            '<rect x="20" y="27" width="8" height="12" rx="1"/>'
+            '<rect x="16" y="20" width="5" height="5" rx="0.8"/>'
+            '<rect x="27" y="20" width="5" height="5" rx="0.8"/>'
+            '</svg>'
+        )
+
+    cards_html = "\n".join(
+        f'''        <div class="kt24-card" id="kt24Card{i}" data-at="{card_triggers[i]:.4f}">
+          <div class="kt24-sheen" id="kt24Sheen{i}"></div>
+          <div class="kt24-icon-box">{_svg_icon(c["icon"])}</div>
+          <div class="kt24-card-text">{esc(c["text"])}</div>
+        </div>'''
+        for i, c in enumerate(cards)
+    )
+    lead_html = f'<div class="kt24-lead" id="kt24Lead">{esc(lead_text)}</div>' if lead_text else ""
+
+    css = f"""
+    .kt24-stage {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      overflow: hidden;
+      background: transparent;
+      will-change: opacity;
+    }}
+
+    .kt24-cl-rig {{
+      position: absolute;
+      left: 50%;
+      top: {center_y:.1f}px;
+      width: {card_w}px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: {int(round(18 * sy))}px;
+    }}
+
+    .kt24-lead {{
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: {lead_px}px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      padding-top: 0.24em;
+      padding-bottom: 0.04em;
+      margin-bottom: {int(round(4 * sy))}px;
+      text-shadow: 0 6px 22px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt24-card {{
+      position: relative;
+      width: {card_w}px;
+      height: {card_h}px;
+      padding: 0 {int(round(26 * sx))}px;
+      border-radius: {int(round(22 * sx))}px;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(24, 28, 36, 0.96) 0%, rgba(12, 14, 20, 0.97) 52%, rgba(28, 32, 42, 0.95) 100%);
+      border: 2.2px solid rgba(235, 202, 128, 0.84);
+      box-shadow:
+        0 {int(round(18 * sy))}px {int(round(42 * sy))}px rgba(0, 0, 0, 0.65),
+        0 0 {int(round(18 * sx))}px rgba(235, 202, 128, 0.22),
+        inset 0 1.5px 0 rgba(255, 245, 214, 0.36),
+        inset 0 -2px 8px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: {int(round(28 * sx))}px;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt24-sheen {{
+      position: absolute;
+      top: -40%;
+      left: -45%;
+      width: 38%;
+      height: 180%;
+      background: linear-gradient(115deg, rgba(255,244,210,0) 0%, rgba(255,244,210,0.34) 50%, rgba(255,244,210,0) 100%);
+      transform: skewX(-22deg) translateX(0px);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+
+    .kt24-icon-box {{
+      flex: 0 0 {icon_box}px;
+      width: {icon_box}px;
+      height: {icon_box}px;
+      border-radius: {int(round(14 * sx))}px;
+      background: linear-gradient(160deg, rgba(44, 38, 26, 0.92) 0%, rgba(18, 17, 20, 0.96) 100%);
+      border: 1.8px solid rgba(235, 202, 128, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.30), 0 4px 12px rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }}
+
+    .kt24-card-text {{
+      flex: 1;
+      text-align: center;
+      padding-right: {int(round(42 * sx))}px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: {card_px}px;
+      letter-spacing: 0.04em;
+      color: #F8FAFC;
+      padding-top: 0.24em;
+      padding-bottom: 0.06em;
+      margin-top: -0.14em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+      white-space: nowrap;
+    }}
+    """
+
+    body = f"""
+    <div class="kt24-stage" id="ktRig">
+      <div class="kt24-cl-rig">
+        {lead_html}
+{cards_html}
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const CARD_COUNT = {len(cards)};
+    const LEAD_AT = {lead_at_s:.4f};
+    const CARD_W = {card_w};
+    const EXIT_DUR = {exit_dur_s:.4f};
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 3.4 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 2.65);
+
+      const rig = document.getElementById("ktRig");
+      if (rig) {{
+        rig.style.opacity = "1";
+        rig.style.transform = "";
+        rig.style.filter = "none";
+      }}
+
+      for (let i = 0; i < CARD_COUNT; i++) {{
+        const card = document.getElementById("kt24Card" + i);
+        const sheen = document.getElementById("kt24Sheen" + i);
+        if (!card) continue;
+        const at = Number(card.dataset.at || 0.14);
+        const p = timeProgress(tSec, at, 0.26, player3Snap);
+        const dy = 46.0 * (1.0 - p);
+        const sc = 0.92 + 0.08 * p;
+        card.style.opacity = String(Math.min(1.0, p * 1.45).toFixed(4));
+        card.style.transform = `translate3d(0, ${{dy.toFixed(2)}}px, 0) scale(${{sc.toFixed(4)}})`;
+
+        if (sheen) {{
+          const sStart = at + 0.22;
+          const sDur = 0.68;
+          const uS = (tSec - sStart) / sDur;
+          if (uS > 0.0 && uS < 1.0) {{
+            const eS = velvetC2(uS);
+            sheen.style.opacity = String(Math.sin(Math.PI * uS).toFixed(4));
+            sheen.style.transform = `skewX(-22deg) translateX(${{(eS * CARD_W * 1.85).toFixed(1)}}px)`;
+          }} else {{
+            sheen.style.opacity = "0";
+          }}
+        }}
+      }}
+
+      const lead = document.getElementById("kt24Lead");
+      if (lead) {{
+        const pL = timeProgress(tSec, LEAD_AT, 0.24, player3Snap);
+        lead.style.opacity = String(Math.min(1.0, pL * 1.45).toFixed(4));
+        lead.style.transform = `translate3d(0, ${{(22.0 * (1.0 - pL)).toFixed(2)}}px, 0) scale(${{(0.90 + 0.10 * pL).toFixed(4)}})`;
+      }}
+
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# 25. `kt25_25d_spatial_backdrop_elements` (`SIL_25D_SPATIAL_BACKDROP`, default 1080x1920, Z1 behind_subject)
+def _build_kt25_25d_spatial_backdrop_elements(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    sy = height / 1920.0
+    mode = nfc(props.get("mode") or "floating_bills").strip().lower()
+    if mode not in ("floating_bills", "isometric_houses", "shoulder_scales", "spinning_clocks"):
+        mode = "floating_bills"
+    exit_dur_s = float(props.get("exit_dur_s", 0.14))
+
+    if mode == "floating_bills":
+        # 14 deterministic seeded gold-olive vector USD bills distributed strictly on flanks/corners avoiding face core
+        bill_specs = [
+            # (x, y, scale, rotZ, near, phase, vx, vy)
+            (135, 310, 1.14, -22, True,  0.1,  18, -32),
+            (265, 520, 0.72,  16, False, 0.8, -12, -24),
+            (115, 740, 1.22,  28, True,  1.5,  22, -38),
+            (240, 995, 0.78, -34, False, 2.2, -16, -26),
+            (130, 1240, 1.18, 19, True,  2.9,  20, -40),
+            (255, 1455, 0.68, -15, False, 3.6, -10, -22),
+            (165, 1620, 1.05, 31, True,  4.2,  16, -34),
+            (945, 290, 1.16,  24, True,  0.5, -20, -34),
+            (825, 505, 0.74, -18, False, 1.2,  14, -22),
+            (960, 735, 1.24, -27, True,  1.9, -24, -40),
+            (840, 980, 0.76,  33, False, 2.6,  16, -26),
+            (945, 1225, 1.15, -21, True,  3.3, -18, -36),
+            (820, 1445, 0.66, 17, False, 4.0,  12, -20),
+            (915, 1615, 1.08, -29, True,  4.7, -18, -32),
+        ]
+        bill_svg = (
+            '<svg viewBox="0 0 210 100" width="210" height="100" xmlns="http://www.w3.org/2000/svg">'
+            '<defs><linearGradient id="billG" x1="0" y1="0" x2="1" y2="1">'
+            '<stop offset="0%" stop-color="#D4C97A"/><stop offset="48%" stop-color="#8B9E55"/><stop offset="100%" stop-color="#4A5A2B"/>'
+            '</linearGradient></defs>'
+            '<rect x="3" y="3" width="204" height="94" rx="8" fill="url(#billG)" stroke="#F3E5A0" stroke-width="3"/>'
+            '<rect x="11" y="11" width="188" height="78" rx="4" fill="none" stroke="#2D3919" stroke-width="2" stroke-dasharray="5 3"/>'
+            '<ellipse cx="105" cy="50" rx="34" ry="26" fill="#3B4922" stroke="#E8DB8E" stroke-width="2.4"/>'
+            '<text x="105" y="61" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="900" font-size="36" fill="#F8EFAF">$</text>'
+            '<text x="27" y="30" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="14" fill="#232D12">100</text>'
+            '<text x="163" y="81" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="14" fill="#232D12">100</text>'
+            '<circle cx="48" cy="64" r="10" fill="none" stroke="#E8DB8E" stroke-width="1.8"/>'
+            '<circle cx="162" cy="36" r="10" fill="none" stroke="#E8DB8E" stroke-width="1.8"/>'
+            '</svg>'
+        )
+        bills_html = "\n".join(
+            f'      <div class="kt25-bill {"kt25-bill-near" if b[4] else "kt25-bill-far"}" id="kt25Bill{i}">{bill_svg}</div>'
+            for i, b in enumerate(bill_specs)
+        )
+        js_specs = json.dumps([
+            {
+                "x": round(b[0] * sx, 2),
+                "y": round(b[1] * sy, 2),
+                "sc": b[2] * sx,
+                "rz": b[3],
+                "near": b[4],
+                "ph": b[5],
+                "vx": round(b[6] * sx, 2),
+                "vy": round(b[7] * sy, 2),
+            }
+            for b in bill_specs
+        ])
+        css = f"""
+        .kt25-stage {{
+          position: relative;
+          width: {width}px;
+          height: {height}px;
+          overflow: hidden;
+          background: transparent;
+          perspective: 960px;
+          will-change: opacity;
+        }}
+        .kt25-bill {{
+          position: absolute;
+          left: 0;
+          top: 0;
+          transform-origin: center center;
+          opacity: 0;
+          will-change: transform, opacity;
+        }}
+        .kt25-bill-near {{
+          filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.52));
+        }}
+        .kt25-bill-far {{
+          filter: blur(2.6px) brightness(0.84) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.36));
+        }}
+        """
+        body = f"""
+        <div class="kt25-stage" id="ktRig">
+{bills_html}
+        </div>
+        """
+        js = f"""
+        const BILLS = {js_specs};
+        const EXIT_DUR = {exit_dur_s:.4f};
+        window.__setFrame = function(frameIdx, totalFrames, fps) {{
+          const safeFps = Math.max(1, Number(fps) || 60);
+          const clipDurSec = totalFrames <= 1 ? 1.8 : totalFrames / safeFps;
+          const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 1.0);
+          const rig = document.getElementById("ktRig");
+          if (rig) {{ rig.style.opacity = "1"; rig.style.filter = "none"; }}
+          for (let i = 0; i < BILLS.length; i++) {{
+            const b = BILLS[i];
+            const el = document.getElementById("kt25Bill" + i);
+            if (!el) continue;
+            const at = 0.03 * (i % 6);
+            const p = timeProgress(tSec, at, 0.28, velvetC2);
+            const x = b.x + b.vx * Math.sin(tSec * 1.45 + b.ph);
+            const y = b.y + b.vy * tSec + 18.0 * Math.cos(tSec * 1.7 + b.ph);
+            const rotZ = b.rz + 28.0 * Math.sin(tSec * 1.3 + b.ph);
+            const rotX = 32.0 * Math.sin(tSec * 2.1 + b.ph);
+            const rotY = 38.0 * Math.cos(tSec * 1.8 + b.ph);
+            const sc = b.sc * (0.45 + 0.55 * p);
+            const alpha = (b.near ? 0.96 : 0.78) * Math.min(1.0, p * 1.4);
+            el.style.opacity = String(alpha.toFixed(4));
+            el.style.transform =
+              `translate3d(${{x.toFixed(1)}}px, ${{y.toFixed(1)}}px, 0) ` +
+              `translate(-50%, -50%) rotateZ(${{rotZ.toFixed(1)}}deg) ` +
+              `rotateX(${{rotX.toFixed(1)}}deg) rotateY(${{rotY.toFixed(1)}}deg) scale(${{sc.toFixed(4)}})`;
+          }}
+          if (rig && totalFrames > 1) {{ applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR); }}
+        }};
+        window.__setFrame(1, 1, 60);
+        """
+        return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+    if mode == "isometric_houses":
+        scarcity_dim_at_s = float(props.get("scarcity_dim_at_s", 0.95))
+        # 32 isometric teal & warm-gold houses (4 golden scarce units prominently placed on visible flanks!)
+        # (x, y, scale, is_gold, is_scarce)
+        house_specs = [
+            # Row 0 (bottom)
+            (110, 1610, 0.98, False, False), (255, 1645, 0.92, True,  False), (405, 1620, 0.90, False, False),
+            (675, 1625, 0.90, False, False), (825, 1640, 0.94, True,  False), (970, 1605, 0.98, False, False),
+            # Row 1
+            (130, 1410, 0.96, True,  False), (275, 1440, 0.88, False, False), (420, 1420, 0.86, False, False),
+            (660, 1425, 0.86, True,  False), (805, 1445, 0.90, False, False), (955, 1405, 0.96, False, False),
+            # Row 2 (lower-mid flanks — 2 SCARCE GOLDEN UNITS)
+            (145, 1210, 1.00, True,  True),  (290, 1245, 0.86, False, False), (790, 1245, 0.86, False, False),
+            (935, 1205, 1.00, True,  True),
+            # Row 3 (mid flanks)
+            (115, 1015, 0.92, False, False), (255, 1045, 0.84, True,  False), (825, 1045, 0.84, False, False),
+            (965, 1015, 0.92, True,  False),
+            # Row 4 (upper-mid flanks — 2 SCARCE GOLDEN UNITS)
+            (155, 815,  0.98, True,  True),  (295, 850,  0.84, False, False), (785, 850,  0.84, False, False),
+            (925, 815,  0.98, True,  True),
+            # Row 5 (shoulder level)
+            (125, 625,  0.90, False, False), (275, 650,  0.82, True,  False), (805, 650,  0.82, False, False),
+            (955, 625,  0.90, False, False),
+            # Row 6 (top crown flanks)
+            (175, 445,  0.86, True,  False), (345, 470,  0.80, False, False), (735, 470,  0.80, False, False),
+            (905, 445,  0.86, True,  False),
+        ]
+        def _iso_house_svg(is_gold: bool) -> str:
+            if is_gold:
+                roof_l, roof_r, wall_l, wall_r, win = "#FEF08A", "#EAB308", "#CA8A04", "#854D0E", "#FEF9C3"
+            else:
+                roof_l, roof_r, wall_l, wall_r, win = "#2DD4BF", "#0D9488", "#0F766E", "#115E59", "#CCFBF1"
+            return (
+                '<svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg">'
+                f'<polygon points="60,12 106,38 60,64 14,38" fill="{roof_l}" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.6"/>'
+                f'<polygon points="60,12 106,38 106,46 60,22" fill="{roof_r}"/>'
+                f'<polygon points="18,40 60,64 60,106 18,82" fill="{wall_l}" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.4"/>'
+                f'<polygon points="60,64 102,40 102,82 60,106" fill="{wall_r}" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.4"/>'
+                f'<polygon points="28,56 42,64 42,78 28,70" fill="{win}" fill-opacity="0.92"/>'
+                f'<polygon points="74,66 88,58 88,72 74,80" fill="{win}" fill-opacity="0.82"/>'
+                f'<polygon points="46,72 54,77 54,96 46,91" fill="{win}" fill-opacity="0.72"/>'
+                '</svg>'
+            )
+
+        houses_html = "\n".join(
+            f'      <div class="kt25-house" id="kt25House{i}">{_iso_house_svg(h[3])}</div>'
+            for i, h in enumerate(house_specs)
+        )
+        js_houses = json.dumps([
+            {
+                "x": round(h[0] * sx, 2),
+                "y": round(h[1] * sy, 2),
+                "sc": round(h[2] * sx, 3),
+                "gold": h[3],
+                "scarce": h[4],
+                "at": round(0.03 + max(0.0, (1660.0 - h[1]) / 1250.0) * 0.44 + (i % 3) * 0.02, 4),
+            }
+            for i, h in enumerate(house_specs)
+        ])
+        css = f"""
+        .kt25-stage {{
+          position: relative;
+          width: {width}px;
+          height: {height}px;
+          overflow: hidden;
+          background: transparent;
+          will-change: opacity;
+        }}
+        .kt25-house {{
+          position: absolute;
+          left: 0;
+          top: 0;
+          transform-origin: center bottom;
+          opacity: 0;
+          will-change: transform, opacity, filter;
+        }}
+        """
+        body = f"""
+        <div class="kt25-stage" id="ktRig">
+{houses_html}
+        </div>
+        """
+        js = f"""
+        const HOUSES = {js_houses};
+        const DIM_AT = {scarcity_dim_at_s:.4f};
+        const EXIT_DUR = {exit_dur_s:.4f};
+        window.__setFrame = function(frameIdx, totalFrames, fps) {{
+          const safeFps = Math.max(1, Number(fps) || 60);
+          const clipDurSec = totalFrames <= 1 ? 1.8 : totalFrames / safeFps;
+          const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 1.35);
+          const rig = document.getElementById("ktRig");
+          if (rig) {{ rig.style.opacity = "1"; rig.style.filter = "none"; }}
+
+          const pDim = timeProgress(tSec, DIM_AT, 0.34, velvetC2);
+
+          for (let i = 0; i < HOUSES.length; i++) {{
+            const h = HOUSES[i];
+            const el = document.getElementById("kt25House" + i);
+            if (!el) continue;
+            const pIn = timeProgress(tSec, h.at, 0.24, player3Snap);
+            const dy = 48.0 * (1.0 - pIn);
+            let sc = h.sc * (0.45 + 0.55 * pIn);
+            let op = Math.min(1.0, pIn * 1.45) * 0.94;
+            let filt = "drop-shadow(0 8px 16px rgba(0,0,0,0.45))";
+
+            if (pDim > 0.001) {{
+              if (h.scarce) {{
+                const pulse = 1.0 + 0.05 * Math.sin((tSec - DIM_AT) * 7.5 + i);
+                sc *= (1.0 + 0.20 * pDim) * pulse;
+                op = Math.min(1.0, pIn * 1.5);
+                const glow = (22.0 * pDim).toFixed(1);
+                filt = `drop-shadow(0 0 ${{glow}}px rgba(254, 240, 138, 0.96)) drop-shadow(0 0 8px rgba(234, 179, 8, 0.92))`;
+              }} else {{
+                op *= (1.0 - 0.78 * pDim);
+                const br = (1.0 - 0.52 * pDim).toFixed(3);
+                const sat = (1.0 - 0.72 * pDim).toFixed(3);
+                filt = `brightness(${{br}}) saturate(${{sat}})`;
+              }}
+            }}
+            el.style.opacity = String(op.toFixed(4));
+            el.style.filter = filt;
+            el.style.transform = `translate3d(${{h.x.toFixed(1)}}px, ${{(h.y + dy).toFixed(1)}}px, 0) translate(-50%, -50%) scale(${{sc.toFixed(4)}})`;
+          }}
+          if (rig && totalFrames > 1) {{ applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR); }}
+        }};
+        window.__setFrame(1, 1, 60);
+        """
+        return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+    if mode == "shoulder_scales":
+        card_w = int(round(326 * sx))
+        card_h = int(round(216 * sy))
+        left_x = int(round(210 * sx))
+        right_x = int(round(870 * sx))
+        cards_y = int(round(680 * sy))
+
+        css = f"""
+        .kt25-stage {{
+          position: relative;
+          width: {width}px;
+          height: {height}px;
+          overflow: hidden;
+          background: transparent;
+          perspective: 1100px;
+          will-change: opacity;
+        }}
+        .kt25-sc-card {{
+          position: absolute;
+          top: {cards_y}px;
+          width: {card_w}px;
+          height: {card_h}px;
+          border-radius: {int(round(28 * sx))}px;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0;
+          will-change: transform, opacity;
+        }}
+        .kt25-sc-left {{
+          left: {left_x}px;
+          background: linear-gradient(145deg, rgba(30, 41, 59, 0.84) 0%, rgba(15, 23, 42, 0.88) 100%);
+          border: 2.4px solid rgba(148, 163, 184, 0.78);
+          box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), inset 0 1.5px 0 rgba(226, 232, 240, 0.36);
+        }}
+        .kt25-sc-right {{
+          left: {right_x}px;
+          background: linear-gradient(145deg, rgba(88, 18, 34, 0.86) 0%, rgba(42, 10, 18, 0.90) 100%);
+          border: 2.4px solid rgba(248, 113, 113, 0.86);
+          box-shadow: 0 20px 44px rgba(153, 27, 27, 0.42), inset 0 1.5px 0 rgba(254, 202, 202, 0.38);
+        }}
+        .kt25-sc-sheen {{
+          position: absolute;
+          top: -35%;
+          left: -55%;
+          width: 44%;
+          height: 170%;
+          background: linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.30) 50%, rgba(255,255,255,0) 100%);
+          transform: skewX(-20deg);
+          pointer-events: none;
+          opacity: 0;
+        }}
+        """
+        body = """
+        <div class="kt25-stage" id="ktRig">
+          <div class="kt25-sc-card kt25-sc-left" id="kt25ScL">
+            <div class="kt25-sc-sheen" id="kt25SheenL"></div>
+            <svg viewBox="0 0 260 170" width="246" height="160" fill="none" stroke="#E2E8F0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M130 34v98M94 138h72M112 132h36" stroke="#CBD5E1"/>
+              <circle cx="130" cy="34" r="7" fill="#94A3B8" stroke="#F8FAFC"/>
+              <line x1="56" y1="48" x2="204" y2="48" stroke="#F8FAFC" stroke-width="4"/>
+              <path d="M56 48L36 96h40L56 48z" stroke="#94A3B8" stroke-width="2.2"/>
+              <path d="M30 96c0 14 52 14 52 0z" fill="rgba(148,163,184,0.28)" stroke="#E2E8F0"/>
+              <path d="M204 48L184 96h40L204 48z" stroke="#94A3B8" stroke-width="2.2"/>
+              <path d="M178 96c0 14 52 14 52 0z" fill="rgba(148,163,184,0.28)" stroke="#E2E8F0"/>
+              <path d="M46 84l10-9 10 9v9H46z" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.8"/>
+              <circle cx="204" cy="84" r="9" fill="#FACC15" stroke="#FEF9C3" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div class="kt25-sc-card kt25-sc-right" id="kt25ScR">
+            <div class="kt25-sc-sheen" id="kt25SheenR"></div>
+            <svg viewBox="0 0 260 170" width="246" height="160" fill="none" stroke="#FECACA" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M130 34v98M94 138h72M112 132h36" stroke="#FCA5A5"/>
+              <circle cx="130" cy="34" r="7" fill="#EF4444" stroke="#FEE2E2"/>
+              <g id="kt25BeamR" transform="rotate(-10 130 48)">
+                <line x1="56" y1="48" x2="204" y2="48" stroke="#FEE2E2" stroke-width="4"/>
+              </g>
+              <g id="kt25PanRL">
+                <path d="M56 48L36 96h40L56 48z" stroke="#FCA5A5" stroke-width="2.2"/>
+                <path d="M30 96c0 14 52 14 52 0z" fill="rgba(248,113,113,0.30)" stroke="#FECACA"/>
+                <path d="M46 84l10-9 10 9v9H46z" fill="#F87171" stroke="#FEE2E2" stroke-width="1.8"/>
+              </g>
+              <g id="kt25PanRR">
+                <path d="M204 48L184 96h40L204 48z" stroke="#FCA5A5" stroke-width="2.2"/>
+                <path d="M178 96c0 14 52 14 52 0z" fill="rgba(248,113,113,0.30)" stroke="#FECACA"/>
+                <circle cx="204" cy="84" r="9" fill="#FB923C" stroke="#FFEDD5" stroke-width="1.8"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        """
+        js = f"""
+        const CARD_W = {card_w};
+        const EXIT_DUR = {exit_dur_s:.4f};
+        window.__setFrame = function(frameIdx, totalFrames, fps) {{
+          const safeFps = Math.max(1, Number(fps) || 60);
+          const clipDurSec = totalFrames <= 1 ? 1.8 : totalFrames / safeFps;
+          const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 1.05);
+          const rig = document.getElementById("ktRig");
+          if (rig) {{ rig.style.opacity = "1"; rig.style.filter = "none"; }}
+
+          const pL = timeProgress(tSec, 0.04, 0.28, player3Snap);
+          const pR = timeProgress(tSec, 0.20, 0.28, player3Snap);
+          const bobL = 5.0 * Math.sin(tSec * 2.4);
+          const bobR = 5.0 * Math.cos(tSec * 2.4);
+
+          const cL = document.getElementById("kt25ScL");
+          const cR = document.getElementById("kt25ScR");
+          if (cL) {{
+            cL.style.opacity = String(Math.min(1.0, pL * 1.4).toFixed(4));
+            cL.style.transform = `translate(-50%, -50%) translate3d(${{(-24*(1-pL)).toFixed(1)}}px, ${{bobL.toFixed(1)}}px, 0) rotateY(12deg) scale(${{(0.84 + 0.16 * pL).toFixed(4)}})`;
+          }}
+          if (cR) {{
+            cR.style.opacity = String(Math.min(1.0, pR * 1.4).toFixed(4));
+            cR.style.transform = `translate(-50%, -50%) translate3d(${{(24*(1-pR)).toFixed(1)}}px, ${{bobR.toFixed(1)}}px, 0) rotateY(-12deg) scale(${{(0.84 + 0.16 * pR).toFixed(4)}})`;
+          }}
+
+          // Warning crimson scale tilts dynamically between -10deg and +4deg while pans stay plumb!
+          const tiltDeg = -3.0 - 7.0 * Math.cos(tSec * 3.4);
+          const tiltRad = tiltDeg * Math.PI / 180.0;
+          const dxL = 74.0 * (1.0 - Math.cos(tiltRad));
+          const dyL = -74.0 * Math.sin(tiltRad);
+          const dxR = -74.0 * (1.0 - Math.cos(tiltRad));
+          const dyR = 74.0 * Math.sin(tiltRad);
+          const beamR = document.getElementById("kt25BeamR");
+          const panRL = document.getElementById("kt25PanRL");
+          const panRR = document.getElementById("kt25PanRR");
+          if (beamR) beamR.setAttribute("transform", `rotate(${{tiltDeg.toFixed(2)}} 130 48)`);
+          if (panRL) panRL.setAttribute("transform", `translate(${{dxL.toFixed(2)}} ${{dyL.toFixed(2)}})`);
+          if (panRR) panRR.setAttribute("transform", `translate(${{dxR.toFixed(2)}} ${{dyR.toFixed(2)}})`);
+
+          // Diagonal sheen sweeps across both frosted cards
+          [ ["kt25SheenL", 0.34], ["kt25SheenR", 0.56] ].forEach(([sid, s0]) => {{
+            const sh = document.getElementById(sid);
+            if (!sh) return;
+            const u = (tSec - s0) / 0.72;
+            if (u > 0.0 && u < 1.0) {{
+              sh.style.opacity = String(Math.sin(Math.PI * u).toFixed(4));
+              sh.style.transform = `skewX(-20deg) translateX(${{(velvetC2(u) * CARD_W * 2.1).toFixed(1)}}px)`;
+            }} else {{
+              sh.style.opacity = "0";
+            }}
+          }});
+
+          if (rig && totalFrames > 1) {{ applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR); }}
+        }};
+        window.__setFrame(1, 1, 60);
+        """
+        return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+    # mode == "spinning_clocks"
+    clock_specs = [
+        (215, 575, 122,  18, 220, 0.04),
+        (875, 545, 108, 110,  40, 0.12),
+        (185, 925, 138, 240, 145, 0.20),
+        (895, 895, 118, 315, 285, 0.28),
+    ]
+    ticks_svg = "".join(
+        f'<line x1="100" y1="16" x2="100" y2="{28 if h % 3 == 0 else 23}" stroke="rgba(255,255,255,{"0.90" if h % 3 == 0 else "0.52"})" stroke-width="{3.2 if h % 3 == 0 else 1.8}" transform="rotate({h * 30} 100 100)"/>'
+        for h in range(12)
+    )
+    clocks_html = "\n".join(
+        f'''      <div class="kt25-clock" id="kt25Clock{i}" style="width:{int(round(c[2]*2*sx))}px;height:{int(round(c[2]*2*sx))}px;">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <circle cx="100" cy="100" r="92" fill="rgba(226,232,240,0.18)" stroke="rgba(255,255,255,0.76)" stroke-width="4"/>
+          <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(245,196,81,0.32)" stroke-width="1.5"/>
+          {ticks_svg}
+          <line id="kt25Hr{i}" x1="100" y1="100" x2="100" y2="54" stroke="#F8FAFC" stroke-width="6.5" stroke-linecap="round"/>
+          <line id="kt25Min{i}" x1="100" y1="100" x2="100" y2="32" stroke="#FDE047" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="100" cy="100" r="6.5" fill="#FDE047" stroke="#0F172A" stroke-width="2"/>
+        </svg>
+      </div>'''
+        for i, c in enumerate(clock_specs)
+    )
+    js_clocks = json.dumps([
+        {"x": round(c[0] * sx, 2), "y": round(c[1] * sy, 2), "bMin": c[3], "bHr": c[4], "at": c[5]}
+        for c in clock_specs
+    ])
+    css = f"""
+    .kt25-stage {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      overflow: hidden;
+      background: transparent;
+      will-change: opacity;
+    }}
+    .kt25-clock {{
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.48));
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+    """
+    body = f"""
+    <div class="kt25-stage" id="ktRig">
+{clocks_html}
+    </div>
+    """
+    js = f"""
+    const CLOCKS = {js_clocks};
+    const EXIT_DUR = {exit_dur_s:.4f};
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 1.8 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 1.15);
+      const rig = document.getElementById("ktRig");
+      if (rig) {{ rig.style.opacity = "1"; rig.style.filter = "none"; }}
+
+      for (let i = 0; i < CLOCKS.length; i++) {{
+        const c = CLOCKS[i];
+        const el = document.getElementById("kt25Clock" + i);
+        if (!el) continue;
+        const p = timeProgress(tSec, c.at, 0.26, player3Snap);
+        const bob = 7.0 * Math.sin(tSec * 2.3 + i * 1.4);
+        el.style.opacity = String((Math.min(1.0, p * 1.4) * 0.90).toFixed(4));
+        el.style.transform = `translate3d(${{c.x.toFixed(1)}}px, ${{(c.y + bob).toFixed(1)}}px, 0) translate(-50%, -50%) scale(${{(0.68 + 0.32 * p).toFixed(4)}})`;
+
+        // Smoothly accelerating clock hands: 380*t + 95*t^2
+        const sweepDeg = 380.0 * tSec + 95.0 * tSec * tSec;
+        const minDeg = c.bMin + sweepDeg;
+        const hrDeg = c.bHr + sweepDeg / 12.0;
+        const minEl = document.getElementById("kt25Min" + i);
+        const hrEl = document.getElementById("kt25Hr" + i);
+        if (minEl) minEl.setAttribute("transform", `rotate(${{minDeg.toFixed(2)}} 100 100)`);
+        if (hrEl) hrEl.setAttribute("transform", `rotate(${{hrDeg.toFixed(2)}} 100 100)`);
+      }}
+      if (rig && totalFrames > 1) {{ applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR); }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# 26. `kt26_3d_barchart_pill_shift` (`SIL_3D_BARCHART_SHIFT`, default 1080x1920)
+def _build_kt26_3d_barchart_pill_shift(props: dict[str, Any], width: int, height: int) -> str:
+    sx = width / 1080.0
+    sy = height / 1920.0
+    left_label = nfc(props.get("left_label") or "HÔM NAY").strip()
+    right_label = nfc(props.get("right_label") or "NĂM SAU").strip()
+    pill_top = nfc(props.get("pill_top") or "Mong muốn").strip()
+    pill_bottom = nfc(props.get("pill_bottom") or "Ngân sách").strip()
+    left_h = int(round(float(props.get("left_height_px", 115.0)) * sy))
+    right_h = int(round(float(props.get("right_height_px", 215.0)) * sy))
+    phase2_at_s = float(props.get("phase2_at_s", 1.12))
+    phase3_at_s = float(props.get("phase3_at_s", 2.28))
+    exit_dur_s = float(props.get("exit_dur_s", 0.16))
+
+    base_y = float(props.get("base_y", 1560.0)) * sy
+    left_cx = float(props.get("left_cx", 335.0)) * sx
+    right_cx = float(props.get("right_cx", 745.0)) * sx
+    col_w = int(round(170 * sx))
+    depth_dx = int(round(32 * sx))
+    depth_dy = int(round(20 * sy))
+    pill_w = int(round(236 * sx))
+    pill_h = int(round(54 * sy))
+    pill_px = int(round(26 * sx))
+    col_lbl_px = int(round(28 * sx))
+
+    # Pill landing centers above left and right columns
+    left_pill_bot_y = base_y - left_h - depth_dy - 44 * sy
+    left_pill_top_y = left_pill_bot_y - 64 * sy
+    right_pill_bot_y = base_y - right_h - depth_dy - 44 * sy
+    right_pill_top_y = right_pill_bot_y - 64 * sy
+
+    css = f"""
+    .kt26-stage {{
+      position: relative;
+      width: {width}px;
+      height: {height}px;
+      overflow: hidden;
+      background: transparent;
+      will-change: opacity;
+    }}
+
+    .kt26-halo {{
+      position: absolute;
+      left: {right_cx:.1f}px;
+      top: {(base_y - right_h * 0.55):.1f}px;
+      width: {int(round(460 * sx))}px;
+      height: {int(round(460 * sy))}px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(209, 29, 59, 0.62) 0%, rgba(185, 28, 46, 0.28) 44%, rgba(185, 28, 46, 0.0) 72%);
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }}
+
+    .kt26-col-svg {{
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: {width}px;
+      height: {height}px;
+      pointer-events: none;
+    }}
+
+    .kt26-col-lbl {{
+      position: absolute;
+      top: {(base_y + 22 * sy):.1f}px;
+      transform: translateX(-50%);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: {col_lbl_px}px;
+      letter-spacing: 0.06em;
+      color: #F8FAFC;
+      padding-top: 0.22em;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.86);
+      white-space: nowrap;
+      opacity: 0;
+      will-change: opacity, color, transform;
+    }}
+
+    .kt26-pill {{
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: {pill_w}px;
+      height: {pill_h}px;
+      border-radius: {int(round(15 * sx))}px;
+      background: #FFFFFF;
+      border: 2px solid rgba(226, 232, 240, 0.92);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: {pill_px}px;
+      color: #0F172A;
+      padding-top: 0.22em;
+      padding-bottom: 0.06em;
+      opacity: 0;
+      will-change: transform, opacity, background, color, border-color;
+    }}
+
+    .kt26-alert-x {{
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: {int(round(56 * sx))}px;
+      height: {int(round(56 * sx))}px;
+      border-radius: 50%;
+      background: linear-gradient(160deg, #FB7185 0%, #E11D48 52%, #9F1239 100%);
+      border: 2.5px solid #FFE4E6;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.88), 0 8px 20px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      will-change: transform, opacity;
+    }}
+    """
+
+    lx0 = left_cx - col_w * 0.5
+    lx1 = left_cx + col_w * 0.5
+    rx0 = right_cx - col_w * 0.5
+    rx1 = right_cx + col_w * 0.5
+
+    body = f"""
+    <div class="kt26-stage" id="ktRig">
+      <div class="kt26-halo" id="kt26Halo"></div>
+      <svg class="kt26-col-svg" viewBox="0 0 {width} {height}">
+        <defs>
+          <linearGradient id="kt26SlateF" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1E293B"/>
+          </linearGradient>
+          <linearGradient id="kt26SlateS" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0F172A"/>
+          </linearGradient>
+          <linearGradient id="kt26CrimF" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F43F5E"/><stop offset="52%" stop-color="#D11D3B"/><stop offset="100%" stop-color="#7F1D1D"/>
+          </linearGradient>
+          <linearGradient id="kt26CrimS" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#BE123C"/><stop offset="100%" stop-color="#4C0519"/>
+          </linearGradient>
+        </defs>
+        <!-- Floor shadows -->
+        <ellipse cx="{left_cx + 14:.1f}" cy="{base_y + 6:.1f}" rx="{col_w * 0.64:.1f}" ry="{20 * sy:.1f}" fill="rgba(0,0,0,0.44)" id="kt26ShL"/>
+        <ellipse cx="{right_cx + 14:.1f}" cy="{base_y + 6:.1f}" rx="{col_w * 0.64:.1f}" ry="{20 * sy:.1f}" fill="rgba(0,0,0,0.48)" id="kt26ShR"/>
+        <!-- Left 3D extruded column (HÔM NAY) -->
+        <g id="kt26ColL">
+          <polygon id="kt26LFront" fill="url(#kt26SlateF)" stroke="rgba(226,232,240,0.28)" stroke-width="1.5"/>
+          <polygon id="kt26LSide" fill="url(#kt26SlateS)" stroke="rgba(148,163,184,0.22)" stroke-width="1.5"/>
+          <polygon id="kt26LTop" fill="#64748B" stroke="rgba(241,245,249,0.45)" stroke-width="1.5"/>
+        </g>
+        <!-- Right 3D extruded column (NĂM SAU — slate base + crimson morph overlay) -->
+        <g id="kt26ColR">
+          <polygon id="kt26RFront" fill="url(#kt26SlateF)" stroke="rgba(226,232,240,0.28)" stroke-width="1.5"/>
+          <polygon id="kt26RSide" fill="url(#kt26SlateS)" stroke="rgba(148,163,184,0.22)" stroke-width="1.5"/>
+          <polygon id="kt26RTop" fill="#64748B" stroke="rgba(241,245,249,0.45)" stroke-width="1.5"/>
+          <g id="kt26RCrimson" opacity="0">
+            <polygon id="kt26RCFront" fill="url(#kt26CrimF)" stroke="rgba(254,205,211,0.52)" stroke-width="1.6"/>
+            <polygon id="kt26RCSide" fill="url(#kt26CrimS)" stroke="rgba(251,113,133,0.38)" stroke-width="1.5"/>
+            <polygon id="kt26RCTop" fill="#FB7185" stroke="rgba(255,228,230,0.68)" stroke-width="1.6"/>
+          </g>
+        </g>
+      </svg>
+      <div class="kt26-col-lbl" id="kt26LblL" style="left:{left_cx:.1f}px;">{esc(left_label)}</div>
+      <div class="kt26-col-lbl" id="kt26LblR" style="left:{right_cx:.1f}px;">{esc(right_label)}</div>
+      <div class="kt26-pill" id="kt26PillBot">{esc(pill_bottom)}</div>
+      <div class="kt26-pill" id="kt26PillTop">{esc(pill_top)}</div>
+      <div class="kt26-alert-x" id="kt26AlertX">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round">
+          <line x1="8" y1="8" x2="24" y2="24"/><line x1="24" y1="8" x2="8" y2="24"/>
+        </svg>
+      </div>
+    </div>
+    """
+
+    js = f"""
+    const BASE_Y = {base_y:.2f};
+    const LX0 = {lx0:.2f}, LX1 = {lx1:.2f}, RX0 = {rx0:.2f}, RX1 = {rx1:.2f};
+    const LCX = {left_cx:.2f}, RCX = {right_cx:.2f};
+    const LH = {left_h:.2f}, RH = {right_h:.2f};
+    const DX = {depth_dx:.2f}, DY = {depth_dy:.2f};
+    const LP_TOP_Y = {left_pill_top_y:.2f}, LP_BOT_Y = {left_pill_bot_y:.2f};
+    const RP_TOP_Y = {right_pill_top_y:.2f}, RP_BOT_Y = {right_pill_bot_y:.2f};
+    const P2_AT = {phase2_at_s:.4f};
+    const P3_AT = {phase3_at_s:.4f};
+    const EXIT_DUR = {exit_dur_s:.4f};
+
+    function _setColPolys(fId, sId, tId, x0, x1, h) {{
+      const yTop = BASE_Y - h;
+      const f = document.getElementById(fId);
+      const s = document.getElementById(sId);
+      const t = document.getElementById(tId);
+      if (f) f.setAttribute("points", `${{x0}},${{yTop}} ${{x1}},${{yTop}} ${{x1}},${{BASE_Y}} ${{x0}},${{BASE_Y}}`);
+      if (s) s.setAttribute("points", `${{x1}},${{yTop}} ${{x1+DX}},${{yTop-DY}} ${{x1+DX}},${{BASE_Y-DY}} ${{x1}},${{BASE_Y}}`);
+      if (t) t.setAttribute("points", `${{x0}},${{yTop}} ${{x0+DX}},${{yTop-DY}} ${{x1+DX}},${{yTop-DY}} ${{x1}},${{yTop}}`);
+    }}
+
+    function _lerp(a, b, u) {{ return a + (b - a) * u; }}
+    function _mixRgb(c0, c1, u) {{
+      const r = Math.round(_lerp(c0[0], c1[0], u));
+      const g = Math.round(_lerp(c0[1], c1[1], u));
+      const b = Math.round(_lerp(c0[2], c1[2], u));
+      return `rgb(${{r}},${{g}},${{b}})`;
+    }}
+
+    window.__setFrame = function(frameIdx, totalFrames, fps) {{
+      const safeFps = Math.max(1, Number(fps) || 60);
+      const clipDurSec = totalFrames <= 1 ? 3.6 : totalFrames / safeFps;
+      const tSec = resolveSceneTimeSec(frameIdx, totalFrames, safeFps, 2.85);
+
+      const rig = document.getElementById("ktRig");
+      if (rig) {{ rig.style.opacity = "1"; rig.style.filter = "none"; }}
+
+      // Rise columns smoothly on Phase 1
+      const pColL = timeProgress(tSec, 0.0, 0.34, player3Snap);
+      const pColR = timeProgress(tSec, 0.10, 0.38, player3Snap);
+      const curLH = Math.max(2.0, LH * pColL);
+      const curRH = Math.max(2.0, RH * pColR);
+      _setColPolys("kt26LFront", "kt26LSide", "kt26LTop", LX0, LX1, curLH);
+      _setColPolys("kt26RFront", "kt26RSide", "kt26RTop", RX0, RX1, curRH);
+      _setColPolys("kt26RCFront", "kt26RCSide", "kt26RCTop", RX0, RX1, curRH);
+
+      const lblL = document.getElementById("kt26LblL");
+      const lblR = document.getElementById("kt26LblR");
+      if (lblL) lblL.style.opacity = String(Math.min(1.0, pColL * 1.4).toFixed(4));
+      if (lblR) lblR.style.opacity = String(Math.min(1.0, pColR * 1.4).toFixed(4));
+
+      // Phase 3 crimson morph on Right column & halo
+      const pCrim = timeProgress(tSec, P3_AT - 0.12, 0.34, velvetC2);
+      const crimG = document.getElementById("kt26RCrimson");
+      const halo = document.getElementById("kt26Halo");
+      if (crimG) crimG.setAttribute("opacity", pCrim.toFixed(4));
+      if (halo) {{
+        const pulse = 1.0 + 0.06 * Math.sin(Math.max(0, tSec - P3_AT) * 5.2);
+        halo.style.opacity = String((pCrim * 0.96).toFixed(4));
+        halo.style.transform = `translate(-50%, -50%) scale(${{pulse.toFixed(4)}})`;
+      }}
+      if (lblR) {{
+        lblR.style.color = _mixRgb([248, 250, 252], [254, 205, 211], pCrim);
+      }}
+
+      // Two stacked pills gliding in 3 smooth C² parabolic phases
+      const glideDur = Math.max(0.35, P3_AT - P2_AT);
+      const pillConfigs = [
+        {{ id: "kt26PillBot", y0: LP_BOT_Y, y1: RP_BOT_Y, enterAt: 0.22, stagger: 0.05 }},
+        {{ id: "kt26PillTop", y0: LP_TOP_Y, y1: RP_TOP_Y, enterAt: 0.32, stagger: 0.00 }},
+      ];
+      const arcLift = {175.0 * sy:.2f};
+
+      pillConfigs.forEach((cfg) => {{
+        const el = document.getElementById(cfg.id);
+        if (!el) return;
+        const pIn = timeProgress(tSec, cfg.enterAt, 0.26, player3Snap);
+        const uRaw = Math.max(0.0, Math.min(1.0, (tSec - (P2_AT + cfg.stagger)) / glideDur));
+        const uArc = uRaw * uRaw * uRaw * (uRaw * (uRaw * 6.0 - 15.0) + 10.0);
+
+        const px = _lerp(LCX + DX * 0.5, RCX + DX * 0.5, uArc);
+        const yLin = _lerp(cfg.y0, cfg.y1, uArc);
+        const parabola = 4.0 * uArc * (1.0 - uArc);
+        const py = yLin - arcLift * parabola + 24.0 * (1.0 - pIn);
+        const tilt = Math.sin(Math.PI * uArc) * (uArc < 0.5 ? -5.5 : 4.5);
+        const sc = (0.86 + 0.14 * pIn) * (1.0 + 0.06 * parabola);
+
+        el.style.opacity = String(Math.min(1.0, pIn * 1.45).toFixed(4));
+        el.style.transform = `translate3d(${{px.toFixed(1)}}px, ${{py.toFixed(1)}}px, 0) translate(-50%, -50%) rotate(${{tilt.toFixed(2)}}deg) scale(${{sc.toFixed(4)}})`;
+        el.style.background = _mixRgb([255, 255, 255], [185, 28, 46], pCrim);
+        el.style.color = _mixRgb([15, 23, 42], [255, 255, 255], pCrim);
+        el.style.borderColor = _mixRgb([226, 232, 240], [253, 164, 175], pCrim);
+        el.style.boxShadow = pCrim > 0.25
+          ? `0 12px 30px rgba(185, 28, 46, ${{(0.55 * pCrim).toFixed(2)}}), 0 0 18px rgba(244, 63, 94, ${{(0.42 * pCrim).toFixed(2)}})`
+          : "0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.9)";
+      }});
+
+      // Glowing red X alert badge snaps atop stacked pills in Phase 3
+      const alertX = document.getElementById("kt26AlertX");
+      if (alertX) {{
+        const pX = timeProgress(tSec, P3_AT + 0.06, 0.22, player3Snap);
+        const ax = RCX + DX * 0.5;
+        const ay = RP_TOP_Y - {74.0 * sy:.2f};
+        const scX = 0.2 + 0.8 * pX;
+        alertX.style.opacity = String(Math.min(1.0, pX * 1.5).toFixed(4));
+        alertX.style.transform = `translate3d(${{ax.toFixed(1)}}px, ${{ay.toFixed(1)}}px, 0) translate(-50%, -50%) scale(${{scX.toFixed(4)}})`;
+      }}
+
+      if (rig && totalFrames > 1) {{
+        applyCleanExit(rig, tSec, clipDurSec, EXIT_DUR);
+      }}
+    }};
+    window.__setFrame(1, 1, 60);
+    """
+    return wrap_studio_document(width=width, height=height, extra_css=css, body_html=body, frame_js=js, theme="dark")
+
+
+# ---------------------------------------------------------------------------
+# v8.3.0 Luxury Metallic & 3D Glossy Typography (`kt27`) + Volumetric 3D Icons (`kt28`)
+# ---------------------------------------------------------------------------
+
+_KT27_DEFAULT_HERO_BY_SHADER: dict[str, tuple[str, str, str]] = {
+    "horizon_gold_chrome": ("Thích", "", ""),
+    "frosted_ice_chrome": ("Rồi Nghĩ", "", ""),
+    "crimson_velvet_sweep": ("MUA NHÀ", "", ""),
+    "candy_red_3d_bevel": ("Chờ", "", ""),
+    "champagne_titanium_gold": ("THIẾU", "Nhất", ""),
+    "liquid_mercury_silver": ("Sẵn sàng hơn", "", ""),
+    "architectural_teal_ivory": ("NHÀ", "Rất nhiều", ""),
+    "ruby_silver_script_lockup": ("Khác nhau", "", "Hoàn toàn"),
+}
+
+_KT28_WRAPPER_ONLY_KEYS = frozenset(
+    {
+        "asset_id",
+        "icon_id",
+        "asset",
+        "asset_params",
+        "params",
+        "width",
+        "height",
+        "z_plane",
+        "placement_rail",
+        "layout_silhouette",
+        "entrance_style",
+        "blend_mode",
+        "theme",
+        "syllable_triggers",
+        "jewel_accent",
+        "accent",
+        "kicker",
+        "badge_text",
+        "pill_text",
+        "duration_sec",
+        "duration",
+        "fps",
+        "total_frames",
+        "frames",
+    }
+)
+
+
+def _import_luxury_typo_shaders():
+    if str(SCRIPTS_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS_DIR))
+    import luxury_typo_3d_shaders as _lts
+
+    return _lts
+
+
+def _import_3d_assets_library():
+    if str(SCRIPTS_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS_DIR))
+    import assets_3d_icon_library as _a3d
+
+    return _a3d
+
+
+def _extract_kt28_asset_and_params(props: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    asset_id = nfc(
+        props.get("asset_id")
+        or props.get("icon_id")
+        or props.get("asset")
+        or "extruded_3d_pillar_chart"
+    ).strip()
+    nested = props.get("asset_params") or props.get("params") or {}
+    merged: dict[str, Any] = dict(nested) if isinstance(nested, dict) else {}
+    for k, v in props.items():
+        if k not in _KT28_WRAPPER_ONLY_KEYS and k not in merged:
+            merged[k] = v
+    return asset_id, merged
+
+
+def _resolve_template_dimensions(
+    tpl: str,
+    props: dict[str, Any],
+    width: int | None = None,
+    height: int | None = None,
+) -> tuple[int, int]:
+    defaults = TEMPLATE_DEFAULTS[tpl]
+    explicit_w = width if width is not None else props.get("width")
+    explicit_h = height if height is not None else props.get("height")
+    if tpl == "kt28_3d_icon_showcase_callout" and (explicit_w is None or explicit_h is None):
+        a3d = _import_3d_assets_library()
+        asset_id, asset_params = _extract_kt28_asset_and_params(props)
+        if asset_id in a3d.ASSET_META:
+            return a3d._resolve_dimensions(
+                asset_id,
+                int(explicit_w) if explicit_w is not None else None,
+                int(explicit_h) if explicit_h is not None else None,
+                asset_params,
+            )
+    return (
+        int(explicit_w or defaults["width"]),
+        int(explicit_h or default_plate_height(tpl, props)),
+    )
+
+
+def _build_kt27_luxury_metallic_3d_hero(props: dict[str, Any], width: int, height: int) -> str:
+    lts = _import_luxury_typo_shaders()
+    shader_id = nfc(props.get("shader_id") or props.get("shader") or "horizon_gold_chrome").strip().lower()
+    if shader_id not in lts.SHADER_META:
+        raise ValueError(
+            f"Unknown kt27 shader_id '{shader_id}'. Available: {', '.join(lts.LUXURY_TYPO_SHADERS)}"
+        )
+
+    def_hero, def_sub, def_script = _KT27_DEFAULT_HERO_BY_SHADER.get(shader_id, ("Thích", "", ""))
+    hero_text = nfc(props.get("hero_text") or props.get("main_text") or def_hero).strip()
+    sub_text = nfc(props.get("sub_text") if props.get("sub_text") is not None else (props.get("lead_text") or def_sub)).strip()
+    script_text = nfc(props.get("script_text") if props.get("script_text") is not None else (props.get("accent_text") or def_script)).strip()
+    variant = nfc(props.get("variant") or "default").strip().lower()
+    font_size_px = int(props.get("font_size_px") or props.get("font_size") or 164)
+    duration_sec = float(
+        props.get("duration_sec")
+        or props.get("duration")
+        or lts.SHADER_META[shader_id]["default_duration_sec"]
+    )
+    perched_data_uri = nfc(props.get("perched_data_uri") or "").strip()
+    bg_preview = nfc(props.get("bg_preview") or "").strip()
+
+    perched_svg = ""
+    if "perched_svg" in props:
+        raw_p = props.get("perched_svg")
+        if raw_p is False or (isinstance(raw_p, str) and raw_p.strip().lower() in ("", "none", "off", "false")):
+            perched_svg = ""
+        elif raw_p is True or (
+            isinstance(raw_p, str)
+            and raw_p.strip().lower() in ("default", "glossy_red_hourglass_3d", "hourglass", "wait_icon")
+        ):
+            perched_svg = lts.DEFAULT_PERCHED_WAIT_ICON_SVG
+        else:
+            perched_svg = str(raw_p)
+    elif shader_id == "candy_red_3d_bevel" and not perched_data_uri:
+        if props.get("with_perched_icon", True):
+            perched_svg = lts.DEFAULT_PERCHED_WAIT_ICON_SVG
+
+    return lts.build_luxury_typo_html(
+        shader_id,
+        hero_text,
+        sub_text=sub_text,
+        script_text=script_text,
+        variant=variant,
+        font_size_px=font_size_px,
+        width=width,
+        height=height,
+        duration_sec=duration_sec,
+        perched_svg=perched_svg,
+        perched_data_uri=perched_data_uri,
+        bg_preview=bg_preview,
+    )
+
+
+def _build_kt28_3d_icon_showcase_callout(props: dict[str, Any], width: int, height: int) -> str:
+    a3d = _import_3d_assets_library()
+    asset_id, asset_params = _extract_kt28_asset_and_params(props)
+    if asset_id not in a3d.ASSET_REGISTRY:
+        avail = getattr(a3d, "ASSETS_3D_CATALOG_V95", a3d.ASSETS_3D_CATALOG)
+        raise ValueError(
+            f"Unknown kt28 asset_id '{asset_id}'. Available: {', '.join(avail)}"
+        )
+    return a3d.build_3d_asset_html(asset_id, width=width, height=height, **asset_params)
+
+
+def _import_kinetic_motion_v95():
+    if str(SCRIPTS_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS_DIR))
+    import kinetic_motion_v95 as _km95
+
+    return _km95
+
+
+def _make_v95_kinetic_builder(template_id: str):
+    def _builder(props: dict[str, Any], width: int, height: int) -> str:
+        km95 = _import_kinetic_motion_v95()
+        dur = float(props.get("duration_sec") or props.get("duration") or 3.0)
+        fps = int(props.get("fps") or 60)
+        return km95.build_v95_template_html(
+            template_id,
+            props,
+            width=width,
+            height=height,
+            duration_sec=dur,
+            fps=fps,
+        )
+
+    return _builder
+
+
 # ---------------------------------------------------------------------------
 # v7.4: 3 @__dviet layout templates (`screen_strip`, `card_916`, `profile_card`)
 # Role-named slots (`data-slot="..."`): see LAYOUT_TEMPLATE_SLOTS. Geometry is an ESTIMATE from the 17-video
@@ -7393,7 +12184,7 @@ _BUILDERS = {
     "screen_strip": _build_screen_strip,
     "card_916": _build_card_916,
     "profile_card": _build_profile_card,
-    # 12 Kinetic Typography Templates (`v7.1` `@60fps` `.mov`)
+    # 34 Kinetic Typography Templates (`v7.1` `kt01..kt12` + `v8.0` `kt13..kt16` + `v8.1` `kt17..kt22` + `v8.2` `kt23..kt26` + `v8.3` `kt27..kt28` + `v9.5` `kt29..kt34` `@60fps` `.mov`)
     "kt01_kiss_editorial_2line": _build_kt01_kiss_editorial_2line,
     "kt02_feather_swash_overlap": _build_kt02_feather_swash_overlap,
     "kt03_per_word_nonlinear_bloom": _build_kt03_per_word_nonlinear_bloom,
@@ -7406,6 +12197,28 @@ _BUILDERS = {
     "kt10_cursor_bars_pillar_gate": _build_kt10_cursor_bars_pillar_gate,
     "kt11_cranial_svg_arc_or_tilt": _build_kt11_cranial_svg_arc_or_tilt,
     "kt12_whisper_or_directional_echo": _build_kt12_whisper_or_directional_echo,
+    "kt13_zdepth_giant_editorial_sandwich": _build_kt13_zdepth_giant_editorial_sandwich,
+    "kt14_luminance_blend_invert_kinetic": _build_kt14_luminance_blend_invert_kinetic,
+    "kt15_clone_wall_3d_strobe_hook": _build_kt15_clone_wall_3d_strobe_hook,
+    "kt16_shutter_polaroid_flash_finisher": _build_kt16_shutter_polaroid_flash_finisher,
+    "kt17_podcast_amber_dual_caption": _build_kt17_podcast_amber_dual_caption,
+    "kt18_podcast_concentric_orbit_radar": _build_kt18_podcast_concentric_orbit_radar,
+    "kt19_white_card_behind_orange_title": _build_kt19_white_card_behind_orange_title,
+    "kt20_ar_floating_orange_nodes": _build_kt20_ar_floating_orange_nodes,
+    "kt21_white_dual_card_ribbon_swap": _build_kt21_white_dual_card_ribbon_swap,
+    "kt22_dark_glass_highlight_box": _build_kt22_dark_glass_highlight_box,
+    "kt23_3d_orbit_pills_dual_plane": _build_kt23_3d_orbit_pills_dual_plane,
+    "kt24_realestate_progress_and_checklist": _build_kt24_realestate_progress_and_checklist,
+    "kt25_25d_spatial_backdrop_elements": _build_kt25_25d_spatial_backdrop_elements,
+    "kt26_3d_barchart_pill_shift": _build_kt26_3d_barchart_pill_shift,
+    "kt27_luxury_metallic_3d_hero": _build_kt27_luxury_metallic_3d_hero,
+    "kt28_3d_icon_showcase_callout": _build_kt28_3d_icon_showcase_callout,
+    "kt29_curved_crown_arc_and_split_halo": _make_v95_kinetic_builder("kt29_curved_crown_arc_and_split_halo"),
+    "kt30_chromatic_flash_word_stagger": _make_v95_kinetic_builder("kt30_chromatic_flash_word_stagger"),
+    "kt31_grapheme_caret_and_kerning_collapse": _make_v95_kinetic_builder("kt31_grapheme_caret_and_kerning_collapse"),
+    "kt32_liquid_glass_pill_and_bento_matrix": _make_v95_kinetic_builder("kt32_liquid_glass_pill_and_bento_matrix"),
+    "kt33_framed_pip_chapter_and_bar_race": _make_v95_kinetic_builder("kt33_framed_pip_chapter_and_bar_race"),
+    "kt34_shape_mask_transitions": _make_v95_kinetic_builder("kt34_shape_mask_transitions"),
 }
 
 
@@ -7440,9 +12253,7 @@ def build_template_html(
             f"Unknown Studio template '{key}'. Available: {', '.join(_BUILDERS.keys())}"
         )
     clean_props = normalize_props_nfc(props or {})
-    defaults = TEMPLATE_DEFAULTS[key]
-    w = int(width or clean_props.get("width") or defaults["width"])
-    h = int(height or clean_props.get("height") or default_plate_height(key, clean_props))
+    w, h = _resolve_template_dimensions(key, clean_props, width=width, height=height)
     return _BUILDERS[key](clean_props, w, h)
 
 
@@ -7681,9 +12492,14 @@ def render_web_plates_batch(
             if tpl not in TEMPLATE_DEFAULTS:
                 raise ValueError(f"Unknown template '{tpl}'. Available: {', '.join(TEMPLATE_DEFAULTS.keys())}")
             props = normalize_props_nfc(job.get("props") or {})
-            w = int(job.get("width") or props.get("width") or TEMPLATE_DEFAULTS[tpl]["width"])
+            w, resolved_h = _resolve_template_dimensions(
+                tpl,
+                props,
+                width=job.get("width"),
+                height=job.get("height"),
+            )
             explicit_h = job.get("height") or props.get("height")
-            sized.append((tpl, props, w, int(explicit_h or default_plate_height(tpl, props)), bool(explicit_h)))
+            sized.append((tpl, props, w, resolved_h, bool(explicit_h) or (tpl in _V80_PLUS_KT_TEMPLATES)))
 
         for idx, job in enumerate(jobs):
             tpl, props, w, h, _explicit = sized[idx]
@@ -7693,9 +12509,10 @@ def render_web_plates_batch(
             html_doc = build_template_html(tpl, props, width=w, height=h)
             plate_scale = float(job.get("plate_scale", props.get("plate_scale", 1.0)))
             small = audit_plate_text_px(html_doc, plate_scale)
-            text_audits.append({"ok": not small, "severity": "ok" if not small else ("warn" if job.get("decorative") else "error"),
+            is_decorative = bool(job.get("decorative")) or (tpl in _V80_PLUS_KT_TEMPLATES and job.get("decorative") is not False)
+            text_audits.append({"ok": not small, "severity": "ok" if not small else ("warn" if is_decorative else "error"),
                                 "plate_scale": plate_scale, "undersized": [[sel, px] for sel, px in small], "rendered_undersized": [],
-                                "decorative": bool(job.get("decorative")), "name": out_path.name})
+                                "decorative": is_decorative, "name": out_path.name})
             html_file = tmp_root / f"plate_{idx:03d}_{tpl}.html"
             html_file.write_text(html_doc, encoding="utf-8")
 
@@ -7873,19 +12690,101 @@ def _extract_plain_hero_text(template: str, props: dict[str, Any]) -> str:
         swaps = _normalize_kt06_swaps(props, nfc(props.get("jewel_accent") or props.get("accent") or "gold"))
         swap_str = " / ".join(s["text"] for s in swaps)
         return f"{anchor} {swap_str}".strip()
+    if template == "kt23_3d_orbit_pills_dual_plane":
+        raw_items = props.get("items") or ["Vị trí", "Diện tích", "mức giá"]
+        if isinstance(raw_items, str):
+            return nfc(raw_items).strip()
+        return " • ".join(nfc(x).strip() for x in raw_items if nfc(x).strip())
+    if template == "kt24_realestate_progress_and_checklist":
+        m = nfc(props.get("mode") or "progress_bar").strip().lower()
+        if m == "dual_checklist":
+            lead = nfc(props.get("lead_text") or "").strip()
+            raw_items = props.get("items") or [{"text": "LÀ NHÀ XÂY XONG"}, {"text": "TIỀN CHUẨN BỊ ĐỦ"}]
+            lbls = [nfc(x.get("text") if isinstance(x, dict) else x).strip() for x in raw_items]
+            return " ".join([x for x in [lead, *lbls] if x]).strip()
+        return " ".join(
+            x for x in [
+                nfc(props.get("kicker_text") or props.get("kicker") or "Gần").strip(),
+                nfc(props.get("bar_label") or props.get("main_text") or "BÀN GIAO").strip(),
+                nfc(props.get("bottom_text") or props.get("accent_text") or "Quay lại mua").strip(),
+            ] if x
+        ).strip()
+    if template == "kt25_25d_spatial_backdrop_elements":
+        m = nfc(props.get("mode") or "floating_bills").strip().lower()
+        return f"2.5D Spatial Backdrop ({m})"
+    if template == "kt26_3d_barchart_pill_shift":
+        return " ".join(
+            [
+                nfc(props.get("left_label") or "HÔM NAY").strip(),
+                "->",
+                nfc(props.get("right_label") or "NĂM SAU").strip(),
+                nfc(props.get("pill_top") or "Mong muốn").strip(),
+                "/",
+                nfc(props.get("pill_bottom") or "Ngân sách").strip(),
+            ]
+        ).strip()
+    if template == "kt27_luxury_metallic_3d_hero":
+        shader_id = nfc(props.get("shader_id") or props.get("shader") or "horizon_gold_chrome").strip().lower()
+        def_hero, def_sub, def_script = _KT27_DEFAULT_HERO_BY_SHADER.get(shader_id, ("Thích", "", ""))
+        sub_t = nfc(props.get("sub_text") if props.get("sub_text") is not None else (props.get("lead_text") or def_sub)).strip()
+        hero_t = nfc(props.get("hero_text") or props.get("main_text") or def_hero).strip()
+        scr_t = nfc(props.get("script_text") if props.get("script_text") is not None else (props.get("accent_text") or def_script)).strip()
+        return " ".join(x for x in (sub_t, hero_t, scr_t) if x).strip()
+    if template == "kt28_3d_icon_showcase_callout":
+        a3d = _import_3d_assets_library()
+        asset_id, asset_params = _extract_kt28_asset_and_params(props)
+        meta = a3d.ASSET_META.get(asset_id, {})
+        title = nfc(meta.get("title") or asset_id).strip()
+        if asset_id == "extruded_3d_pillar_chart":
+            l_lbl = nfc(asset_params.get("left_label") or "HÔM NAY").strip()
+            r_lbl = nfc(asset_params.get("right_label") or "NĂM SAU").strip()
+            return f"{title} ({l_lbl} -> {r_lbl})"
+        return f"{asset_id}: {title}"
+    if template in (
+        "kt29_curved_crown_arc_and_split_halo",
+        "kt30_chromatic_flash_word_stagger",
+        "kt31_grapheme_caret_and_kerning_collapse",
+        "kt32_liquid_glass_pill_and_bento_matrix",
+        "kt33_framed_pip_chapter_and_bar_race",
+        "kt34_shape_mask_transitions",
+    ):
+        raw_words = props.get("words")
+        if isinstance(raw_words, list) and raw_words:
+            w_toks = [
+                nfc(w.get("word") if isinstance(w, dict) else (w[0] if isinstance(w, (list, tuple)) and w else w)).strip()
+                for w in raw_words
+            ]
+            joined = " ".join(t for t in w_toks if t).strip()
+            if joined:
+                return joined
+        for k in ("hero_keyword", "headline_text", "chapter_title", "sentence_text", "label_text"):
+            val = nfc(props.get(k) or "").strip()
+            if val and val not in parts:
+                parts.append(val)
     if template == "kt05_wall_spatial_counterpoint":
         k5 = _resolve_kt05_texts(props)
         l_txt = " ".join(c["text"] for c in k5["left_clauses"])
         r_txt = " ".join(x for x in (k5["right_text"], k5["accent_text"]) if x)
         return " — ".join(x for x in (l_txt, r_txt) if x)
 
-    for key in ("setup_text", "sub_text", "main_text", "line2_text", "accent_text"):
+    for key in (
+        "lead_text",
+        "setup_text",
+        "sub_text",
+        "tag_text",
+        "hero_text",
+        "main_text",
+        "caption_text",
+        "line2_text",
+        "accent_text",
+        "body_text",
+    ):
         val = nfc(props.get(key) or "").strip()
         if val and val not in parts:
             parts.append(val)
     if not parts:
         # Fallback to template default render text
-        if not props.get("demo"):
+        if not props.get("demo") and template not in _V80_PLUS_KT_TEMPLATES:
             raise ValueError(f"{template}: no text props to render (pass main_text, or demo=true / --demo for self-test text)")
         fallback_defaults = {
             "kt01_kiss_editorial_2line": "chạm đúng nhịp thở",
@@ -7898,6 +12797,28 @@ def _extract_plain_hero_text(template: str, props: dict[str, Any]) -> str:
             "kt10_cursor_bars_pillar_gate": "3 bước khóa ảnh",
             "kt11_cranial_svg_arc_or_tilt": "vòng sáng điện ảnh tự nhiên",
             "kt12_whisper_or_directional_echo": "nhưng điều ít ai để ý là...",
+            "kt13_zdepth_giant_editorial_sandwich": "CHIỀU SÂU Chuẩn Điện Ảnh",
+            "kt14_luminance_blend_invert_kinetic": "TÁCH KHỐI THẬT",
+            "kt15_clone_wall_3d_strobe_hook": "PHÂN THÂN Chuẩn Nhịp Điện Ảnh",
+            "kt16_shutter_polaroid_flash_finisher": "Khoảnh Khắc Thật",
+            "kt17_podcast_amber_dual_caption": "Điều ít ai nói THÁCH THỨC LỚN NHẤT",
+            "kt18_podcast_concentric_orbit_radar": "xây dựng hệ CỘNG ĐỒNG SÁNG TẠO",
+            "kt19_white_card_behind_orange_title": "Như bạn và tôi ĐÃ LÀM ĐIỀU NÀY",
+            "kt20_ar_floating_orange_nodes": "Kết nối trực tiếp CÙNG ĐỘI NGŨ",
+            "kt21_white_dual_card_ribbon_swap": "cùng các nhà sáng tạo HỢP TÁC ĐỒNG BỘ",
+            "kt22_dark_glass_highlight_box": "Hiệu ứng giữ chân thực sự tạo khác biệt lớn ở ba giây đầu tiên",
+            "kt23_3d_orbit_pills_dual_plane": "Vị trí • Diện tích • mức giá",
+            "kt24_realestate_progress_and_checklist": "Gần BÀN GIAO Quay lại mua",
+            "kt25_25d_spatial_backdrop_elements": "2.5D Spatial Backdrop (floating_bills)",
+            "kt26_3d_barchart_pill_shift": "HÔM NAY -> NĂM SAU Mong muốn / Ngân sách",
+            "kt27_luxury_metallic_3d_hero": "Thích",
+            "kt28_3d_icon_showcase_callout": "extruded_3d_pillar_chart: Volumetric 3D Pillar Chart + Parabolic Pills",
+            "kt29_curved_crown_arc_and_split_halo": "KHÔNG CẦN PHỨC TẠP GIỮ NGUYÊN KẾT CẤU GỐC",
+            "kt30_chromatic_flash_word_stagger": "Chỉ cần giữ nguyên ánh sáng thật",
+            "kt31_grapheme_caret_and_kerning_collapse": "Chạm đúng cảm xúc từng khung hình",
+            "kt32_liquid_glass_pill_and_bento_matrix": "KHÓA ÁNH SÁNG STUDIO",
+            "kt33_framed_pip_chapter_and_bar_race": "1 • KHÓA KẾT CẤU",
+            "kt34_shape_mask_transitions": "STUDIO • EDITION",
         }
         return fallback_defaults.get(template, template)
     return " ".join(parts)
@@ -7916,14 +12837,153 @@ def _extract_syllable_triggers(template: str, props: dict[str, Any]) -> list[dic
         for s in _normalize_kt06_swaps(props, default_acc):
             triggers.append({"token": s["text"], "at_s": round(float(s["at_s"]), 4)})
         return triggers
+    if template == "kt16_shutter_polaroid_flash_finisher":
+        st_s = float(props.get("start_at_s", props.get("main_at_s", 0.0)))
+        cap_lbl = nfc(props.get("caption_text") or props.get("main_text") or "Khoảnh Khắc Thật").strip()
+        return [
+            {"token": "shutter_flash", "at_s": round(st_s, 4)},
+            {"token": "xray_invert", "at_s": round(st_s + 4.0 / 60.0, 4)},
+            {"token": "polaroid_settle", "at_s": round(st_s + 8.0 / 60.0, 4)},
+            {"token": cap_lbl, "at_s": round(st_s + 12.0 / 60.0, 4)},
+        ]
+    if template in ("kt17_podcast_amber_dual_caption", "kt18_podcast_concentric_orbit_radar", "kt20_ar_floating_orange_nodes"):
+        default_lead = {
+            "kt17_podcast_amber_dual_caption": "Điều ít ai nói",
+            "kt18_podcast_concentric_orbit_radar": "xây dựng hệ",
+            "kt20_ar_floating_orange_nodes": "Kết nối trực tiếp",
+        }[template]
+        default_hero = {
+            "kt17_podcast_amber_dual_caption": "THÁCH THỨC LỚN NHẤT",
+            "kt18_podcast_concentric_orbit_radar": "CỘNG ĐỒNG SÁNG TẠO",
+            "kt20_ar_floating_orange_nodes": "CÙNG ĐỘI NGŨ",
+        }[template]
+        l_txt = nfc(props.get("lead_text") if props.get("lead_text") is not None else (props.get("setup_text") or default_lead)).strip()
+        h_txt = nfc(props.get("hero_text") or props.get("main_text") or default_hero).strip()
+        l_words = l_txt.split() if l_txt else []
+        h_words = h_txt.split() if h_txt else []
+        l_start = float(props.get("caption_at_s", props.get("lead_at_s", 0.02 if template == "kt17_podcast_amber_dual_caption" else 0.18)))
+        l_times, h_times = _normalize_podcast_word_onsets(l_words, h_words, props.get("syllable_onsets"), lead_start_s=l_start)
+        tr = [{"token": w, "at_s": round(t, 4)} for w, t in zip(l_words, l_times)]
+        tr.extend({"token": w, "at_s": round(t, 4)} for w, t in zip(h_words, h_times))
+        if template == "kt18_podcast_concentric_orbit_radar":
+            raw_nodes = props.get("nodes") or ["Góc rộng", "Ánh sáng", "Khóa Logo", "60fps"]
+            for idx_n, nd in enumerate(list(raw_nodes)[:4]):
+                tr.append({"token": f"node:{nfc(nd).strip()}", "at_s": round(0.14 + idx_n * (8.0 / 60.0), 4)})
+        elif template == "kt20_ar_floating_orange_nodes":
+            for idx_n in range(4):
+                tr.append({"token": f"ar_node_{idx_n + 1}", "at_s": round(0.06 + idx_n * 0.10, 4)})
+        return tr
+    if template in ("kt19_white_card_behind_orange_title", "kt21_white_dual_card_ribbon_swap"):
+        l_lbl = nfc(props.get("lead_text") or ("Như bạn và tôi" if template == "kt19_white_card_behind_orange_title" else "cùng các nhà sáng tạo")).strip()
+        h_lbl = nfc(props.get("hero_text") or props.get("main_text") or ("ĐÃ LÀM ĐIỀU NÀY" if template == "kt19_white_card_behind_orange_title" else "HỢP TÁC ĐỒNG BỘ")).strip()
+        out_tr = [
+            {"token": l_lbl, "at_s": round(float(props.get("lead_at_s", 0.04 if template == "kt19_white_card_behind_orange_title" else 0.14)), 4)},
+            {"token": h_lbl, "at_s": round(float(props.get("hero_at_s", props.get("main_at_s", 0.14 if template == "kt19_white_card_behind_orange_title" else 0.08))), 4)},
+        ]
+        if template == "kt21_white_dual_card_ribbon_swap":
+            out_tr.append({"token": "sync_icon_spin", "at_s": 0.16})
+        return out_tr
+    if template == "kt22_dark_glass_highlight_box":
+        h_lbl = nfc(props.get("hero_text") or props.get("main_text") or "Hiệu ứng giữ chân").strip()
+        b_txt = nfc(props.get("body_text") or props.get("sub_text") or "thực sự tạo khác biệt lớn ở ba giây đầu tiên").strip()
+        b_words = b_txt.split() if b_txt else []
+        _, b_times = _normalize_podcast_word_onsets(
+            [],
+            b_words,
+            props.get("body_onsets") or props.get("syllable_onsets"),
+            lead_start_s=float(props.get("body_at_s", 0.28)),
+        )
+        tr = [
+            {"token": h_lbl, "at_s": 0.0},
+            {"token": "amber_title_wipe", "at_s": round(float(props.get("wipe_start_frame", 12.0)) / 60.0, 4)},
+        ]
+        tr.extend({"token": w, "at_s": round(t, 4)} for w, t in zip(b_words, b_times))
+        return tr
+    if template == "kt23_3d_orbit_pills_dual_plane":
+        raw_items = props.get("items") or ["Vị trí", "Diện tích", "mức giá"]
+        items = [nfc(x).strip() for x in (raw_items.split(",") if isinstance(raw_items, str) else raw_items) if nfc(x).strip()] or ["Vị trí", "Diện tích", "mức giá"]
+        step = 1.05
+        return [{"token": lbl, "at_s": round(0.24 + idx_i * step, 4)} for idx_i, lbl in enumerate(items)]
+    if template == "kt24_realestate_progress_and_checklist":
+        m = nfc(props.get("mode") or "progress_bar").strip().lower()
+        if m == "dual_checklist":
+            raw_items = props.get("items") or [{"text": "LÀ NHÀ XÂY XONG"}, {"text": "TIỀN CHUẨN BỊ ĐỦ"}]
+            tr = []
+            for idx_c, it in enumerate(raw_items):
+                lbl = nfc(it.get("text") if isinstance(it, dict) else it).strip()
+                tr.append({"token": lbl, "at_s": round(0.14 + idx_c * float(props.get("stagger_s", 0.85)), 4)})
+            lead = nfc(props.get("lead_text") or "").strip()
+            if lead:
+                tr.append({"token": lead, "at_s": round(float(props.get("lead_at_s", 1.85)), 4)})
+            return tr
+        return [
+            {"token": nfc(props.get("kicker_text") or "Gần").strip(), "at_s": 0.05},
+            {"token": nfc(props.get("bar_label") or "BÀN GIAO").strip(), "at_s": round(float(props.get("sweep_start_s", 0.14)), 4)},
+            {"token": nfc(props.get("bottom_text") or "Quay lại mua").strip(), "at_s": round(float(props.get("bottom_at_s", 1.08)), 4)},
+        ]
+    if template == "kt25_25d_spatial_backdrop_elements":
+        m = nfc(props.get("mode") or "floating_bills").strip().lower()
+        tr = [{"token": f"backdrop:{m}", "at_s": 0.04}]
+        if m == "isometric_houses":
+            tr.append({"token": "scarcity_dim", "at_s": round(float(props.get("scarcity_dim_at_s", 0.95)), 4)})
+        return tr
+    if template == "kt26_3d_barchart_pill_shift":
+        return [
+            {"token": nfc(props.get("left_label") or "HÔM NAY").strip(), "at_s": 0.04},
+            {"token": "pill_arc_shift", "at_s": round(float(props.get("phase2_at_s", 1.12)), 4)},
+            {"token": f"{nfc(props.get('right_label') or 'NĂM SAU').strip()}_alert_x", "at_s": round(float(props.get("phase3_at_s", 2.28)), 4)},
+        ]
+    if template == "kt27_luxury_metallic_3d_hero":
+        lts = _import_luxury_typo_shaders()
+        shader_id = nfc(props.get("shader_id") or props.get("shader") or "horizon_gold_chrome").strip().lower()
+        meta = lts.SHADER_META.get(shader_id, lts.SHADER_META["horizon_gold_chrome"])
+        def_hero, def_sub, def_script = _KT27_DEFAULT_HERO_BY_SHADER.get(shader_id, ("Thích", "", ""))
+        hero_lbl = nfc(props.get("hero_text") or props.get("main_text") or def_hero).strip()
+        sub_lbl = nfc(props.get("sub_text") if props.get("sub_text") is not None else (props.get("lead_text") or def_sub)).strip()
+        scr_lbl = nfc(props.get("script_text") if props.get("script_text") is not None else (props.get("accent_text") or def_script)).strip()
+        sweep_start = float(meta["sweep_window_sec"][0])
+        tr = [{"token": hero_lbl, "at_s": 0.04}]
+        if sub_lbl:
+            tr.append({"token": sub_lbl, "at_s": 0.12 if shader_id == "champagne_titanium_gold" else 0.06})
+        tr.append({"token": f"shader_sweep:{shader_id}", "at_s": round(sweep_start, 4)})
+        if scr_lbl:
+            tr.append({"token": scr_lbl, "at_s": 0.26 if shader_id == "ruby_silver_script_lockup" else 0.14})
+        return tr
+    if template == "kt28_3d_icon_showcase_callout":
+        a3d = _import_3d_assets_library()
+        asset_id, _ = _extract_kt28_asset_and_params(props)
+        meta = a3d.ASSET_META.get(asset_id, {})
+        hero_t = float(meta.get("hero_time_sec", 1.25))
+        return [
+            {"token": f"3d_asset:{asset_id}", "at_s": 0.04},
+            {"token": "hero_peak", "at_s": round(hero_t, 4)},
+        ]
+    if template in (
+        "kt29_curved_crown_arc_and_split_halo",
+        "kt30_chromatic_flash_word_stagger",
+        "kt31_grapheme_caret_and_kerning_collapse",
+        "kt32_liquid_glass_pill_and_bento_matrix",
+        "kt33_framed_pip_chapter_and_bar_race",
+        "kt34_shape_mask_transitions",
+    ):
+        raw_words = props.get("words")
+        if isinstance(raw_words, list) and raw_words:
+            tr: list[dict[str, Any]] = []
+            for idx_w, w in enumerate(raw_words):
+                if isinstance(w, dict) and nfc(w.get("word") or "").strip():
+                    tr.append({"token": nfc(w["word"]).strip(), "at_s": round(float(w.get("start", idx_w * 0.18)), 4)})
+            if tr:
+                return tr
+        return [{"token": f"{template}:{nfc(props.get('mode') or 'default').strip()}", "at_s": 0.04}]
 
     triggers: list[dict[str, Any]] = []
-    if nfc(props.get("kicker") or props.get("setup_text") or props.get("left_text") or "").strip():
-        lbl = nfc(props.get("kicker") or props.get("setup_text") or props.get("left_text")).strip()
-        triggers.append({"token": lbl, "at_s": round(float(props.get("kicker_at_s", 0.02)), 4)})
+    if nfc(props.get("kicker") or props.get("setup_text") or props.get("left_text") or props.get("tag_text") or "").strip():
+        lbl = nfc(props.get("kicker") or props.get("setup_text") or props.get("left_text") or props.get("tag_text")).strip()
+        triggers.append({"token": lbl, "at_s": round(float(props.get("tag_at_s", props.get("kicker_at_s", 0.02))), 4)})
 
     main_lbl = nfc(props.get("right_text") or props.get("main_text") or "hero").strip()
-    main_at = float(props.get("turn_at_s", props.get("main_at_s", 0.06 if triggers else 0.03)))
+    default_main_at = 0.0 if template == "kt15_clone_wall_3d_strobe_hook" else (0.06 if triggers else 0.03)
+    main_at = float(props.get("turn_at_s", props.get("main_at_s", default_main_at)))
     triggers.append({"token": main_lbl, "at_s": round(main_at, 4)})
 
     if template == "kt09_strike_myth_laser_2phase":
@@ -7932,7 +12992,8 @@ def _extract_syllable_triggers(template: str, props: dict[str, Any]) -> list[dic
         triggers.append({"token": "ghost_echo", "at_s": round(float(props.get("echo_at_s", main_at + 0.12)), 4)})
     if nfc(props.get("accent_text") or props.get("line2_text") or "").strip():
         acc_lbl = nfc(props.get("accent_text") or props.get("line2_text")).strip()
-        triggers.append({"token": acc_lbl, "at_s": round(float(props.get("accent_at_s", main_at + 0.22)), 4)})
+        default_acc_delay = (9.0 / 60.0) if template == "kt13_zdepth_giant_editorial_sandwich" else 0.22
+        triggers.append({"token": acc_lbl, "at_s": round(float(props.get("accent_at_s", main_at + default_acc_delay)), 4)})
     return triggers
 
 
@@ -7994,9 +13055,13 @@ def render_kinetic_typo_batch(
         if job_frames is None:
             job_frames = max(1, round(float(job_dur) * job_fps))
 
-        w = int(job.get("width") or props.get("width") or kt_spec["width"])
-        explicit_h = job.get("height") or props.get("height")  # None = default height, grown to the content by the batch
-        h = int(explicit_h or default_plate_height(tpl, props))
+        explicit_h = job.get("height") or props.get("height")  # None = default height, grown to the content by the batch (kt01..kt12)
+        w, h = _resolve_template_dimensions(
+            tpl,
+            props,
+            width=job.get("width"),
+            height=job.get("height"),
+        )
         job_codec = nfc(job.get("alpha_codec") or job.get("alphaCodec") or alpha_codec)
         job_scale = float(job.get("device_scale_factor", job.get("scale", device_scale_factor)))
 
@@ -8007,7 +13072,7 @@ def render_kinetic_typo_batch(
                 "out": str(out_path),
                 "mode": "mov",
                 "width": w,
-                "height": int(explicit_h) if explicit_h else None,
+                "height": int(explicit_h) if explicit_h else (h if tpl in _V80_PLUS_KT_TEMPLATES else None),
                 "fps": job_fps,
                 "total_frames": int(job_frames),
                 "device_scale_factor": job_scale,
@@ -8015,26 +13080,77 @@ def render_kinetic_typo_batch(
             }
         )
 
-        theme_mode = "light" if nfc(props.get("theme", "dark")).strip().lower() == "light" else "dark"
+        is_white_podcast_tpl = tpl in ("kt19_white_card_behind_orange_title", "kt21_white_dual_card_ribbon_swap")
+        is_podcast_amber_tpl = tpl in (
+            "kt17_podcast_amber_dual_caption",
+            "kt18_podcast_concentric_orbit_radar",
+            "kt19_white_card_behind_orange_title",
+            "kt20_ar_floating_orange_nodes",
+            "kt21_white_dual_card_ribbon_swap",
+            "kt22_dark_glass_highlight_box",
+        )
+        theme_mode = (
+            "light"
+            if (is_white_podcast_tpl or nfc(props.get("theme", "dark")).strip().lower() == "light")
+            else "dark"
+        )
+        raw_blend = nfc(
+            job.get("blend_mode")
+            or props.get("blend_mode")
+            or kt_spec.get("default_blend_mode")
+            or "normal"
+        ).strip().lower()
+        if raw_blend not in ("normal", "difference", "exclusion", "overlay_guarded", "screen"):
+            raw_blend = "difference" if tpl == "kt14_luminance_blend_invert_kinetic" else "normal"
+
         is_whisper_clean = (
             tpl == "kt12_whisper_or_directional_echo"
             and nfc(props.get("mode", "whisper")).lower() == "whisper"
             and not (props.get("jewel_accent") or props.get("accent"))
         )
+        is_pure_invert_kt14 = tpl == "kt14_luminance_blend_invert_kinetic" and raw_blend in ("difference", "exclusion")
         accent_hex = (
-            ("#14171F" if theme_mode == "light" else "#FAFAFA")
-            if is_whisper_clean
-            else resolve_jewel_palette(props.get("jewel_accent") or props.get("accent") or "gold", theme=theme_mode)["hex"]
+            "#FAFAFA"
+            if is_pure_invert_kt14
+            else (
+                "#FF8418"
+                if (is_podcast_amber_tpl and not (props.get("jewel_accent") or props.get("accent")))
+                else (
+                    ("#14171F" if theme_mode == "light" else "#FAFAFA")
+                    if is_whisper_clean
+                    else resolve_jewel_palette(props.get("jewel_accent") or props.get("accent") or "gold", theme=theme_mode)["hex"]
+                )
+            )
         )
         is_svg_arc = (
             tpl == "kt11_cranial_svg_arc_or_tilt"
             and nfc(props.get("mode", "svg_arc")).lower() == "svg_arc"
         )
-        default_rail = "cranial_halo_rail" if is_svg_arc else "lower_chest_rail"
-        default_z = "midground_behind_subject" if is_svg_arc else "foreground_over_subject"
+        is_kt23_back = (
+            tpl == "kt23_3d_orbit_pills_dual_plane"
+            and nfc(props.get("plane", "front")).strip().lower() == "back"
+        )
+        is_kt28_backdrop = False
+        if tpl == "kt28_3d_icon_showcase_callout":
+            _a28_id, _a28_params = _extract_kt28_asset_and_params(props)
+            if _a28_id == "isometric_villa_cube_3d" and nfc(_a28_params.get("mode", "single")).strip().lower() == "matrix_cascade":
+                is_kt28_backdrop = True
+        if tpl == "kt27_luxury_metallic_3d_hero" and not (props.get("jewel_accent") or props.get("accent")):
+            _lts = _import_luxury_typo_shaders()
+            _sid = nfc(props.get("shader_id") or props.get("shader") or "horizon_gold_chrome").strip().lower()
+            _smeta = _lts.SHADER_META.get(_sid, {})
+            _spal = _smeta.get("palette") or []
+            if _spal:
+                accent_hex = str(_spal[-1])
+        default_rail = kt_spec.get("default_rail") or ("cranial_halo_rail" if is_svg_arc else "lower_chest_rail")
+        default_z = (
+            "behind_subject"
+            if (is_kt23_back or is_kt28_backdrop)
+            else (kt_spec.get("default_z_plane") or ("midground_behind_subject" if is_svg_arc else "foreground_over_subject"))
+        )
 
         typo_meta = {
-            "engine": "web_cinema_plate_engine_v7.1",
+            "engine": "web_cinema_plate_engine_v8.0",
             "mode": "mov",
             "theme": theme_mode,
             "out": str(out_path),
@@ -8050,6 +13166,7 @@ def render_kinetic_typo_batch(
             "entrance_style": nfc(
                 job.get("entrance_style") or props.get("entrance_style") or kt_spec["default_entrance_style"]
             ),
+            "recommended_blend_mode": raw_blend,
             "has_pill_badge": bool(nfc(props.get("badge_text") or props.get("pill_text") or "").strip()),
             "has_kicker": bool(nfc(props.get("kicker") or "").strip()),
             "plain_hero_text": _extract_plain_hero_text(tpl, props),
@@ -8425,6 +13542,16 @@ def run_self_test(out_dir: Path, concurrency: int | None = None) -> dict[str, An
         ("kt10_cursor_bars_pillar_gate", {"main_text": "3 bước khóa ảnh", "jewel_accent": "emerald"}),
         ("kt11_cranial_svg_arc_or_tilt", {"mode": "svg_arc", "main_text": "vòng sáng điện ảnh tự nhiên", "jewel_accent": "gold"}),
         ("kt12_whisper_or_directional_echo", {"mode": "directional_echo", "main_text": "lặp lại", "accent_text": "đúng cấu trúc nhịp", "jewel_accent": "crimson", "echo_at_s": 0.12}),
+        ("kt13_zdepth_giant_editorial_sandwich", {"main_text": "CHIỀU SÂU", "accent_text": "Chuẩn Điện Ảnh", "temple_gap_px": 160, "jewel_accent": "gold"}),
+        ("kt14_luminance_blend_invert_kinetic", {"main_text": "TÁCH KHỐI THẬT", "tag_text": "01 // TƯƠNG PHẢN", "blend_mode": "difference"}),
+        ("kt15_clone_wall_3d_strobe_hook", {"main_text": "PHÂN THÂN", "accent_text": "Nhịp Điện Ảnh", "wall_side": "right", "jewel_accent": "ice_cyan"}),
+        ("kt16_shutter_polaroid_flash_finisher", {"caption_text": "Khoảnh Khắc Thật", "jewel_accent": "gold"}),
+        ("kt23_3d_orbit_pills_dual_plane", {"items": ["Vị trí", "Diện tích", "mức giá"], "plane": "front"}),
+        ("kt24_realestate_progress_and_checklist", {"mode": "progress_bar", "kicker_text": "Gần", "bar_label": "BÀN GIAO", "bottom_text": "Quay lại mua"}),
+        ("kt25_25d_spatial_backdrop_elements", {"mode": "isometric_houses", "scarcity_dim_at_s": 0.95}),
+        ("kt26_3d_barchart_pill_shift", {"left_label": "HÔM NAY", "right_label": "NĂM SAU", "pill_top": "Mong muốn", "pill_bottom": "Ngân sách"}),
+        ("kt27_luxury_metallic_3d_hero", {"shader_id": "candy_red_3d_bevel", "hero_text": "Chờ", "z_plane": "front"}),
+        ("kt28_3d_icon_showcase_callout", {"asset_id": "glossy_red_hourglass_3d", "z_plane": "front"}),
     ]
 
     kt_jobs = [

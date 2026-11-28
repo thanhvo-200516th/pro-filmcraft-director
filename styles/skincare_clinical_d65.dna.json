@@ -1,0 +1,170 @@
+{
+  "schema_version": "9.0.0",
+  "style_id": "skincare_clinical_d65",
+  "display_name": "Skincare & Dental Clinical CRI-100 D65 (Porcelain Light Editorial)",
+  "compatible_industries": [
+    "skincare_beauty",
+    "dental_medical",
+    "nail_hair_salon"
+  ],
+  "source_telemetry": {
+    "distilled_from_mode": "domain_authored_preset",
+    "source_basenames": [
+      "skincare_beauty.pack.json",
+      "dental_medical.pack.json"
+    ],
+    "sample_count": 0,
+    "native_fps_median": 60.0,
+    "aspect_ratio": "9:16",
+    "measured_summary": {
+      "asl_median_s": 2.8,
+      "asl_mean_s": 3.0,
+      "shot_dur_cv": 0.55,
+      "glide_ratio_ge_2s": 0.78,
+      "velvet_drift_ratio": 0.8,
+      "zoom_direction_bias": "zoom_in",
+      "zoom_signed_median_pct_s": 1.2,
+      "shadow_cr_minus_cb": 0.0,
+      "skin_hue_deg": 124.0,
+      "luma_dr_p95_p05": 132.0,
+      "inter_shot_luma_span": 38.0,
+      "typo_zone_shares": [
+        0.22,
+        0.28,
+        0.5
+      ],
+      "bpm": 90.0,
+      "lufs_source": -14.0,
+      "lra_lu": 3.2,
+      "sfx_per_40s": 9.0,
+      "lpf_centroid_jump_hz": 0.0,
+      "pre_drop_dip_db": -5.0
+    }
+  },
+  "pacing_camera": {
+    "asl_target_s": 2.9,
+    "asl_band_s": [
+      2.0,
+      4.2
+    ],
+    "shot_dur_cv_band": [
+      0.3,
+      1.3
+    ],
+    "glide_ratio_min": 0.65,
+    "velvet_drift_min": 0.62,
+    "p90_jerk_max": 14.0,
+    "zoom_direction_bias": "zoom_in",
+    "zoom_signed_rate_pct_s": 1.2,
+    "allow_continuous_spatial_walkthrough": false,
+    "target_fps": 60
+  },
+  "color_grade": {
+    "profile_id": "skincare_clinical_d65",
+    "palette_hex": {
+      "bg": "#FAF6F1",
+      "accent": "#D8A48F",
+      "secondary": "#0EA5E9",
+      "light_polarity": "#FAFAFA"
+    },
+    "shadow_cr_minus_cb_target": 0.0,
+    "shadow_cr_minus_cb_band": [
+      -3.0,
+      3.5
+    ],
+    "shadow_cr_minus_cb_outer": [
+      -5.5,
+      5.5
+    ],
+    "skin_hue_deg_band": [
+      112.0,
+      134.0
+    ],
+    "luma_dr_p95_p05_band": [
+      90.0,
+      195.0
+    ],
+    "black_toe_p05_max": 24.0,
+    "inter_shot_luma_span_min": 10.0,
+    "polarity_flip_required": false,
+    "top2_hue_concentration_min": 0.55,
+    "multi_hue_clutter_max_pct": 6.0,
+    "cri_d65_strict_lock": true,
+    "cold_tint_food_veto": false,
+    "light_canvas_expected": true,
+    "repair_grade_hint": {
+      "profile_id": "skincare_clinical_d65",
+      "enforce_cri100_d65_neutral": true,
+      "target_shadow_cr_minus_cb": 0.0,
+      "skin_vectorscope_lock_deg": 124.0,
+      "remove_warm_yellow_or_teal_lut": true,
+      "preserve_porcelain_light_canvas": "#FAF6F1"
+    }
+  },
+  "typography_zdepth": {
+    "preferred_templates": [
+      "kt04_split_serif_sans_hero",
+      "kt09_chest_tactile_word_rail",
+      "kt13_zdepth_giant_editorial_sandwich",
+      "kt27_luxury_metallic_3d_hero"
+    ],
+    "shader_engine": "porcelain_editorial_serif_60fps",
+    "zdepth_mode": "porcelain_editorial_clean",
+    "zone_shares_target": {
+      "upper": 0.22,
+      "mid_behind": 0.28,
+      "chest": 0.5
+    },
+    "upper_share_max": 0.3,
+    "chest_mid_share_min": 0.68,
+    "zone_entropy_min": 0.58,
+    "top_kicker_ratio_max": 0.24,
+    "hard_vetoes": [
+      "webcam_box_on_white",
+      "corner_pip",
+      "neon_body_stroke",
+      "face_core_overlap",
+      "hair_crown_guillotine"
+    ],
+    "allow_circular_iris_orbit": false,
+    "clean_breathing_min_pct": 18.0,
+    "clean_breathing_max_pct": 82.0,
+    "outro_flash_expected": false
+  },
+  "audio_master": {
+    "target_lufs_studio_master": -14.0,
+    "lufs_tolerance_lu": 0.75,
+    "max_true_peak_dbtp": -1.0,
+    "lra_band_lu": [
+      1.8,
+      6.2
+    ],
+    "bpm_target": 90.0,
+    "bpm_band": [
+      78.0,
+      106.0
+    ],
+    "lpf_drop_required": false,
+    "lpf_centroid_jump_min_hz": 0.0,
+    "lpf_centroid_ratio_min": 1.0,
+    "pre_drop_dip_max_db": -4.0,
+    "sfx_density_per40s_band": [
+      4.0,
+      16.0
+    ],
+    "diegetic_foley_priority": true
+  },
+  "critic_weights": {
+    "S1_pacing_camera": 0.14,
+    "S2_kinetic_typography": 0.18,
+    "S3_zdepth_framing": 0.2,
+    "S4_color_grade": 0.24,
+    "S5_audio_master": 0.14,
+    "S6_visual_arc_clutter": 0.1
+  },
+  "pass_gates": {
+    "composite_min": 86.0,
+    "subscore_min": 72.0,
+    "zero_hard_veto_failures": true
+  }
+}

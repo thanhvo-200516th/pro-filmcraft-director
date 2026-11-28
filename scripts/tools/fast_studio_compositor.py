@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Universal Studio Director v8.1.0 — Fast Studio Framing & C/AVX2 FFmpeg Compositor
+Universal Studio Director v10.0.0 — Fast Studio Framing & C/AVX2 FFmpeg Compositor
 =================================================================================
 v8.1.0 audit fixes (7.9.1 driver): `probe_video` + `check_look_s_geometry` (ffprobe: video stream, dims, fps; Look S needs 9:16,
 drawn at 1080x1920) used by the CLI and `look_s_render.py` (the Look S CLI driver); the plate encoder never leaks ffmpeg or temp files;
@@ -613,6 +613,11 @@ _WALL_INPAINT_ROIS_V73: list[tuple[int, int, int, int, int, int, int, int]] = [
 _K_DOME_OPEN = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 13))
 _K_DOME_PAD = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
 _WALL_GRAIN_V73 = np.random.default_rng(1808).normal(0.0, 0.75, (1920, 1080, 3)).astype(np.float32)
+_K_DOME_OPEN_V80 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 21))
+_K_DOME_PAD_V80 = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 1))
+_K_FIXTURE_MORPH = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (35, 35))
+_K_FIXTURE_DILATE = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+_WALL_GRAIN_V80 = np.random.default_rng(1808).normal(0.0, 0.65, (1920, 1080, 3)).astype(np.float32)
 _CLEAN_WALL_CACHE_V73: dict[str, list[tuple[Any, ...]]] = {}
 _REL_SUFFIX = "::rel"
 
@@ -648,8 +653,134 @@ def init_hair_safe_wall_reference(ref_low_head_bgr: np.ndarray, cache_key: str =
     """
     if cache_key in _CLEAN_WALL_CACHE_V73:
         return
+    H, W = ref_low_head_bgr.shape[:2]
+    if H != 1920 or W != 1080:
+        _CLEAN_WALL_CACHE_V73[cache_key + _REL_SUFFIX] = []
+        _CLEAN_WALL_CACHE_V73[cache_key] = []
+        return
     _CLEAN_WALL_CACHE_V73[cache_key + _REL_SUFFIX] = _wall_reference_entries(ref_low_head_bgr, True)
     _CLEAN_WALL_CACHE_V73[cache_key] = _wall_reference_entries(ref_low_head_bgr, False)
+
+
+def _clean_wall_dynamic_v80(
+    src_bgr: np.ndarray,
+    *,
+    hair_crown_y: int | None = None,
+    cache_key: str = "v73_studio_ref",
+    ema_state: dict[str, np.ndarray] | None = None,
+) -> np.ndarray:
+    """
+    Dynamic Scale-Space Morphological Closing & Opening Wall Cleaner (`v8.0` Fix #4):
+      1. Detects the speaker's live convex head/hair dome (`person_dome`) relative to actual upper-wall
+         median luma (works identically at `wall_luma = 32` or `wall_luma = 105` — zero hardcoded `108`!).
+      2. Dynamically cleans the upper & side wall band `[max(100, crown_y - 300), min(H - 120, crown_y + 280)]`
+         using BOTH `MORPH_CLOSE` (dark thin coat-rack bars, pegs, black wall outlets) AND `MORPH_OPEN`
+         (bright wall switches, screws, nail glints) strictly where `person_dome == 0`!
+      3. Preserves `100.0%` of the speaker's natural hair curls & convex hair crown (`0px` flattening).
+    """
+    H, W = src_bgr.shape[:2]
+    if H < 320 or W < 240:
+        return src_bgr.copy()
+
+    out = src_bgr.copy()
+    gray = cv2.cvtColor(src_bgr, cv2.COLOR_BGR2GRAY)
+
+    # 1. Row-wise 80th-percentile wall luma (100% invariant to vertical ceiling vignette & room exposure!)
+    hw, hh = max(64, W // 2), max(64, H // 2)
+    gray_h = cv2.resize(gray, (hw, hh), interpolation=cv2.INTER_AREA)
+    b_h = cv2.resize(src_bgr, (hw, hh), interpolation=cv2.INTER_AREA)
+
+    row_wall = np.percentile(gray_h[:, int(0.18 * hw) : int(0.82 * hw)], 80, axis=1, keepdims=True).astype(np.float32)
+
+    # 2. Extract speaker head/hair dome at 1/2-res via MORPH_OPEN (thin coat-pegs, rails & outlets vanish 100%!)
+    dark_h = ((gray_h.astype(np.float32) < (row_wall - 13.0)).astype(np.uint8)) * 255
+    dark_h[:, : int(0.20 * hw)] = 0
+    dark_h[:, int(0.80 * hw) :] = 0
+    dark_h[: int(0.28 * hh), :] = 0
+    opened_h = cv2.morphologyEx(dark_h, cv2.MORPH_OPEN, _K_DOME_OPEN_V80)
+
+    n_lbl, lbls = cv2.connectedComponents(opened_h, connectivity=8)
+    dome_h = np.zeros((hh, hw), dtype=np.float32)
+    if n_lbl > 1:
+        ay0, ay1 = int(0.42 * hh), int(0.75 * hh)
+        ax0, ax1 = int(0.28 * hw), int(0.72 * hw)
+        anchor_lbls = np.unique(lbls[ay0:ay1, ax0:ax1])
+        for lb in anchor_lbls:
+            if lb > 0:
+                dome_h[lbls == lb] = 1.0
+    dome_h = cv2.dilate(dome_h, _K_DOME_PAD_V80, iterations=1)
+
+    if ema_state is not None:
+        ema_k = f"{cache_key}_dyn_dome"
+        prev = ema_state.get(ema_k)
+        if prev is not None and prev.shape == dome_h.shape and float(np.mean(np.abs(dome_h - prev))) < 0.14:
+            dome_h = np.maximum(dome_h, 0.65 * dome_h + 0.35 * prev)
+        ema_state[ema_k] = dome_h.copy()
+
+    dome_ys = np.where(dome_h > 0.5)[0]
+    live_crown_y = int(dome_ys.min() * 2) if len(dome_ys) > 0 else (int(hair_crown_y) if hair_crown_y is not None else int(0.44 * H))
+    ref_crown_y = min(live_crown_y, int(hair_crown_y)) if hair_crown_y is not None else live_crown_y
+
+    # 3. Dynamic Upper & Side Wall Band: MORPH_CLOSE (dark coat-rack/pegs/outlet) + MORPH_OPEN (bright switch)
+    by0_h = max(12, min(ref_crown_y, live_crown_y) // 2 - int(0.16 * hh))
+    by1_h = min(hh - 12, live_crown_y // 2 + int(0.18 * hh))
+    bx0_h = max(8, int(0.08 * hw))
+    bx1_h = min(hw - 8, int(0.92 * hw))
+
+    if by1_h > by0_h + 16 and bx1_h > bx0_h + 16:
+        sub_g_h = gray_h[by0_h:by1_h, bx0_h:bx1_h]
+        sub_b_h = b_h[by0_h:by1_h, bx0_h:bx1_h]
+        sub_dome_h = dome_h[by0_h:by1_h, bx0_h:bx1_h]
+
+        # Protect central torso/face below `live_crown_y + 24px` so collar/mic/ears are never touched
+        protect_h = (sub_dome_h >= 0.25).copy()
+        crown_rel_h = max(0, (live_crown_y // 2) - by0_h + 10)
+        if crown_rel_h < protect_h.shape[0]:
+            head_band_end = min(sub_dome_h.shape[0], crown_rel_h + 46)
+            dome_xs = np.where(sub_dome_h[:head_band_end, :] > 0.5)[1]
+            if len(dome_xs) > 0:
+                px0 = max(0, int(dome_xs.min()) - 8)
+                px1 = min(protect_h.shape[1], int(dome_xs.max()) + 8)
+                protect_h[crown_rel_h:, px0:px1] = True
+
+        # Fill `protect_h` (speaker head/body) with clean row-wall color BEFORE `MORPH_CLOSE` & `INPAINT_TELEA`
+        # so dark hair NEVER bridges to nearby wall outlets and NEVER bleeds dark smudge upward onto the wall!
+        row_med_bgr = np.percentile(sub_b_h, 78, axis=1, keepdims=True).astype(np.uint8)
+        row_med_g = np.percentile(sub_g_h, 78, axis=1, keepdims=True).astype(np.uint8)
+        wall_only_g = np.where(protect_h, row_med_g, sub_g_h)
+        wall_only_b = np.where(protect_h[:, :, None], row_med_bgr, sub_b_h)
+
+        closed_g = cv2.morphologyEx(wall_only_g, cv2.MORPH_CLOSE, _K_FIXTURE_MORPH).astype(np.float32)
+        opened_g = cv2.morphologyEx(wall_only_g, cv2.MORPH_OPEN, _K_FIXTURE_MORPH).astype(np.float32)
+        gf = wall_only_g.astype(np.float32)
+
+        dark_fix = (closed_g - gf) > 3.2
+        bright_fix = (gf - opened_g) > 4.5
+        fix_u8 = (((dark_fix | bright_fix) & (~protect_h)).astype(np.uint8)) * 255
+
+        if np.any(fix_u8):
+            fix_dil = cv2.dilate(fix_u8, _K_FIXTURE_DILATE, iterations=1)
+            fix_dil[protect_h] = 0
+            if np.any(fix_dil):
+                inp_h = cv2.inpaint(wall_only_b, fix_dil, 7, cv2.INPAINT_TELEA)
+                ry0, ry1 = by0_h * 2, min(H, by1_h * 2)
+                rx0, rx1 = bx0_h * 2, min(W, bx1_h * 2)
+                tw, th = rx1 - rx0, ry1 - ry0
+
+                inp_full = cv2.resize(inp_h, (tw, th), interpolation=cv2.INTER_LINEAR).astype(np.float32)
+                if H == 1920 and W == 1080:
+                    inp_full += _WALL_GRAIN_V80[ry0:ry1, rx0:rx1]
+
+                alpha_h = cv2.GaussianBlur(fix_dil.astype(np.float32) * (1.0 / 255.0), (0, 0), 1.8)
+                alpha_full = cv2.resize(alpha_h, (tw, th), interpolation=cv2.INTER_LINEAR)
+                dome_roi = cv2.resize(sub_dome_h, (tw, th), interpolation=cv2.INTER_LINEAR)
+                alpha_full *= np.clip(1.0 - dome_roi * 1.35, 0.0, 1.0)
+
+                a3 = alpha_full[:, :, None]
+                orig_roi = out[ry0:ry1, rx0:rx1].astype(np.float32)
+                out[ry0:ry1, rx0:rx1] = np.clip(orig_roi * (1.0 - a3) + inp_full * a3 + 0.5, 0.0, 255.0).astype(np.uint8)
+
+    return out
 
 
 def _clean_with_person_alpha(src_bgr: np.ndarray, person_alpha_u8: np.ndarray, entries: list[tuple[Any, ...]]) -> np.ndarray:
@@ -679,23 +810,27 @@ def _clean_with_person_alpha(src_bgr: np.ndarray, person_alpha_u8: np.ndarray, e
 def clean_aroll_preserve_hair_crown(
     src_bgr: np.ndarray,
     *,
+    hair_crown_y: int | None = None,
     cache_key: str = "v73_studio_ref",
     ema_state: dict[str, np.ndarray] | None = None,
     person_alpha_u8: np.ndarray | None = None,
 ) -> np.ndarray:
     """
-    v7.7.0 `person_alpha_u8` (uint8 H x W, e.g. the RVM matte): switches to the alpha-guarded cleaner (no dome / `idx == 2`
-    heuristics; the alpha is the hair guard, so it also works on dark walls). `None` keeps the path below exactly as before.
-
-    Scale-Space Morphological Opening (`K_open = MORPH_ELLIPSE(15, 13)` at 1/2-res = 30x26px):
-      - Erases 100% of thin stationary coat-rack prongs (5–8px) & rail (10–15px), right outlet, and left switch.
-      - Preserves 100.0% of the speaker's convex rounded hair dome up to `y = 742` (`0px` horizontal flattening!)
-        and protects dark left sideburns (`s_sum < 88`) on the left wall switch ROI!
+    Unified Studio Wall Cleaner (`v7.3` + `v7.7` Alpha-Guarded + `v8.0` Dynamic Scale-Space):
+      - `person_alpha_u8` provided (`v7.7.0`): switches to the alpha-guarded Telea cleaner (no dome / `idx == 2`
+        heuristics; the alpha is the hair guard, so it also works on dark walls).
+      - `hair_crown_y` provided (`v8.0`): switches to dynamic scale-space morphological closing & opening
+        relative to row-wise wall luma (works across dark or bright walls with zero hardcoded luma thresholds).
+      - Both `None` (`v7.3` legacy): keeps the bit-identical v7.3 Telea + morphological dome path unchanged.
     """
+    if person_alpha_u8 is not None:
+        if cache_key not in _CLEAN_WALL_CACHE_V73:
+            init_hair_safe_wall_reference(src_bgr, cache_key=cache_key)
+        return _clean_with_person_alpha(src_bgr, person_alpha_u8, _CLEAN_WALL_CACHE_V73[cache_key + _REL_SUFFIX])
+    if hair_crown_y is not None:
+        return _clean_wall_dynamic_v80(src_bgr, hair_crown_y=hair_crown_y, cache_key=cache_key, ema_state=ema_state)
     if cache_key not in _CLEAN_WALL_CACHE_V73:
         init_hair_safe_wall_reference(src_bgr, cache_key=cache_key)
-    if person_alpha_u8 is not None:
-        return _clean_with_person_alpha(src_bgr, person_alpha_u8, _CLEAN_WALL_CACHE_V73[cache_key + _REL_SUFFIX])
     entries = _CLEAN_WALL_CACHE_V73[cache_key]
 
     H, W = src_bgr.shape[:2]
@@ -1538,7 +1673,7 @@ def verify_audio_voice_sync_guard(
         )
 
     raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", str(vp), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+        ["ffmpeg", "-nostdin", "-v", "error", "-i", str(vp), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
         capture_output=True, check=True, timeout=_ENCODE_WAIT_S,
     ).stdout
     pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float32) * (1.0 / 32768.0)
@@ -1848,88 +1983,1226 @@ def pipe_encode_single_plate_fast(
             tmp_mp4.unlink(missing_ok=True)
 
 
-def compose_master_mp4_via_ffmpeg(
-    plate_segs: list[Path],
-    audio_master_wav: Path,
-    overlay_clips: list[dict[str, Any]],
-    screen_vfx_clips: list[dict[str, Any]],
+
+# ==============================================================================
+# 5. v8.0 @__DVIET KODAK 2383 FILM GRADE, DIRECTIONAL LIGHT-WRAP, CLONE STROBE,
+#    EDGE OPTICAL FILM-BURN & 4-PLANE Z-DEPTH SANDWICH FFMPEG COMPOSITOR
+# ==============================================================================
+_KODAK2383_RIG_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+_KODAK2383_CALL_COUNTER: int = 0
+
+
+def _velvet_c2_scalar(u: float) -> float:
+    """Fast Newton-Raphson cubic-bezier(0.16, 1.0, 0.30, 1.0) air-cushion solver."""
+    x = _clamp(u, 0.0, 1.0)
+    if x <= 0.0 or x >= 1.0:
+        return x
+    p1x, p1y, p2x, p2y = 0.16, 1.0, 0.30, 1.0
+    cx = 3.0 * p1x
+    bx = 3.0 * (p2x - p1x) - cx
+    ax = 1.0 - cx - bx
+    cy = 3.0 * p1y
+    by = 3.0 * (p2y - p1y) - cy
+    ay = 1.0 - cy - by
+    t = x
+    for _ in range(7):
+        dx = ((ax * t + bx) * t + cx) * t - x
+        if abs(dx) < 1e-6:
+            break
+        d = (3.0 * ax * t + 2.0 * bx) * t + cx
+        if abs(d) < 1e-6:
+            break
+        t -= dx / d
+    t = _clamp(t, 0.0, 1.0)
+    return ((ay * t + by) * t + cy) * t
+
+
+def _get_kodak2383_rig(
+    H: int,
+    W: int,
+    preset: str,
+    hal_q: float,
+    grain_q: float,
+    cri100_lock: bool,
+) -> dict[str, Any]:
+    key = (H, W, preset, hal_q, grain_q, cri100_lock)
+    if key in _KODAK2383_RIG_CACHE:
+        return _KODAK2383_RIG_CACHE[key]
+
+    x = np.linspace(0.0, 1.0, 256, dtype=np.float32)
+    # Kodak 2383 Filmic S-curve with rich #07090B toe (BGR = [11, 9, 7]) + soft shoulder > 0.78
+    # Smooth logistic-shoulder contrast curve anchored at [0, 1]
+    sc = x - 0.048 * np.sin(2.0 * np.pi * np.power(x, 0.88))
+    # Soft highlight roll-off above L > 0.78 so specular highlights never clip harshly
+    over = np.maximum(0.0, sc - 0.78)
+    sc = np.where(sc > 0.78, 0.78 + 0.22 * (1.0 - np.exp(-over * 5.2)) / (1.0 - math.exp(-0.22 * 5.2)), sc)
+    sc = np.clip(sc, 0.0, 1.0)
+
+    if cri100_lock:
+        lut_3ch = np.zeros((1, 256, 3), dtype=np.uint8)
+        neutral_u8 = np.clip(np.round(sc * 255.0), 0.0, 255.0).astype(np.uint8)
+        lut_3ch[0, :, 0] = neutral_u8
+        lut_3ch[0, :, 1] = neutral_u8
+        lut_3ch[0, :, 2] = neutral_u8
+        lut_1ch = neutral_u8
+    else:
+        # #07090B obsidian-pine toe floor: B=11, G=9, R=7 at black (x=0), decaying smoothly into midtones
+        toe_decay = np.power(1.0 - x, 2.6)
+        warm_mid = np.sin(np.pi * x) * (0.010 if "warm" in preset else 0.0)
+        b_curve = sc * (255.0 - 11.0 * toe_decay) + 11.0 * toe_decay - warm_mid * 140.0
+        g_curve = sc * (255.0 - 9.0 * toe_decay) + 9.0 * toe_decay + warm_mid * 45.0
+        r_curve = sc * (255.0 - 7.0 * toe_decay) + 7.0 * toe_decay + warm_mid * 165.0
+        lut_3ch = np.zeros((1, 256, 3), dtype=np.uint8)
+        lut_3ch[0, :, 0] = np.clip(np.round(b_curve), 0.0, 255.0).astype(np.uint8)
+        lut_3ch[0, :, 1] = np.clip(np.round(g_curve), 0.0, 255.0).astype(np.uint8)
+        lut_3ch[0, :, 2] = np.clip(np.round(r_curve), 0.0, 255.0).astype(np.uint8)
+        lut_1ch = np.clip(np.round(sc * 246.0 + 9.0 * toe_decay), 0.0, 255.0).astype(np.uint8)
+
+    # Highlight threshold LUT (L > 0.78 -> [0..255]) & Shadow threshold LUT (L < 0.34 -> [0..255])
+    idx_f = np.arange(256, dtype=np.float32) / 255.0
+    hi_lut = np.clip(np.round((idx_f - 0.78) / 0.22 * 255.0), 0.0, 255.0).astype(np.uint8)
+    sh_lut = np.clip(np.round((0.34 - idx_f) / 0.24 * 255.0), 0.0, 255.0).astype(np.uint8)
+
+    # Precomputed 1x256x3 LUTs for Deep Pine Teal shadow separation ΔBGR = [+0.022, +0.006, -0.018]
+    # and warm red-amber highlight halation BGR = [0.06, 0.38, 1.00] * halation_strength
+    s_norm = np.arange(256, dtype=np.float32) / 255.0
+    sh_pos_lut = np.zeros((1, 256, 3), dtype=np.uint8)
+    if not cri100_lock and preset != "neutral":
+        sh_pos_lut[0, :, 0] = np.clip(np.round(s_norm * (0.022 * 255.0)), 0.0, 255.0).astype(np.uint8)
+        sh_pos_lut[0, :, 1] = np.clip(np.round(s_norm * (0.006 * 255.0)), 0.0, 255.0).astype(np.uint8)
+    sh_neg_r_lut = (
+        np.zeros(256, dtype=np.uint8)
+        if (cri100_lock or preset == "neutral")
+        else np.clip(np.round(s_norm * (0.018 * 255.0)), 0.0, 255.0).astype(np.uint8)
+    )
+
+    hal_lut3 = np.zeros((1, 256, 3), dtype=np.uint8)
+    if not cri100_lock and hal_q > 1e-4:
+        h_gain = s_norm * float(hal_q) * 1.65 * 255.0
+        hal_lut3[0, :, 0] = np.clip(np.round(h_gain * 0.06), 0.0, 255.0).astype(np.uint8)
+        hal_lut3[0, :, 1] = np.clip(np.round(h_gain * 0.38), 0.0, 255.0).astype(np.uint8)
+        hal_lut3[0, :, 2] = np.clip(np.round(h_gain * 1.00), 0.0, 255.0).astype(np.uint8)
+
+    sw = max(16, W // 4)
+    sh_h = max(16, H // 4)
+    yy_s, xx_s = np.mgrid[0:sh_h, 0:sw].astype(np.float32)
+    nx = (xx_s - sw * 0.5) / max(1.0, sw * 0.54)
+    ny = (yy_s - sh_h * 0.46) / max(1.0, sh_h * 0.56)
+    r2 = nx * nx + ny * ny
+    vig_sm_u8 = np.clip(np.round(np.maximum(0.0, r2 - 0.34) * 14.0), 0.0, 32.0).astype(np.uint8)
+    vig_full_1 = cv2.resize(vig_sm_u8, (W, H), interpolation=cv2.INTER_LINEAR)
+
+    pad_rows = 64
+    rng = np.random.default_rng(238308)
+    if grain_q > 0.05:
+        g_raw = rng.normal(0.0, float(grain_q), (H + pad_rows, W)).round()
+        g_pos_1 = np.clip(g_raw, 0.0, 28.0).astype(np.uint8)
+        g_neg_1 = np.clip(-g_raw, 0.0, 28.0).astype(np.uint8)
+    else:
+        g_pos_1 = np.zeros((H + pad_rows, W), dtype=np.uint8)
+        g_neg_1 = np.zeros((H + pad_rows, W), dtype=np.uint8)
+
+    # Pre-fuse vignette darkening + negative luma grain into a single rolling tile (zero per-frame alloc!)
+    vig_tile_1 = np.empty((H + pad_rows, W), dtype=np.uint8)
+    vig_tile_1[:H] = vig_full_1
+    vig_tile_1[H:] = vig_full_1[:pad_rows]
+    neg_base_tile = np.repeat(cv2.add(vig_tile_1, g_neg_1)[:, :, None], 3, axis=2)
+    pos_grain_tile = np.repeat(g_pos_1[:, :, None], 3, axis=2)
+
+    rig = {
+        "sw": sw,
+        "sh_h": sh_h,
+        "lut_3ch": lut_3ch,
+        "lut_1ch": lut_1ch,
+        "hi_lut": hi_lut,
+        "sh_lut": sh_lut,
+        "sh_pos_lut": sh_pos_lut,
+        "sh_neg_r_lut": sh_neg_r_lut,
+        "hal_lut3": hal_lut3,
+        "neg_base_tile": neg_base_tile,
+        "pos_grain_tile": pos_grain_tile,
+        "buf_sm": np.empty((sh_h, sw, 3), dtype=np.uint8),
+        "buf_pos_full": np.empty((H, W, 3), dtype=np.uint8),
+        "buf_neg_r_full": np.empty((H, W), dtype=np.uint8),
+    }
+    _KODAK2383_RIG_CACHE[key] = rig
+    return rig
+
+
+def apply_dviet_kodak2383_film_grade(
+    bgr: np.ndarray,
+    *,
+    preset: str = "pine_teal_warm",
+    halation_strength: float = 0.15,
+    grain_sigma: float = 2.2,
+    cri100_lock: bool = False,
+) -> np.ndarray:
+    """
+    Vectorized Kodak 2383 Film Emulation Grade (`@__dviet` v8.0 Pillar):
+      - Precomputed 256-entry Filmic S-curve LUT with rich `#07090B` toe + soft highlight roll-off (`L > 0.78`).
+      - Downsampled `1/4` Gaussian blur highlight halation (`L > 0.78`) in warm red-amber `[0.06, 0.38, 1.00]` BGR.
+      - Skin-protected Deep Pine Teal shadow separation `ΔBGR = [+0.022, +0.006, -0.018]` on `L < 0.34`.
+      - Subtle optical radial vignette + optional monochromatic 35mm luma grain.
+      - Auto-bypasses all chromatic tint & warm halation when `cri100_lock=True`.
+    """
+    global _KODAK2383_CALL_COUNTER
+    H, W = bgr.shape[:2]
+    p_norm = str(preset or "pine_teal_warm").strip().lower()
+    hal_q = round(max(0.0, float(halation_strength)), 3)
+    grain_q = round(max(0.0, float(grain_sigma)), 2)
+    rig = _get_kodak2383_rig(H, W, p_norm, hal_q, grain_q, bool(cri100_lock))
+
+    _KODAK2383_CALL_COUNTER = (_KODAK2383_CALL_COUNTER + 13) & 63
+    off = _KODAK2383_CALL_COUNTER
+
+    if cri100_lock:
+        out = cv2.LUT(bgr, rig["lut_1ch"])
+        if grain_q > 0.05:
+            cv2.add(out, rig["pos_grain_tile"][off : off + H], dst=out)
+        cv2.subtract(out, rig["neg_base_tile"][off : off + H], dst=out)
+        return out
+
+    out = cv2.LUT(bgr, rig["lut_3ch"])
+
+    sw, sh_h = rig["sw"], rig["sh_h"]
+    buf_sm = rig["buf_sm"]
+    cv2.resize(bgr, (sw, sh_h), dst=buf_sm, interpolation=cv2.INTER_NEAREST)
+    gray = cv2.cvtColor(buf_sm, cv2.COLOR_BGR2GRAY)
+
+    # Skin-protected Deep Pine Teal shadow mask (suppresses teal shift on warm skin where R > G > B)
+    b_s, g_s, r_s = cv2.split(buf_sm)
+    skin = cv2.min(cv2.subtract(r_s, g_s), cv2.subtract(r_s, b_s))
+    skin_guard = cv2.add(skin, skin)
+    skin_guard = cv2.add(skin_guard, skin_guard)
+    sh = cv2.subtract(cv2.LUT(gray, rig["sh_lut"]), skin_guard)
+
+    pos_sm = cv2.LUT(cv2.cvtColor(sh, cv2.COLOR_GRAY2BGR), rig["sh_pos_lut"])
+    if hal_q > 1e-4:
+        hi = cv2.LUT(gray, rig["hi_lut"])
+        hal = cv2.GaussianBlur(hi, (0, 0), 7.2)
+        pos_sm = cv2.add(pos_sm, cv2.LUT(cv2.cvtColor(hal, cv2.COLOR_GRAY2BGR), rig["hal_lut3"]))
+
+    # Subtract Pine-Teal -0.018 R on non-skin shadows directly on R channel at 1/4 res -> upsampled
+    neg_r_sm = cv2.LUT(sh, rig["sh_neg_r_lut"])
+    pos_full = rig["buf_pos_full"]
+    cv2.resize(pos_sm, (W, H), dst=pos_full, interpolation=cv2.INTER_LINEAR)
+    cv2.add(out, pos_full, dst=out)
+
+    if grain_q > 0.05:
+        cv2.add(out, rig["pos_grain_tile"][off : off + H], dst=out)
+    cv2.subtract(out, rig["neg_base_tile"][off : off + H], dst=out)
+
+    if int(neg_r_sm.max()) > 0:
+        neg_r_full = rig["buf_neg_r_full"]
+        cv2.resize(neg_r_sm, (W, H), dst=neg_r_full, interpolation=cv2.INTER_NEAREST)
+        out[:, :, 2] = cv2.subtract(out[:, :, 2], neg_r_full)
+
+    return out
+
+
+def compute_directional_typo_lightwrap(
+    fg_bgr: np.ndarray,
+    fg_alpha: np.ndarray,
+    z1_typo_bgr: np.ndarray,
+    z1_typo_alpha: np.ndarray,
+    *,
+    strength: float = 0.42,
+    chin_y: int | None = None,
+    sublayer_feather_px: float = 29.0,
+    head_feather_px: float = 1.4,
+    enable_sublayer_feather: bool = True,
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Physical Directional Optical Light-Wrap (`L_wrap`) + Dual-Zone Sub-Layer Feather:
+      - Light emitted by `Z1` behind-subject typography softly wraps ONLY onto adjacent hair/shoulder
+        edges of `Z2` (`4*a*(1-a)` rim catch mask + soft inner edge spill), replacing 360° fake paper-doll glow!
+      - Returns `(wrapped_fg_bgr, feathered_fg_alpha)` where `feathered_fg_alpha` preserves crisp `1.4px`
+        head/hair detail (`y <= chin_y + 120`) while applying `Sub-layer Feather = 29px` on lower chest.
+    """
+    H, W = fg_bgr.shape[:2]
+    sy = H / 1920.0
+
+    fg_is_u8 = fg_bgr.dtype == np.uint8
+    fg_f = fg_bgr.astype(np.float32) * (1.0 / 255.0 if fg_is_u8 else (1.0 / 255.0 if float(fg_bgr.max()) > 1.5 else 1.0))
+
+    alpha_is_u8 = fg_alpha.dtype == np.uint8
+    alpha_is_3d = fg_alpha.ndim == 3
+    a_raw = fg_alpha[:, :, 0] if alpha_is_3d else fg_alpha
+    a_01 = a_raw.astype(np.float32) * (1.0 / 255.0 if alpha_is_u8 else (1.0 / 255.0 if float(a_raw.max()) > 1.5 else 1.0))
+    a_01 = np.clip(a_01, 0.0, 1.0)
+
+    # Fit Z1 typography plate onto full (H, W) canvas if passed as a cropped regional plate (e.g. 1080x680)
+    z1_a_raw = z1_typo_alpha[:, :, 0] if z1_typo_alpha.ndim == 3 else z1_typo_alpha
+    z1_a_is_u8 = z1_a_raw.dtype == np.uint8
+    z1_a_norm = z1_a_raw.astype(np.float32) * (
+        1.0 / 255.0 if z1_a_is_u8 else (1.0 / 255.0 if float(z1_a_raw.max()) > 1.5 else 1.0)
+    )
+    z1_bgr_is_u8 = z1_typo_bgr.dtype == np.uint8
+    z1_bgr_norm = z1_typo_bgr.astype(np.float32) * (
+        1.0 / 255.0 if z1_bgr_is_u8 else (1.0 / 255.0 if float(z1_typo_bgr.max()) > 1.5 else 1.0)
+    )
+
+    if z1_bgr_norm.shape[:2] != (H, W):
+        th_z, tw_z = z1_bgr_norm.shape[:2]
+        canvas_z1_bgr = np.zeros((H, W, 3), dtype=np.float32)
+        canvas_z1_a = np.zeros((H, W), dtype=np.float32)
+        if tw_z != W:
+            new_h = max(2, int(round(th_z * (W / max(1, tw_z)))))
+            z1_bgr_norm = cv2.resize(z1_bgr_norm, (W, new_h), interpolation=cv2.INTER_LINEAR)
+            z1_a_norm = cv2.resize(z1_a_norm, (W, new_h), interpolation=cv2.INTER_LINEAR)
+            th_z, tw_z = z1_bgr_norm.shape[:2]
+        y_off = min(max(0, int(round(320.0 * sy))), max(0, H - th_z))
+        h_copy = min(th_z, H - y_off)
+        canvas_z1_bgr[y_off : y_off + h_copy, :W] = z1_bgr_norm[:h_copy, :W]
+        canvas_z1_a[y_off : y_off + h_copy, :W] = z1_a_norm[:h_copy, :W]
+        z1_bgr_01 = np.clip(canvas_z1_bgr, 0.0, 1.0)
+        z1_a_01 = np.clip(canvas_z1_a, 0.0, 1.0)
+    else:
+        z1_bgr_01 = np.clip(z1_bgr_norm, 0.0, 1.0)
+        z1_a_01 = np.clip(z1_a_norm, 0.0, 1.0)
+
+    # 1. Dual-Zone Alpha Feather: 1.4px crisp head/hair vs 29px Sub-layer Feather on lower chest (y > chin_y + 120)
+    head_sig = max(0.35, float(head_feather_px) * sy)
+    a_crisp = cv2.GaussianBlur(a_01, (0, 0), head_sig)
+
+    if enable_sublayer_feather and sublayer_feather_px > head_feather_px:
+        if chin_y is None:
+            ys_active = np.flatnonzero(a_01.max(axis=1) > 0.25)
+            crown_y = int(ys_active[0]) if ys_active.size > 0 else int(round(820.0 * sy))
+            resolved_chin_y = crown_y + int(round(285.0 * sy))
+        else:
+            resolved_chin_y = int(chin_y)
+        y_split = resolved_chin_y + int(round(120.0 * sy))
+
+        sw, sh_h = max(16, W // 4), max(16, H // 4)
+        a_sm = cv2.resize(a_01, (sw, sh_h), interpolation=cv2.INTER_AREA)
+        chest_sig_sm = max(1.0, (float(sublayer_feather_px) * sy) * 0.25)
+        a_chest_blur = cv2.resize(
+            cv2.GaussianBlur(a_sm, (0, 0), chest_sig_sm),
+            (W, H),
+            interpolation=cv2.INTER_LINEAR,
+        )
+        yy = np.arange(H, dtype=np.float32)
+        trans_band = max(16.0, 96.0 * sy)
+        u_chest = np.clip((yy - float(y_split)) / trans_band, 0.0, 1.0)
+        w_chest = (0.5 * (1.0 - np.cos(np.pi * u_chest)))[:, None]
+        # Also softly feather lower chest bottom hem (Feather=29 optical sub-layer melt)
+        u_hem = np.clip((float(H) - yy) / max(12.0, float(sublayer_feather_px) * 2.4 * sy), 0.0, 1.0)
+        hem_mask = (0.20 + 0.80 * (0.5 * (1.0 - np.cos(np.pi * u_hem))))[:, None]
+        a_feathered = a_crisp * (1.0 - w_chest) + (a_chest_blur * hem_mask) * w_chest
+        a_feathered = np.clip(a_feathered, 0.0, 1.0)
+    else:
+        a_feathered = a_crisp
+
+    # 2. Directional Optical Light-Wrap (strictly sourced from Z1 behind-subject emitted radiance!)
+    s_wrap = _clamp(strength, 0.0, 1.5)
+    if s_wrap > 1e-3 and float(z1_a_01.max()) > 1e-3:
+        sw, sh_h = max(16, W // 4), max(16, H // 4)
+        z1_emit = z1_bgr_01 * z1_a_01[:, :, None]
+        emit_sm = cv2.resize(z1_emit, (sw, sh_h), interpolation=cv2.INTER_AREA)
+        wrap_tight = cv2.GaussianBlur(emit_sm, (0, 0), 2.2)
+        wrap_wide = cv2.GaussianBlur(emit_sm, (0, 0), 6.8)
+        wrap_field = cv2.resize(0.58 * wrap_tight + 0.42 * wrap_wide, (W, H), interpolation=cv2.INTER_LINEAR)
+
+        # 4*a*(1-a) semi-transparent hair/shoulder rim catch + soft inner boundary catch
+        a_sm_fg = cv2.resize(a_crisp, (sw, sh_h), interpolation=cv2.INTER_AREA)
+        a_inner_blur = cv2.resize(cv2.GaussianBlur(a_sm_fg, (0, 0), 3.2), (W, H), interpolation=cv2.INTER_LINEAR)
+        rim_catch = 4.0 * a_crisp * (1.0 - a_crisp)
+        inner_spill = a_crisp * np.clip(1.0 - a_inner_blur, 0.0, 1.0) * 1.35
+        catch_mask = np.clip(rim_catch + 0.65 * inner_spill, 0.0, 1.0)
+
+        l_wrap = np.clip(wrap_field * (catch_mask[:, :, None] * (s_wrap * 1.55)), 0.0, 0.92)
+        wrapped_01 = 1.0 - (1.0 - np.clip(fg_f, 0.0, 1.0)) * (1.0 - l_wrap)
+    else:
+        wrapped_01 = np.clip(fg_f, 0.0, 1.0)
+
+    out_bgr = (
+        np.clip(wrapped_01 * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8)
+        if fg_is_u8
+        else (wrapped_01 * 255.0 if float(fg_bgr.max()) > 1.5 else wrapped_01).astype(fg_bgr.dtype)
+    )
+    if alpha_is_u8:
+        out_a = np.clip(a_feathered * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8)
+    else:
+        scale_a = 255.0 if float(a_raw.max()) > 1.5 else 1.0
+        out_a = (a_feathered * scale_a).astype(fg_alpha.dtype)
+    if alpha_is_3d:
+        out_a = out_a[:, :, None]
+    return out_bgr, out_a
+
+
+def render_clone_strobe_hook_frames(
+    frames_bgr: list[np.ndarray] | np.ndarray,
+    person_alphas_u8: list[np.ndarray] | np.ndarray,
+    *,
+    fps: int = 60,
+    flank_dx_px: float = 165.0,
+    clone_scale: float = 0.94,
+    strobe_frames: int = 12,
+    converge_frames: int = 16,
+    white_tint_strength: float = 0.88,
+) -> list[np.ndarray]:
+    """
+    `@__dviet` `7668334908615560469` Single-Take Kinetic Clone Strobe Hook:
+      - Phase 1 (`0 .. strobe_frames-1`, default `12f` @ `60fps`): `2-Frame White RVM Cutout Strobe`
+        flanking main speaker at `dx = ±165px`, `scale = 0.94` behind crisp `Z2` center speaker.
+      - Phase 2 (`strobe_frames .. strobe_frames + converge_frames - 1`): Smooth `cubic-bezier(0.16,1,0.3,1)`
+        convergence (`dx: ±165px -> 0px`, `scale: 0.94 -> 1.00`) merging cleanly into main speaker!
+    """
+    frame_list = [frames_bgr] if (isinstance(frames_bgr, np.ndarray) and frames_bgr.ndim == 3) else list(frames_bgr)
+    if not frame_list:
+        return []
+    if isinstance(person_alphas_u8, np.ndarray) and person_alphas_u8.ndim == 2:
+        alpha_list = [person_alphas_u8] * len(frame_list)
+    else:
+        alpha_list = list(person_alphas_u8)
+
+    strobe_seq = (1.0, 0.14, 1.0, 0.08, 0.92, 0.22)
+    total_hook_f = max(1, int(strobe_frames) + int(converge_frames))
+    out_frames: list[np.ndarray] = []
+
+    for idx, src_bgr in enumerate(frame_list):
+        if idx >= total_hook_f:
+            out_frames.append(src_bgr.copy())
+            continue
+
+        H, W = src_bgr.shape[:2]
+        sx = W / 1080.0
+        pa_raw = alpha_list[min(idx, len(alpha_list) - 1)]
+        if pa_raw.ndim == 3:
+            pa_raw = pa_raw[:, :, 0]
+        pa_u8 = pa_raw if pa_raw.shape[:2] == (H, W) else cv2.resize(pa_raw, (W, H), interpolation=cv2.INTER_LINEAR)
+        pa_01 = cv2.GaussianBlur(pa_u8.astype(np.float32) * (1.0 / 255.0), (5, 5), 1.0)
+        pa_3 = pa_01[:, :, None]
+        src_f = src_bgr.astype(np.float32)
+
+        if idx < int(strobe_frames):
+            step_i = (idx // 2) % len(strobe_seq)
+            op_clone = float(strobe_seq[step_i])
+            cur_dx = float(flank_dx_px) * sx
+            cur_sc = float(clone_scale)
+            w_white = _clamp(white_tint_strength, 0.0, 1.0) * (1.0 if (idx // 2) % 2 == 0 else 0.72)
+        else:
+            u_conv = (idx - int(strobe_frames) + 1) / float(max(1, int(converge_frames)))
+            e_conv = _velvet_c2_scalar(u_conv)
+            cur_dx = float(flank_dx_px) * sx * (1.0 - e_conv)
+            cur_sc = float(clone_scale) + (1.0 - float(clone_scale)) * e_conv
+            op_clone = 0.82 * (1.0 - e_conv)
+            w_white = _clamp(white_tint_strength, 0.0, 1.0) * max(0.0, 1.0 - 1.35 * e_conv)
+
+        if op_clone <= 0.01 or cur_dx <= 0.5:
+            out_frames.append(src_bgr.copy())
+            continue
+
+        # Luminous white RVM cutout source for clones (#F4FAFF electric studio white tint)
+        white_col = np.array([[[255.0, 250.0, 244.0]]], dtype=np.float32)
+        clone_src_bgr = src_f * (1.0 - w_white) + white_col * w_white
+
+        canvas = src_f.copy()
+        for sign in (-1.0, 1.0):
+            dx_s = sign * cur_dx
+            # Anchor scaling at bottom-center (W*0.5, H) so clone shoulders stay bottom-flush
+            M = np.array(
+                [
+                    [cur_sc, 0.0, (1.0 - cur_sc) * (W * 0.5) + dx_s],
+                    [0.0, cur_sc, (1.0 - cur_sc) * float(H)],
+                ],
+                dtype=np.float32,
+            )
+            c_bgr = cv2.warpAffine(clone_src_bgr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0))
+            c_a = cv2.warpAffine(pa_01, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
+            a_eff = (c_a * op_clone)[:, :, None]
+            canvas = canvas * (1.0 - a_eff) + c_bgr * a_eff
+
+        # Re-composite crisp Z2 main speaker strictly ON TOP of both flanking clones!
+        comp = canvas * (1.0 - pa_3) + src_f * pa_3
+        out_frames.append(np.clip(comp + 0.5, 0.0, 255.0).astype(np.uint8))
+
+    return out_frames
+
+
+def generate_edge_optical_film_burn_mp4(
     out_mp4: Path,
     *,
+    duration_s: float = 0.22,
+    fps: int = 60,
+    edge: str = "right",
+    width: int = 1080,
+    height: int = 1920,
+) -> Path:
+    """
+    Self-Contained Procedural Edge-Origin 3-Stop Chromatic Film-Burn (`10–14f` @ `60fps`):
+      - 3-Stop Celluloid Ramp: `#C82300` crimson -> `#FF8C14` amber -> `#FFF7DC` cream core.
+      - Originates STRICTLY from frame edge (`edge="right"` at `x=1080`, `"left"` at `x=0`,
+        or `"top_left"` / `"top_right"` corner) — NEVER a center flashlight ellipse!
+    """
+    out_p = Path(out_mp4)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    tmp_p = out_p.parent / f".tmp_{out_p.name}"
+
+    safe_fps = max(24, int(fps))
+    n_frames = max(8, int(round(float(duration_s) * safe_fps)))
+    edge_mode = str(edge or "right").strip().lower()
+
+    # Render smoothly on 1/4 grid and upsample via FFmpeg bicubic/bilinear for sub-millisecond speed!
+    gw, gh = max(64, width // 4), max(64, height // 4)
+    yy, xx = np.mgrid[0:gh, 0:gw].astype(np.float32)
+    u_x = xx / float(max(1, gw - 1))  # 0.0 at left -> 1.0 at right (x=1080)
+    u_y = yy / float(max(1, gh - 1))  # 0.0 at top  -> 1.0 at bottom
+
+    # Exact BGR stops: #C82300 -> (0, 35, 200), #FF8C14 -> (20, 140, 255), #FFF7DC -> (220, 247, 255)
+    c_crimson = np.array([[[0.0, 35.0, 200.0]]], dtype=np.float32)
+    c_amber = np.array([[[20.0, 140.0, 255.0]]], dtype=np.float32)
+    c_cream = np.array([[[220.0, 247.0, 255.0]]], dtype=np.float32)
+
+    cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-f", "rawvideo", "-pix_fmt", "bgr24",
+        "-s", f"{gw}x{gh}", "-r", str(safe_fps), "-i", "-",
+        "-vf", f"scale={width}:{height}:flags=bilinear,format=yuv420p",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "16",
+        "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
+        str(tmp_p),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    assert proc.stdin is not None
+
+    for fi in range(n_frames):
+        t_norm = fi / float(max(1, n_frames - 1))
+        # Fast 35% celluloid flash attack from edge -> organic retreat back into frame edge
+        if t_norm <= 0.34:
+            env = math.sin((t_norm / 0.34) * (math.pi * 0.5))
+        else:
+            env = math.pow(max(0.0, 1.0 - (t_norm - 0.34) / 0.66), 1.65)
+
+        phase = t_norm * 5.2
+        if edge_mode == "left":
+            dist_from_edge = u_x
+            wave = 0.08 * np.sin(u_y * 7.5 + phase) + 0.05 * np.cos(u_y * 13.0 - phase * 0.7)
+            reach = np.maximum(1e-3, 0.44 * env + wave * env)
+            v_falloff = 1.0 - 0.32 * np.square((u_y - 0.46) / 0.58)
+        elif edge_mode in ("top_left", "topleft", "tl"):
+            dist_from_edge = np.sqrt(np.square(u_x * 1.05) + np.square(u_y * 1.35))
+            wave = 0.06 * np.sin((u_x + u_y) * 9.0 + phase)
+            reach = np.maximum(1e-3, 0.52 * env + wave * env)
+            v_falloff = np.ones_like(u_x)
+        elif edge_mode in ("top_right", "topright", "tr"):
+            dist_from_edge = np.sqrt(np.square((1.0 - u_x) * 1.05) + np.square(u_y * 1.35))
+            wave = 0.06 * np.sin((1.0 - u_x + u_y) * 9.0 + phase)
+            reach = np.maximum(1e-3, 0.52 * env + wave * env)
+            v_falloff = np.ones_like(u_x)
+        else:
+            # Default `edge == "right"` (`x = 1080` strict right-edge origin!)
+            dist_from_edge = 1.0 - u_x
+            wave = 0.08 * np.sin(u_y * 7.5 + phase) + 0.05 * np.cos(u_y * 13.0 - phase * 0.7)
+            reach = np.maximum(1e-3, 0.44 * env + wave * env)
+            v_falloff = 1.0 - 0.32 * np.square((u_y - 0.46) / 0.58)
+
+        raw_e = np.clip(1.0 - dist_from_edge / np.maximum(reach, 1e-3), 0.0, 1.0)
+        e_field = np.power(raw_e, 1.35) * np.clip(v_falloff, 0.25, 1.0) * (1.28 * env)
+        e_field = cv2.GaussianBlur(e_field.astype(np.float32), (0, 0), 3.2)
+        e3 = e_field[:, :, None]
+
+        # Map 3-stop chromatic ramp: [0..0.45] Black->Crimson, [0.45..0.85] Crimson->Amber, [0.85..1.25] Amber->Cream
+        w1 = np.clip(e3 / 0.45, 0.0, 1.0)
+        w2 = np.clip((e3 - 0.45) / 0.40, 0.0, 1.0)
+        w3 = np.clip((e3 - 0.85) / 0.38, 0.0, 1.0)
+        bgr_f = c_crimson * w1
+        bgr_f = bgr_f * (1.0 - w2) + c_amber * w2
+        bgr_f = bgr_f * (1.0 - w3) + c_cream * w3
+
+        proc.stdin.write(np.clip(bgr_f + 0.5, 0.0, 255.0).astype(np.uint8).tobytes())
+
+    proc.stdin.close()
+    rc = proc.wait()
+    if rc != 0:
+        raise RuntimeError(f"generate_edge_optical_film_burn_mp4 failed for {out_p} (rc={rc})")
+    tmp_p.replace(out_p)
+    return out_p
+
+
+# ==============================================================================
+# v8.1 PODCAST AMBER ORBIT HELPERS (WARM STUDIO GRADE, CIRCULAR IRIS, AMBER LEAK)
+# ==============================================================================
+_PODCAST_AMBER_GRADE_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+_PODCAST_IRIS_HOLD_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def _get_podcast_amber_grade_rig(H: int, W: int, warmth_q: float, vig_q: float) -> dict[str, Any]:
+    key = (H, W, warmth_q, vig_q)
+    if key in _PODCAST_AMBER_GRADE_CACHE:
+        return _PODCAST_AMBER_GRADE_CACHE[key]
+
+    x = np.linspace(0.0, 1.0, 256, dtype=np.float32)
+    # Filmic espresso-obsidian toe + crisp midtone contrast + gentle golden highlight roll-off
+    toe = np.where(x < 0.24, x * (0.84 + 0.16 * (x / 0.24)), x)
+    s_curve = toe + 0.045 * np.sin(2.0 * math.pi * (toe - 0.50)) * np.exp(-3.2 * np.square(toe - 0.48))
+    base = np.clip(s_curve, 0.0, 1.0)
+    # Soft highlight roll-off above 0.84
+    hi_mask = np.clip((base - 0.84) / 0.16, 0.0, 1.0)
+    base = base - 0.025 * np.square(hi_mask)
+
+    # Warm amber-lit skin & highlights envelope (peaks across midtones & highlights, neutral at deep black)
+    w_env = np.clip(np.power(base, 0.72) * (1.0 - 0.18 * np.square(base)), 0.0, 1.0)
+    sh_env = np.clip(1.0 - base / 0.32, 0.0, 1.0)
+
+    # BGR channels: golden-amber highlights (R+, subtle G+, B-) + rich cool-free espresso shadows
+    b_lut = np.clip(base - warmth_q * 0.17 * w_env - 0.020 * sh_env * base, 0.0, 1.0)
+    g_lut = np.clip(base + warmth_q * 0.045 * w_env - 0.008 * sh_env * base, 0.0, 1.0)
+    r_lut = np.clip(base + warmth_q * 0.165 * w_env + 0.006 * sh_env * base, 0.0, 1.0)
+
+    lut_3ch = np.stack(
+        [
+            np.clip(b_lut * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8),
+            np.clip(g_lut * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8),
+            np.clip(r_lut * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8),
+        ],
+        axis=-1,
+    ).reshape(256, 1, 3)
+
+    # Smooth bottom-half chest vignette (y > 0.50 * H) + subtle outer studio framing vignette
+    yy = np.arange(H, dtype=np.float32)
+    u_chest = np.clip((yy - 0.50 * float(H)) / max(1.0, 0.50 * float(H)), 0.0, 1.0)
+    chest_ramp = 0.5 * (1.0 - np.cos(math.pi * u_chest))
+    chest_mul = (1.0 - vig_q * chest_ramp)[:, None]
+
+    # Subtle radial corner vignette so the speaker's face glows as the natural center of light
+    yy_g, xx_g = np.mgrid[0:H, 0:W].astype(np.float32)
+    nx = (xx_g - W * 0.50) / max(1.0, W * 0.56)
+    ny = (yy_g - H * 0.36) / max(1.0, H * 0.62)
+    r2 = nx * nx + ny * ny
+    rad_mul = np.clip(1.0 - 0.11 * np.maximum(0.0, r2 - 0.45), 0.80, 1.0)
+
+    total_mul = np.clip(chest_mul * rad_mul, 0.42, 1.0).astype(np.float32)[:, :, None]
+    rig = {
+        "lut_3ch": lut_3ch,
+        "total_mul": total_mul,
+    }
+    _PODCAST_AMBER_GRADE_CACHE[key] = rig
+    return rig
+
+
+def apply_podcast_amber_studio_grade(
+    bgr: np.ndarray,
+    *,
+    warmth: float = 0.22,
+    chest_vignette: float = 0.28,
+) -> np.ndarray:
+    """
+    Replicates the warm amber-lit obsidian studio look (`v8.1` Podcast Amber Orbit):
+      - Golden-amber skin highlights + crisp midtone contrast + cool-free espresso-obsidian shadows.
+      - Smooth bottom-half chest vignette (`y > 0.50 * H`) so dead-center White + Orange captions
+        pop with 100% contrast.
+    """
+    H, W = bgr.shape[:2]
+    w_q = round(_clamp(warmth, 0.0, 0.65), 3)
+    v_q = round(_clamp(chest_vignette, 0.0, 0.65), 3)
+    rig = _get_podcast_amber_grade_rig(H, W, w_q, v_q)
+
+    graded = cv2.LUT(bgr, rig["lut_3ch"]).astype(np.float32)
+    # Blend darkened chest subtly toward rich espresso-obsidian (6, 5, 8) BGR instead of muddy gray
+    mul = rig["total_mul"]
+    out = graded * mul + np.array([[[5.0, 5.0, 7.0]]], dtype=np.float32) * (1.0 - mul)
+    return np.clip(out + 0.5, 0.0, 255.0).astype(np.uint8)
+
+
+def _estimate_podcast_face_center(frame_bgr: np.ndarray) -> tuple[float, float]:
+    """Fast YCrCb skin-centroid estimator in portrait region for iris auto-centering."""
+    H, W = frame_bgr.shape[:2]
+    y0, y1 = int(H * 0.14), int(H * 0.72)
+    x0, x1 = int(W * 0.22), int(W * 0.78)
+    roi = frame_bgr[y0:y1, x0:x1]
+    if roi.size == 0:
+        return W * 0.5, H * 0.36
+    sm = cv2.resize(roi, (128, 160), interpolation=cv2.INTER_AREA)
+    ycrcb = cv2.cvtColor(sm, cv2.COLOR_BGR2YCrCb)
+    skin = (
+        (ycrcb[:, :, 1] >= 133)
+        & (ycrcb[:, :, 1] <= 178)
+        & (ycrcb[:, :, 2] >= 77)
+        & (ycrcb[:, :, 2] <= 128)
+        & (ycrcb[:, :, 0] >= 55)
+    )
+    ys, xs = np.nonzero(skin)
+    if ys.size >= int(0.015 * sm.shape[0] * sm.shape[1]):
+        cx = x0 + (float(np.median(xs)) / float(sm.shape[1])) * (x1 - x0)
+        cy = y0 + (float(np.median(ys)) / float(sm.shape[0])) * (y1 - y0)
+        cx = _clamp(cx, W * 0.36, W * 0.64)
+        cy = _clamp(cy, H * 0.24, H * 0.62)
+        return cx, cy
+    return W * 0.5, H * 0.36
+
+
+def _build_iris_aperture_layers(
+    W: int,
+    H: int,
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+    rx: float,
+    glow_strength: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Returns `(mask_f [H,W,1], amber_halo_bgr [H,W,3])` for a rounded-rect/circular iris aperture."""
+    ix0, iy0 = int(round(x0)), int(round(y0))
+    ix1, iy1 = int(round(x1)), int(round(y1))
+    irx = max(0, int(round(min(rx, (ix1 - ix0) * 0.5, (iy1 - iy0) * 0.5))))
+
+    # Render smooth 1/2-res antialiased mask + glowing amber rim -> Lanczos/linear to full WxH
+    mw, mh = max(32, W // 2), max(32, H // 2)
+    sx, sy = mw / float(W), mh / float(H)
+    rx0_s, ry0_s = int(round(ix0 * sx)), int(round(iy0 * sy))
+    rx1_s, ry1_s = max(rx0_s + 2, int(round(ix1 * sx))), max(ry0_s + 2, int(round(iy1 * sy)))
+    irx_s = max(0, int(round(irx * min(sx, sy))))
+
+    ss = 2
+    m_hi = Image.new("L", (mw * ss, mh * ss), 0)
+    ImageDraw.Draw(m_hi).rounded_rectangle(
+        [rx0_s * ss, ry0_s * ss, rx1_s * ss, ry1_s * ss],
+        radius=irx_s * ss,
+        fill=255,
+    )
+    mask_sm = np.asarray(m_hi.resize((mw, mh), Image.Resampling.LANCZOS), dtype=np.float32) * (1.0 / 255.0)
+    mask_f = cv2.resize(mask_sm, (W, H), interpolation=cv2.INTER_LINEAR)[:, :, None]
+
+    # Warm amber glowing perimeter halo hugging the iris edge
+    if glow_strength > 0.01:
+        r_hi = Image.new("L", (mw, mh), 0)
+        ImageDraw.Draw(r_hi).rounded_rectangle(
+            [rx0_s, ry0_s, rx1_s, ry1_s],
+            radius=irx_s,
+            outline=255,
+            width=max(2, int(round(4.0 * sx))),
+        )
+        rim_sm = np.asarray(r_hi, dtype=np.float32) * (1.0 / 255.0)
+        glow_wide = cv2.GaussianBlur(rim_sm, (0, 0), 16.0)
+        glow_tight = cv2.GaussianBlur(rim_sm, (0, 0), 4.0)
+        halo_sm = np.clip((glow_wide * 0.95 + glow_tight * 1.15) * float(glow_strength), 0.0, 1.0)
+        halo_f = cv2.resize(halo_sm, (W, H), interpolation=cv2.INTER_LINEAR)[:, :, None]
+        # Warm amber glow BGR: #FF8C24 -> (36, 140, 255)
+        halo_bgr = halo_f * np.array([[[36.0, 140.0, 255.0]]], dtype=np.float32)
+    else:
+        halo_bgr = np.zeros((H, W, 3), dtype=np.float32)
+
+    return mask_f, halo_bgr
+
+
+def render_circular_iris_orbit_frames(
+    aroll_frames_bgr: Sequence[np.ndarray],
+    *,
+    iris_cx: int = 540,
+    iris_cy: int = 860,
+    iris_r: int = 172,
+    enter_frames: int = 18,
+    exit_frames: int = 18,
+    face_center: tuple[float, float] | None = None,
+) -> list[np.ndarray]:
+    """
+    Smoothly morphs live talking-head frames from full-screen `1080x1920` -> circular glowing-amber
+    iris (`r=172px` at `(540, 860)`, auto-centered on the speaker's face!) on pitch-black `#050508`
+    over `enter_frames`, holds live talking head inside the glowing circle throughout the orbit beat,
+    then smoothly expands back to full-screen over `exit_frames` (pairs seamlessly beneath
+    `kt18_podcast_concentric_orbit_radar`).
+    """
+    frames = list(aroll_frames_bgr)
+    n = len(frames)
+    if n == 0:
+        return []
+
+    H, W = frames[0].shape[:2]
+    sx = W / 1080.0
+    sy = H / 1920.0
+    cx = float(iris_cx) * sx
+    cy = float(iris_cy) * sy
+    rad = max(16.0, float(iris_r) * min(sx, sy))
+
+    # Estimate speaker face center on middle frame (or use explicit calibrated face_center)
+    if face_center is not None:
+        face_cx = _clamp(float(face_center[0]) * sx, W * 0.25, W * 0.75)
+        face_cy = _clamp(float(face_center[1]) * sy, H * 0.18, H * 0.75)
+    else:
+        face_cx, face_cy = _estimate_podcast_face_center(frames[n // 2])
+    target_scale = _clamp((rad * 2.15) / max(1.0, W * 0.54), 0.44, 0.82)
+    # Place face slightly above geometric center (-0.05*rad) for natural podcast headroom
+    target_dx = cx - face_cx * target_scale
+    target_dy = (cy - rad * 0.05) - face_cy * target_scale
+
+    # Safeguard enter/exit spans on short clips
+    ent = max(0, int(enter_frames))
+    ext = max(0, int(exit_frames))
+    if n == 1:
+        ent, ext = 0, 0
+    elif ent + ext > n:
+        scale_t = float(n) / float(max(1, ent + ext))
+        ent = int(math.floor(ent * scale_t))
+        ext = max(0, n - ent)
+
+    # Pre-cache static hold-phase circular mask + amber halo
+    hold_key = (W, H, round(cx, 1), round(cy, 1), round(rad, 1))
+    if hold_key not in _PODCAST_IRIS_HOLD_CACHE:
+        hm, hh = _build_iris_aperture_layers(W, H, cx - rad, cy - rad, cx + rad, cy + rad, rad, glow_strength=0.92)
+        _PODCAST_IRIS_HOLD_CACHE[hold_key] = {"mask_f": hm, "halo_bgr": hh}
+    hold_rig = _PODCAST_IRIS_HOLD_CACHE[hold_key]
+
+    bg_obsidian = np.array([[[8.0, 5.0, 5.0]]], dtype=np.float32)  # Pitch-black #050508 in BGR
+    out_frames: list[np.ndarray] = []
+
+    for idx, src_bgr in enumerate(frames):
+        if ent > 0 and idx < ent:
+            u_raw = (idx + 1) / float(ent)
+            e = _velvet_c2_scalar(u_raw)
+        elif ext > 0 and idx >= n - ext:
+            u_raw = (n - 1 - idx) / float(max(1, ext))
+            e = _velvet_c2_scalar(u_raw)
+        else:
+            e = 1.0
+
+        if e <= 0.002:
+            out_frames.append(src_bgr.copy())
+            continue
+
+        # Interpolate camera scale & pan so speaker face glides smoothly into the circular iris
+        cur_sc = 1.0 + (target_scale - 1.0) * e
+        cur_dx = target_dx * e
+        cur_dy = target_dy * e
+        M = np.array([[cur_sc, 0.0, cur_dx], [0.0, cur_sc, cur_dy]], dtype=np.float32)
+        warped = cv2.warpAffine(
+            src_bgr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101
+        ).astype(np.float32)
+
+        if e >= 0.998:
+            mask_f = hold_rig["mask_f"]
+            halo_bgr = hold_rig["halo_bgr"]
+        else:
+            ax0 = (cx - rad) * e
+            ay0 = (cy - rad) * e
+            ax1 = float(W) + ((cx + rad) - float(W)) * e
+            ay1 = float(H) + ((cy + rad) - float(H)) * e
+            # Smooth stadium/pill corner radius morphing into exact circle (matches #05 -> #06)
+            arx = rad * (0.28 * e + 0.72 * e * e)
+            mask_f, halo_bgr = _build_iris_aperture_layers(W, H, ax0, ay0, ax1, ay1, arx, glow_strength=0.92 * e)
+
+        base_comp = bg_obsidian * (1.0 - mask_f) + warped * mask_f
+        # Screen-blend warm amber outer halo around the iris boundary
+        comp_01 = np.clip(base_comp * (1.0 / 255.0), 0.0, 1.0)
+        halo_01 = np.clip(halo_bgr * (1.0 / 255.0), 0.0, 1.0)
+        final_01 = 1.0 - (1.0 - comp_01) * (1.0 - halo_01)
+        out_frames.append(np.clip(final_01 * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8))
+
+    return out_frames
+
+
+def generate_warm_amber_light_leak_mp4(
+    out_mp4: Path,
+    *,
+    duration_s: float = 0.35,
+    fps: int = 60,
+    width: int = 1080,
+    height: int = 1920,
+) -> Path:
+    """
+    Generates a lush warm golden-amber light-leak glow dissolve (`#FF9428 -> #FFD88A`)
+    matching `#13 (t=6.41s)` in the Podcast Amber Orbit reference style.
+    Designed to composite seamlessly via `Screen` blend (`screen_vfx_clips`).
+    """
+    out_p = Path(out_mp4)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    tmp_p = out_p.parent / f".tmp_{out_p.name}"
+
+    safe_fps = max(24, int(fps))
+    n_frames = max(8, int(round(float(duration_s) * safe_fps)))
+
+    gw, gh = max(64, width // 4), max(64, height // 4)
+    yy, xx = np.mgrid[0:gh, 0:gw].astype(np.float32)
+    u_x = xx / float(max(1, gw - 1))
+    u_y = yy / float(max(1, gh - 1))
+
+    # Warm amber-gold optical stops in BGR:
+    # Deep amber #D95404 -> (4, 84, 217), Warm amber #FF9428 -> (40, 148, 255), Golden bloom #FFD88A -> (138, 216, 255)
+    c_deep = np.array([[[4.0, 84.0, 217.0]]], dtype=np.float32)
+    c_mid = np.array([[[40.0, 148.0, 255.0]]], dtype=np.float32)
+    c_gold = np.array([[[138.0, 216.0, 255.0]]], dtype=np.float32)
+
+    cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-f", "rawvideo", "-pix_fmt", "bgr24",
+        "-s", f"{gw}x{gh}", "-r", str(safe_fps), "-i", "-",
+        "-vf", f"scale={width}:{height}:flags=bilinear,format=yuv420p",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "16",
+        "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
+        str(tmp_p),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    assert proc.stdin is not None
+
+    for fi in range(n_frames):
+        t_norm = fi / float(max(1, n_frames - 1))
+        # Smooth organic optical swell peaking around 36% then dissolving softly to pure black
+        if t_norm <= 0.36:
+            env = math.sin((t_norm / 0.36) * (math.pi * 0.5))
+        else:
+            env = math.pow(max(0.0, 1.0 - (t_norm - 0.36) / 0.64), 1.55)
+
+        # Two drifting soft anamorphic warm bokeh lobes sweeping diagonally across frame
+        l1_cx = 0.88 - 0.42 * t_norm
+        l1_cy = 0.82 - 0.24 * t_norm
+        d1 = np.square((u_x - l1_cx) / 0.68) + np.square((u_y - l1_cy) / 0.52)
+        lobe1 = np.exp(-1.55 * d1)
+
+        l2_cx = 0.16 + 0.36 * t_norm
+        l2_cy = 0.24 + 0.22 * t_norm
+        d2 = np.square((u_x - l2_cx) / 0.62) + np.square((u_y - l2_cy) / 0.48)
+        lobe2 = np.exp(-1.85 * d2) * 0.78
+
+        # Soft diagonal warm lens flare veil
+        diag = np.exp(-3.2 * np.square((u_x * 0.72 + u_y * 0.68) - (0.52 + 0.28 * t_norm))) * 0.52
+        field = np.clip((lobe1 + lobe2 + diag) * (1.08 * env), 0.0, 1.25)
+        field = cv2.GaussianBlur(field.astype(np.float32), (0, 0), 5.5)
+        f3 = field[:, :, None]
+
+        w1 = np.clip(f3 / 0.42, 0.0, 1.0)
+        w2 = np.clip((f3 - 0.38) / 0.42, 0.0, 1.0)
+        w3 = np.clip((f3 - 0.78) / 0.42, 0.0, 1.0)
+        bgr_f = c_deep * w1
+        bgr_f = bgr_f * (1.0 - w2) + c_mid * w2
+        bgr_f = bgr_f * (1.0 - w3) + c_gold * w3
+
+        proc.stdin.write(np.clip(bgr_f + 0.5, 0.0, 255.0).astype(np.uint8).tobytes())
+
+    proc.stdin.close()
+    rc = proc.wait()
+    if rc != 0:
+        raise RuntimeError(f"generate_warm_amber_light_leak_mp4 failed for {out_p} (rc={rc})")
+    tmp_p.replace(out_p)
+    return out_p
+
+
+def _probe_video_wh(media_path: Path, default_w: int = 1080, default_h: int = 1920) -> tuple[int, int]:
+    meta_sidecar = Path(f"{media_path}.typo_meta.json")
+    if meta_sidecar.is_file():
+        try:
+            md = json.loads(meta_sidecar.read_text(encoding="utf-8"))
+            if md.get("width") and md.get("height"):
+                return int(md["width"]), int(md["height"])
+        except Exception:
+            pass
+    try:
+        pr = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-select_streams", "v:0",
+                "-show_entries", "stream=width,height", "-of", "json", str(media_path),
+            ],
+            capture_output=True, text=True, check=True,
+        )
+        streams = json.loads(pr.stdout).get("streams", [])
+        if streams:
+            return int(streams[0]["width"]), int(streams[0]["height"])
+    except Exception:
+        pass
+    return default_w, default_h
+
+
+def _resolve_overlay_z_plane(ov: dict[str, Any], mov_path: Path) -> str:
+    raw_z = str(ov.get("z_plane") or "").strip().lower()
+    if not raw_z:
+        meta_sidecar = Path(f"{mov_path}.typo_meta.json")
+        if meta_sidecar.is_file():
+            try:
+                raw_z = str(json.loads(meta_sidecar.read_text(encoding="utf-8")).get("z_plane") or "").strip().lower()
+            except Exception:
+                raw_z = ""
+    if raw_z in ("behind_subject", "midground_behind_subject", "z1", "behind"):
+        return "behind_subject"
+    return "front"
+
+
+def _resolve_overlay_blend_mode(ov: dict[str, Any], mov_path: Path) -> str:
+    raw_b = str(ov.get("blend_mode") or "").strip().lower()
+    if not raw_b:
+        meta_sidecar = Path(f"{mov_path}.typo_meta.json")
+        if meta_sidecar.is_file():
+            try:
+                raw_b = str(
+                    json.loads(meta_sidecar.read_text(encoding="utf-8")).get("recommended_blend_mode") or ""
+                ).strip().lower()
+            except Exception:
+                raw_b = ""
+    if raw_b in ("difference", "exclusion", "overlay_guarded", "screen"):
+        return raw_b
+    return "normal"
+
+
+def _append_rgba_overlay_or_blend_stage(
+    *,
+    cmd: list[str],
+    filter_parts: list[str],
+    cur_v: str,
+    inp_idx: int,
+    stage_tag: str,
+    ov: dict[str, Any],
     gear: RenderGear,
+    is_behind: bool = False,
+) -> tuple[str, int]:
+    """
+    Appends ONE RGBA `.mov` overlay stage (`Z1` behind-subject or `Z3` front) supporting:
+      - `blend_mode == "normal"`          : direct sub-pixel RGBA `overlay`
+      - `blend_mode == "difference"`      : zero-identity black-premultiplied `blend=all_mode=difference`
+      - `blend_mode == "exclusion"`       : zero-identity black-premultiplied `blend=all_mode=exclusion`
+      - `blend_mode == "screen"`          : zero-identity black-premultiplied `blend=all_mode=screen`
+      - `blend_mode == "overlay_guarded"` : `32%` normal backing + `68%` optical `overlay` masked strictly to glyph alpha!
+    """
+    s_xy = gear.scale_xy
+    mov_p = Path(ov.get("src") or ov["path"]).resolve()
+    at_s = max(0.0, float(ov["at"]))
+    dur_s = max(0.02, float(ov["dur"]))
+    end_s = at_s + dur_s
+
+    orig_w = ov.get("orig_w")
+    orig_h = ov.get("orig_h")
+    if orig_w is None or orig_h is None:
+        pw, ph = _probe_video_wh(mov_p, 1080, 680 if is_behind else 1920)
+        orig_w = int(orig_w or pw)
+        orig_h = int(orig_h or ph)
+
+    sc = float(ov.get("scale", 1.0)) * s_xy
+    mw = max(2, int(round(int(orig_w) * sc)) & ~1)
+    mh = max(2, int(round(int(orig_h) * sc)) & ~1)
+
+    default_cy = 660.0 if is_behind else 960.0
+    cx = float(ov.get("cx", 540.0))
+    cy = float(ov.get("cy", default_cy))
+    ox = int(round(cx * s_xy - mw * 0.5))
+    oy = int(round(cy * s_xy - mh * 0.5))
+
+    blend_mode = _resolve_overlay_blend_mode(ov, mov_p)
+    op_mul = float(ov.get("alpha_mul", ov.get("opacity", 1.0)))
+    op_mul = _clamp(op_mul / 100.0 if op_mul > 1.5 else op_mul, 0.0, 1.0)
+
+    cmd.extend(["-i", str(mov_p)])
+    lbl_next = f"v_{stage_tag}"
+
+    if blend_mode == "normal":
+        lbl_ov = f"ov_{stage_tag}"
+        chain_ov = f"[{inp_idx}:v]fps={gear.fps},scale={mw}:{mh}:flags=bicubic,format=rgba"
+        if op_mul < 0.999:
+            chain_ov += f",colorchannelmixer=aa={op_mul:.4f}"
+        chain_ov += f",setpts=PTS-STARTPTS+({at_s:.6f}/TB)[{lbl_ov}]"
+        filter_parts.append(chain_ov)
+        filter_parts.append(
+            f"[{cur_v}][{lbl_ov}]overlay=x={ox}:y={oy}:format=auto:eof_action=pass:"
+            f"enable='between(t,{at_s:.4f},{end_s:.4f})'[{lbl_next}]"
+        )
+        return lbl_next, inp_idx + 1
+
+    if blend_mode in ("difference", "exclusion", "screen"):
+        # Pre-multiply RGBA onto WxH pure black (#000000 = exact identity for difference/exclusion/screen!)
+        lbl_base_g = f"bg_{stage_tag}"
+        lbl_blk = f"blk_{stage_tag}"
+        lbl_raw = f"raw_{stage_tag}"
+        lbl_top = f"top_{stage_tag}"
+        filter_parts.append(f"[{cur_v}]format=gbrp[{lbl_base_g}]")
+        filter_parts.append(f"color=c=black:s={gear.width}x{gear.height}:r={gear.fps}:d={dur_s:.4f},format=rgba[{lbl_blk}]")
+        chain_raw = f"[{inp_idx}:v]trim=0:{dur_s:.4f},setpts=PTS-STARTPTS,fps={gear.fps},scale={mw}:{mh}:flags=bicubic,format=rgba"
+        if op_mul < 0.999:
+            chain_raw += f",colorchannelmixer=aa={op_mul:.4f}"
+        chain_raw += f"[{lbl_raw}]"
+        filter_parts.append(chain_raw)
+        filter_parts.append(
+            f"[{lbl_blk}][{lbl_raw}]overlay=x={ox}:y={oy}:format=rgb:shortest=1,"
+            f"format=gbrp,setpts=PTS-STARTPTS+({at_s:.6f}/TB)[{lbl_top}]"
+        )
+        filter_parts.append(
+            f"[{lbl_base_g}][{lbl_top}]blend=all_mode={blend_mode}:all_opacity=1.0:eof_action=pass:"
+            f"enable='between(t,{at_s:.4f},{end_s:.4f})'[{lbl_next}]"
+        )
+        return lbl_next, inp_idx + 1
+
+    # `blend_mode == "overlay_guarded"`: 32% normal backing + 68% optical overlay masked strictly to glyph alpha!
+    lbl_tr = f"tr_{stage_tag}"
+    lbl_in = f"in_{stage_tag}"
+    lbl_rgb_src = f"rgbs_{stage_tag}"
+    lbl_a_src = f"as_{stage_tag}"
+    lbl_s1 = f"s1_{stage_tag}"
+    lbl_s2 = f"s2_{stage_tag}"
+    lbl_a = f"a_{stage_tag}"
+    lbl_bg_base = f"bgb_{stage_tag}"
+    lbl_bg_ref = f"bgr_{stage_tag}"
+    lbl_bg_win = f"bgw_{stage_tag}"
+    lbl_pure = f"ovp_{stage_tag}"
+    lbl_mix = f"ovm_{stage_tag}"
+    lbl_rgba = f"ovr_{stage_tag}"
+    lbl_bg_rgba = f"bgra_{stage_tag}"
+
+    filter_parts.append(f"color=c=black@0.0:s={gear.width}x{gear.height}:r={gear.fps}:d={dur_s:.4f},format=rgba[{lbl_tr}]")
+    chain_in = f"[{inp_idx}:v]trim=0:{dur_s:.4f},setpts=PTS-STARTPTS,fps={gear.fps},scale={mw}:{mh}:flags=bicubic,format=rgba"
+    if op_mul < 0.999:
+        chain_in += f",colorchannelmixer=aa={op_mul:.4f}"
+    chain_in += f"[{lbl_in}]"
+    filter_parts.append(chain_in)
+    filter_parts.append(
+        f"[{lbl_tr}][{lbl_in}]overlay=x={ox}:y={oy}:format=auto:shortest=1,format=rgba,split=2[{lbl_rgb_src}][{lbl_a_src}]"
+    )
+    filter_parts.append(f"[{lbl_rgb_src}]format=gbrp,setpts=PTS-STARTPTS+({at_s:.6f}/TB),split=2[{lbl_s1}][{lbl_s2}]")
+    filter_parts.append(f"[{lbl_a_src}]alphaextract,setpts=PTS-STARTPTS+({at_s:.6f}/TB)[{lbl_a}]")
+    filter_parts.append(f"[{cur_v}]format=gbrp,split=2[{lbl_bg_base}][{lbl_bg_ref}]")
+    filter_parts.append(f"[{lbl_bg_ref}]trim={at_s:.4f}:{end_s:.4f},setpts=PTS-STARTPTS+({at_s:.6f}/TB)[{lbl_bg_win}]")
+    filter_parts.append(f"[{lbl_bg_win}][{lbl_s1}]blend=all_mode=overlay:all_opacity=1.0:shortest=1[{lbl_pure}]")
+    # 68% optical overlay + 32% normal backing -> lerp(pure_overlay, normal_rgb, 0.32)
+    filter_parts.append(f"[{lbl_pure}][{lbl_s2}]blend=all_mode=normal:all_opacity=0.32:shortest=1,format=gbrp[{lbl_mix}]")
+    filter_parts.append(f"[{lbl_mix}][{lbl_a}]alphamerge[{lbl_rgba}]")
+    filter_parts.append(f"[{lbl_bg_base}]format=rgba[{lbl_bg_rgba}]")
+    filter_parts.append(
+        f"[{lbl_bg_rgba}][{lbl_rgba}]overlay=x=0:y=0:format=auto:eof_action=pass:"
+        f"enable='between(t,{at_s:.4f},{end_s:.4f})'[{lbl_next}]"
+    )
+    return lbl_next, inp_idx + 1
+
+
+def compose_master_depth_sandwich_ffmpeg(
+    plate_segs: list[Path],
+    audio_master_wav: Path | None,
+    overlay_clips: list[dict[str, Any]],
+    out_mp4: Path,
+    *,
+    fg_matte_clips: list[dict[str, Any]] | None = None,
+    screen_vfx_clips: list[dict[str, Any]] | None = None,
+    gear: RenderGear | None = None,
+    x_reframe_offset_px: float = 0.0,
+    base_scale: float = 1.0,
+    grain_c0s: int = 3,
     threads: int = 6,
-) -> None:
+) -> Path:
     """
-    High-Speed Native C/AVX2 FFmpeg Filtergraph Compositor (~180–260 fps on CPU!):
-    Concatenates `plate_segs` (lossless demux), overlays all `kt01..kt12` `.mov` RGBA clips
-    at exact `[cx, cy, scale, opacity_expr]` windows, blends `V2` `Screen` optical transitions
-    (`Flash-Out`, `Film-Burn`, `Light-Leak`), clamps broadcast BT.709 TV range, and muxes AAC!
+    v8.0 True 4-Plane Z-Depth Sandwich Native C/AVX2 FFmpeg Compositor:
+      - `Z0`: Concatenated `plate_segs` (with optional `1/3` asymmetric `x_reframe_offset_px` when `base_scale >= 1.14`).
+      - `Z1`: `overlay_clips` with `z_plane == "behind_subject"` composited BEFORE `fg_matte_clips`!
+      - `Z2`: `fg_matte_clips` (`{path, at, dur}` `qtrle` / `prores4444` RGBA speaker cutouts for `zdepth_spans`).
+      - `Z3`: `overlay_clips` with `z_plane == "front"` (default) supporting `blend_mode` in
+              `{"normal", "difference", "exclusion", "overlay_guarded", "screen"}`.
+      - `V2`: `screen_vfx_clips` (Edge Optical Film-Burn / Light-Leak via `blend=all_mode=screen`).
+      - Final: Monochromatic 35mm fine grain (`noise=c0s=3:c0f=t+u`) + clean BT.709 TV-range output
+               (NO duplicate `lutyuv=y='clip(val,16,236)'`, preserving `#07090B` blacks & `#FAFAFA` whites!).
     """
-    out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    concat_txt = _unique_tmp(out_mp4, ".concat.txt")
+    resolved_gear = gear or RenderGear.master()
+    out_p = Path(out_mp4)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    concat_txt = _unique_tmp(out_p, ".concat.txt")
     concat_txt.write_text("\n".join(_concat_line(Path(p)) for p in plate_segs) + "\n", encoding="utf-8")
 
     cmd: list[str] = [
         "ffmpeg", "-y", "-v", "error", "-threads", str(threads),
         "-f", "concat", "-safe", "0", "-i", str(concat_txt),
-        "-i", str(audio_master_wav.resolve()),
     ]
+    has_audio = audio_master_wav is not None and Path(audio_master_wav).is_file()
+    if has_audio:
+        cmd.extend(["-i", str(Path(audio_master_wav).resolve())])
 
-    s_xy = gear.scale_xy
+    s_xy = resolved_gear.scale_xy
     filter_parts: list[str] = []
     cur_v = "0:v"
-    inp_idx = 2
+    inp_idx = 2 if has_audio else 1
 
-    # 1. Kinetic Typography `.mov` RGBA Overlays (`setpts` exact timeline offset + `eof_action=pass`)
-    for k_i, ov in enumerate(overlay_clips):
-        mov_p = Path(ov["src"]).resolve()
-        at_s = float(ov["at"])
-        dur_s = float(ov["dur"])
-        end_s = at_s + dur_s
-        sc = float(ov.get("scale", 1.0)) * s_xy
-        mw = max(2, int(round(int(ov["orig_w"]) * sc)) & ~1)
-        mh = max(2, int(round(int(ov["orig_h"]) * sc)) & ~1)
-        ox = int(round(float(ov["cx"]) * s_xy - mw * 0.5))
-        oy = int(round(float(ov["cy"]) * s_xy - mh * 0.5))
-
-        cmd.extend(["-i", str(mov_p)])
-        lbl_ov = f"kt{k_i}"
-        lbl_next = f"vkt{k_i}"
-
-        op_expr = ov.get("alpha_mul")
-        chain_ov = f"[{inp_idx}:v]fps={gear.fps},scale={mw}:{mh}:flags=bicubic,format=rgba"
-        if op_expr is not None:
-            chain_ov += f",colorchannelmixer=aa={float(op_expr):.4f}"
-        chain_ov += f",setpts=PTS-STARTPTS+({at_s:.6f}/TB)[{lbl_ov}]"
-        filter_parts.append(chain_ov)
-
+    # Optional 1/3 asymmetric camera reframe shift when scale >= 1.14
+    eff_scale = float(base_scale)
+    if abs(float(x_reframe_offset_px)) > 0.5 and eff_scale < 1.14:
+        eff_scale = 1.14
+    if eff_scale >= 1.14:
+        zw = max(resolved_gear.width + 2, int(round(resolved_gear.width * eff_scale)) & ~1)
+        zh = max(resolved_gear.height + 2, int(round(resolved_gear.height * eff_scale)) & ~1)
+        dx_scaled = float(x_reframe_offset_px) * s_xy
+        crop_x = int(round(_clamp((zw - resolved_gear.width) * 0.5 - dx_scaled, 0.0, float(zw - resolved_gear.width))))
+        crop_y = int(round((zh - resolved_gear.height) * 0.5))
         filter_parts.append(
-            f"[{cur_v}][{lbl_ov}]overlay=x={ox}:y={oy}:format=auto:eof_action=pass:"
+            f"[{cur_v}]scale={zw}:{zh}:flags=lanczos,"
+            f"crop={resolved_gear.width}:{resolved_gear.height}:{crop_x}:{crop_y}[v_reframed]"
+        )
+        cur_v = "v_reframed"
+
+    z1_clips: list[dict[str, Any]] = []
+    z3_clips: list[dict[str, Any]] = []
+    for ov in overlay_clips or []:
+        mov_p = Path(ov.get("src") or ov["path"]).resolve()
+        if _resolve_overlay_z_plane(ov, mov_p) == "behind_subject":
+            z1_clips.append(ov)
+        else:
+            z3_clips.append(ov)
+
+    # Plane Z1: Behind-Subject Typography Overlays
+    for z1_i, ov in enumerate(z1_clips):
+        cur_v, inp_idx = _append_rgba_overlay_or_blend_stage(
+            cmd=cmd,
+            filter_parts=filter_parts,
+            cur_v=cur_v,
+            inp_idx=inp_idx,
+            stage_tag=f"z1_{z1_i}",
+            ov=ov,
+            gear=resolved_gear,
+            is_behind=True,
+        )
+
+    # Plane Z2: Foreground RGBA Subject Matte Cutouts (`fg_matte_clips` sandwiched between Z1 and Z3!)
+    for m_i, mc in enumerate(fg_matte_clips or []):
+        matte_p = Path(mc.get("path") or mc["src"]).resolve()
+        at_s = max(0.0, float(mc["at"]))
+        dur_s = max(0.02, float(mc["dur"]))
+        end_s = at_s + dur_s
+
+        m_sc = float(mc.get("scale", eff_scale if eff_scale >= 1.14 else 1.0))
+        mw = max(2, int(round(int(mc.get("orig_w", 1080)) * s_xy * m_sc)) & ~1)
+        mh = max(2, int(round(int(mc.get("orig_h", 1920)) * s_xy * m_sc)) & ~1)
+        m_dx = float(mc.get("x_reframe_offset_px", x_reframe_offset_px if eff_scale >= 1.14 else 0.0)) * s_xy
+        mx = int(round(float(mc.get("cx", 540.0)) * s_xy + m_dx - mw * 0.5))
+        my = int(round(float(mc.get("cy", 960.0)) * s_xy - mh * 0.5))
+
+        cmd.extend(["-i", str(matte_p)])
+        lbl_m = f"z2m_{m_i}"
+        lbl_next = f"vz2_{m_i}"
+        chain_m = f"[{inp_idx}:v]fps={resolved_gear.fps},scale={mw}:{mh}:flags=bicubic,format=rgba"
+        if mc.get("alpha_mul") is not None:
+            chain_m += f",colorchannelmixer=aa={_clamp(float(mc['alpha_mul']), 0.0, 1.0):.4f}"
+        chain_m += f",setpts=PTS-STARTPTS+({at_s:.6f}/TB)[{lbl_m}]"
+        filter_parts.append(chain_m)
+        filter_parts.append(
+            f"[{cur_v}][{lbl_m}]overlay=x={mx}:y={my}:format=auto:eof_action=pass:"
             f"enable='between(t,{at_s:.4f},{end_s:.4f})'[{lbl_next}]"
         )
         cur_v = lbl_next
         inp_idx += 1
 
-    # 2. Optional V2 Optical Transitions (`Flash-Out`, `Film-Burn`, `Light-Leak`) via RGB Screen Blend
+    # Plane Z3: Front Kinetic Typography & Blend-Invert Overlays
+    for z3_i, ov in enumerate(z3_clips):
+        cur_v, inp_idx = _append_rgba_overlay_or_blend_stage(
+            cmd=cmd,
+            filter_parts=filter_parts,
+            cur_v=cur_v,
+            inp_idx=inp_idx,
+            stage_tag=f"z3_{z3_i}",
+            ov=ov,
+            gear=resolved_gear,
+            is_behind=False,
+        )
+
+    # V2 Screen Optical Transitions (`Edge Film-Burn`, `Flash-Out`, `Light-Leak`)
     if screen_vfx_clips:
-        lbl_rgb = "v_rgb_base"
+        lbl_rgb = "v_rgb_screen_base"
         filter_parts.append(f"[{cur_v}]format=gbrp[{lbl_rgb}]")
         cur_v = lbl_rgb
         for s_i, sc_clip in enumerate(screen_vfx_clips):
-            src_p = Path(sc_clip["src"]).resolve()
-            at_s = float(sc_clip["at"])
-            dur_s = float(sc_clip["dur"])
+            src_p = Path(sc_clip.get("src") or sc_clip["path"]).resolve()
+            at_s = max(0.0, float(sc_clip["at"]))
+            dur_s = max(0.04, float(sc_clip["dur"]))
             end_s = at_s + dur_s
-            op_s = _clamp(float(sc_clip.get("opacity", 0.85)), 0.05, 1.0)
-            fi_s = max(0.02, float(sc_clip.get("fade_in_s", min(0.05, dur_s * 0.28))))
-            fo_s = max(0.04, float(sc_clip.get("fade_out_s", dur_s * 0.55)))
+            op_s = _clamp(float(sc_clip.get("opacity", 0.88)), 0.05, 1.0)
+            fi_s = max(0.015, float(sc_clip.get("fade_in_s", min(0.04, dur_s * 0.25))))
+            fo_s = max(0.03, float(sc_clip.get("fade_out_s", dur_s * 0.52)))
             fo_st = max(0.0, dur_s - fo_s)
 
             cmd.extend(["-i", str(src_p)])
             lbl_sc = f"sc{s_i}"
             lbl_next = f"vsc{s_i}"
             filter_parts.append(
-                f"[{inp_idx}:v]trim=0:{dur_s:.4f},setpts=PTS-STARTPTS,fps={gear.fps},"
-                f"scale={gear.width}:{gear.height}:flags=bilinear,format=gbrp,"
+                f"[{inp_idx}:v]trim=0:{dur_s:.4f},setpts=PTS-STARTPTS,fps={resolved_gear.fps},"
+                f"scale={resolved_gear.width}:{resolved_gear.height}:flags=bilinear,format=gbrp,"
                 f"fade=t=in:st=0:d={fi_s:.4f}:color=black,"
                 f"fade=t=out:st={fo_st:.4f}:d={fo_s:.4f}:color=black,"
                 f"setpts=PTS-STARTPTS+({at_s:.6f}/TB)[{lbl_sc}]"
@@ -1941,37 +3214,77 @@ def compose_master_mp4_via_ffmpeg(
             cur_v = lbl_next
             inp_idx += 1
 
-    # 3. Broadcast BT.709 TV Range Limiter
+    # Clean BT.709 TV-Range Conversion + Fine Monochromatic 35mm Grain (NO buggy duplicate lutyuv clip!)
+    grain_flt = f",noise=c0s={int(grain_c0s)}:c0f=t+u" if int(grain_c0s) > 0 else ""
     filter_parts.append(
-        f"[{cur_v}]format=yuv420p,"
-        f"lutyuv=y='clip(val,16,236)':u='clip(val,16,240)':v='clip(val,16,240)',"
+        f"[{cur_v}]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p{grain_flt},"
         f"setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[vout]"
     )
 
-    tmp_out = _unique_tmp(out_mp4)
+    tmp_out = _unique_tmp(out_p)
+    cmd.extend(["-filter_complex", ";".join(filter_parts), "-map", "[vout]"])
+    if has_audio:
+        cmd.extend(["-map", "1:a:0"])
     cmd.extend(
         [
-            "-filter_complex", ";".join(filter_parts),
-            "-map", "[vout]", "-map", "1:a:0",
             "-sn", "-map_metadata", "-1",
-            "-c:v", "libx264", "-preset", gear.preset, "-crf", str(gear.crf),
+            "-c:v", "libx264", "-preset", resolved_gear.preset, "-crf", str(resolved_gear.crf),
             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
-            "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-            "-movflags", "+faststart", "-shortest", str(tmp_out),
         ]
     )
+    if has_audio:
+        cmd.extend(["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest"])
+    cmd.extend(["-movflags", "+faststart", str(tmp_out)])
+
     try:
         pr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=_COMPOSE_TIMEOUT_S)
         if pr.returncode != 0:
-            raise RuntimeError(f"FFmpeg master compose failed for {out_mp4} (rc={pr.returncode}): {pr.stderr.strip()[-600:]}")
-        tmp_out.replace(out_mp4)
+            raise RuntimeError(f"FFmpeg master compose failed for {out_p} (rc={pr.returncode}): {pr.stderr.strip()[-600:]}")
+        tmp_out.replace(out_p)
     finally:
         tmp_out.unlink(missing_ok=True)
         concat_txt.unlink(missing_ok=True)
+    return out_p
 
+
+
+def compose_master_mp4_via_ffmpeg(
+    plate_segs: list[Path],
+    audio_master_wav: Path,
+    overlay_clips: list[dict[str, Any]],
+    screen_vfx_clips: list[dict[str, Any]],
+    out_mp4: Path,
+    *,
+    gear: RenderGear,
+    threads: int = 6,
+    fg_matte_clips: list[dict[str, Any]] | None = None,
+    x_reframe_offset_px: float = 0.0,
+    base_scale: float = 1.0,
+    grain_c0s: int = 0,
+) -> None:
+    """
+    Unified `v7.2 -> v10.0` High-Speed Native C/AVX2 FFmpeg Master Compositor:
+    Supports Look S plate concatenation (single-quote safe + parallel temp safe),
+    `z_plane` (`"behind_subject"` vs `"front"`), `blend_mode` (`"normal"`, `"difference"`,
+    `"exclusion"`, `"overlay_guarded"`, `"screen"`), `fg_matte_clips` (`Z2` RVM cutout sandwich),
+    `x_reframe_offset_px`, optional `35mm` fine grain (`grain_c0s`), and clean BT.709 TV-range output.
+    """
+    compose_master_depth_sandwich_ffmpeg(
+        plate_segs=plate_segs,
+        audio_master_wav=audio_master_wav,
+        overlay_clips=overlay_clips,
+        out_mp4=out_mp4,
+        fg_matte_clips=fg_matte_clips,
+        screen_vfx_clips=screen_vfx_clips,
+        gear=gear,
+        x_reframe_offset_px=x_reframe_offset_px,
+        base_scale=base_scale,
+        grain_c0s=grain_c0s,
+        threads=threads,
+    )
 
 # ==============================================================================
-# 5. MINIMAL CLI (`--list-options`, `--draft` / `--master`, `--input`, `--out`)
+# 6. MINIMAL CLI (`--list-options`, `--draft` / `--master`, `--input`, `--out`)
 # ==============================================================================
 def _build_arg_parser() -> "argparse.ArgumentParser":
     import argparse

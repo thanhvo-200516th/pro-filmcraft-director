@@ -1,0 +1,192 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "real_estate",
+  "display_name": "Bất Động Sản, Kiến Trúc & Nội Thất Cao Cấp (Real Estate & Architecture)",
+  "legacy_aliases": [
+    "S8",
+    "b2b_saas_realestate",
+    "realestate",
+    "bds",
+    "property",
+    "interior_architecture"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#0B1018",
+      "light_bg": "#F4F1EC",
+      "surface": "#141D2B",
+      "text": "#FAF8F4",
+      "text_on_light": "#141A24",
+      "accent": "#EAB656",
+      "secondary_accent": "#38BDF8",
+      "semantic_positive": "#34D399",
+      "semantic_negative": "#F43F5E",
+      "muted": "#94A3B8"
+    },
+    "color_grade_profile": "architectural_neutral_warm",
+    "typography_pairing": {
+      "primary_sans": "Montserrat",
+      "display_serif": "Playfair Display",
+      "accent_script": "SVN-Aaron Script",
+      "condensed_display": "DFVN West West Condensed",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "Architectural warm limestone highlights, deep navy-obsidian glass cards, champagne gold metallic 3D typography, crisp spatial depth and blueprint grid lines.",
+    "framing_and_safe_zones": "Keep vertical architectural lines straight (no tilted Dutch angles); anchor KPI/legal checklist and 3D icons in lower-third or clean orbital wall negative space."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "drone_or_facade_establish",
+      "shot_type": "wide_establishing",
+      "description": "Toàn cảnh mặt tiền, hạ tầng kết nối xung quanh và mật độ dân cư thực tế khu vực",
+      "min_duration_sec": 2.2,
+      "purpose": "spatial_credibility"
+    },
+    {
+      "shot_id": "interior_sunlight_walkthrough",
+      "shot_type": "gimbal_push",
+      "description": "Cú máy gimbal mượt đi qua phòng khách, ban công và ánh sáng tự nhiên của căn hộ/biệt thự",
+      "min_duration_sec": 2.5,
+      "purpose": "lifestyle_aspiration"
+    },
+    {
+      "shot_id": "map_infrastructure_pin",
+      "shot_type": "screen_map_ui",
+      "description": "Bản đồ quy hoạch, khoảng cách di chuyển thực tế (phút lái xe) tới trung tâm và tiện ích",
+      "min_duration_sec": 2.0,
+      "purpose": "location_proof"
+    },
+    {
+      "shot_id": "legal_document_detail",
+      "shot_type": "detail_insert",
+      "description": "Hình ảnh minh họa pháp lý minh bạch (sổ hồng/giấy phép xây dựng đã che thông tin cá nhân)",
+      "min_duration_sec": 1.6,
+      "purpose": "trust_verification"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": false,
+    "forbidden_color_casts": [
+      "heavy_neon_cyan_magenta",
+      "muddy_green_shadow",
+      "overcooked_hdr_halo"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(cam\\s+kết\\s+(sinh\\s+lời|tăng\\s+giá|lợi\\s+nhuận|x2|x3)|chắc\\s+chắn\\s+(tăng\\s+giá|lời\\s+\\d+%))",
+        "reason": "Cấm cam kết chắc chắn tỷ suất tăng giá bất động sản trái quy định giao dịch & quảng cáo.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Dữ liệu lịch sử khu vực & động lực hạ tầng hỗ trợ tiềm năng tăng trưởng dài hạn"
+      },
+      {
+        "pattern": "(?i)(sổ\\s+đỏ\\s+trao\\s+tay\\s+100%|không\\s+rủi\\s+ro\\s+pháp\\s+lý\\s+tuyệt\\s+đối)",
+        "reason": "Pháp lý phải nêu đúng tiến độ và hồ sơ hiện hữu, tránh cam kết tuyệt đối thiếu căn cứ.",
+        "severity": "warn",
+        "safe_rewrite_hint": "Đã có giấy phép/sổ riêng từng nền — khách hàng kiểm tra hồ sơ trực tiếp trước khi cọc"
+      },
+      {
+        "pattern": "(?i)(mua\\s+là\\s+thắng|lướt\\s+sóng\\s+lời\\s+ngay)",
+        "reason": "Nội dung kích động đầu cơ dễ vi phạm chính sách tài chính/BĐS của nền tảng.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Phân tích dòng tiền cho thuê thực tế và thanh khoản khu vực"
+      }
+    ],
+    "hard_veto_guards": {
+      "claim_gate_r200": true,
+      "planar_wall_tracking": true,
+      "dual_plane_orbit_zdepth": true,
+      "vertical_line_distortion_veto": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": true,
+      "trigger_regex": [
+        "(?i)(lãi\\s+suất|sinh\\s+lời|tăng\\s+giá|giá\\s+từ|tỷ|triệu/m2|dòng\\s+tiền|cho\\s+thuê)"
+      ],
+      "default_text_vi": "*Thông số giá & tiềm năng chỉ mang tính tham khảo tại thời điểm quay; vui lòng đối chiếu hồ sơ pháp lý chủ đầu tư.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.80
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [2.2, 4.0],
+    "pattern_interrupt_sec": [2.5, 4.2],
+    "hook_window_sec": 2.4,
+    "hook_archetypes": [
+      "Price-to-Space Contrast: 'Tài chính 3,2 tỷ — mua chung cư trung tâm hay nhà phố vùng ven?'",
+      "3D Spatial Value Hook: Mở bằng cảnh mặt tiền + 3 tiêu chí pháp lý xoay vòng orbital quanh host",
+      "Red-Flag Warning Hook: '3 điểm phải kiểm tra trên bản đồ quy hoạch trước khi xuống tiền cọc'"
+    ],
+    "narrative_arc": "Location_Hook_3Pillars_NumbersProof_SiteVisitCTA",
+    "show_dont_tell_mix": {
+      "proof": 0.65,
+      "expand": 0.25,
+      "contrast": 0.10
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Architectural Ambient / Modern Executive Minimal / Cinematic Pulse",
+    "bgm_bpm": [90, 112],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "medium",
+    "allowed_sfx": [
+      "whoosh_clean_architectural",
+      "blueprint_unfold",
+      "sub_lock_precision",
+      "ui_glass_tap",
+      "data_tick_mono",
+      "soft_chord_resolve"
+    ],
+    "banned_sfx": [
+      "cartoon_pop",
+      "glitch_chaos",
+      "meme_sfx",
+      "arcade_coin",
+      "sloppy_vinyl_scratch"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "site_visit_booking_and_brochure_lead",
+    "cta_style": "executive_consultative",
+    "cta_templates_vi": [
+      "Bình luận 'BẢNG GIÁ' để nhận file phân tích dòng tiền & mặt bằng chi tiết.",
+      "Nhắn tin đặt lịch xem nhà thực tế cuối tuần này (miễn phí đưa đón).",
+      "Lưu video để đối chiếu checklist pháp lý khi đi xem dự án."
+    ],
+    "urgency_guardrail": "Không dùng chiêu trò 'chỉ còn 1 căn duy nhất trong 5 phút' thiếu xác thực."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L4_orbit_radial",
+      "L1_fullbleed_zdepth",
+      "L2_split_50_50",
+      "L5_lower_third_doc"
+    ],
+    "recommended_typo_shaders": [
+      "T1_lux_metallic_chrome",
+      "T4_clean_grotesk_minimal",
+      "T8_glass_frosted_badge",
+      "T7_news_doc_ticker"
+    ],
+    "recommended_motion_physics": [
+      "M1_c2_velvet",
+      "M4_documentary_drift",
+      "M2_snappy_podcast_spring"
+    ],
+    "recommended_visual_props": [
+      "P1_3d_icon_procedural",
+      "P3_live_screen_map_ui",
+      "P6_data_chart_morph",
+      "P4_real_stock_ai_broll"
+    ],
+    "recommended_audio_genomes": [
+      "A1_wave_fast_slow_fast",
+      "A4_calm_narrative_lcut",
+      "A2_metronome_beat_cut"
+    ],
+    "forbidden_axis_ids": [
+      "M5_stopmotion_strobe"
+    ]
+  }
+}

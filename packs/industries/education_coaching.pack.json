@@ -1,0 +1,192 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "education_coaching",
+  "display_name": "Giáo Dục, Khóa Học, Coaching & Chuyên Gia (Education & Coaching)",
+  "legacy_aliases": [
+    "S5",
+    "course_edtech",
+    "education",
+    "coaching",
+    "edtech",
+    "course",
+    "mentor"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#0C111D",
+      "light_bg": "#EEF4EA",
+      "surface": "#161E2E",
+      "text": "#FAFAFA",
+      "text_on_light": "#111827",
+      "accent": "#F5B932",
+      "secondary_accent": "#2EE86E",
+      "semantic_positive": "#2EE86E",
+      "semantic_negative": "#FF4D5E",
+      "muted": "#9CA3AF"
+    },
+    "color_grade_profile": "podcast_amber_obsidian",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "SVN-Aaron Script",
+      "condensed_display": "DFVN West West Condensed",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "High-readability editorial contrast polarity (obsidian dark + sage-cream daylight polarity breathing cards), structured numbered frameworks, clean highlighter badges.",
+    "framing_and_safe_zones": "Respect cranial lock & speaker hand gestures; reserve upper-left/right wall space for framework pillars and lower-third for crisp 2-line captions."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "framework_diagram_breakdown",
+      "shot_type": "explainer_plate",
+      "description": "Sơ đồ 3 bước / ma trận tư duy trình bày mạch lạc theo từng ý nói giúp người xem dễ nhớ & lưu lại",
+      "min_duration_sec": 2.4,
+      "purpose": "comprehension_retention"
+    },
+    {
+      "shot_id": "tangible_workbook_deliverable",
+      "shot_type": "mockup_or_screen",
+      "description": "Hiển thị trực quan tài liệu thực hành (template Notion, checklist PDF, bài tập mẫu) người học nhận được",
+      "min_duration_sec": 1.8,
+      "purpose": "lead_magnet_value"
+    },
+    {
+      "shot_id": "student_practice_work",
+      "shot_type": "proof_insert",
+      "description": "Bài làm thực tế trước/sau chỉnh sửa hoặc phản hồi chân thực của học viên (che thông tin riêng tư)",
+      "min_duration_sec": 2.0,
+      "purpose": "pedagogical_proof"
+    },
+    {
+      "shot_id": "mentor_direct_eye_contact",
+      "shot_type": "medium_closeup",
+      "description": "Diễn giả giao tiếp ánh mắt trực diện, cử chỉ tay tự nhiên trong ánh sáng sạch rõ nét",
+      "min_duration_sec": 2.4,
+      "purpose": "mentor_connection"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": false,
+    "forbidden_color_casts": [
+      "low_contrast_washed_text",
+      "neon_eye_strain_background"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(học\\s+xong\\s+kiếm\\s+ngay\\s+\\d+\\s*(triệu|tỷ)|cam\\s+kết\\s+thu\\s+nhập\\s+\\d+\\s*(triệu|triệu/tháng)\\s+100%)",
+        "reason": "Cấm cam kết mức thu nhập tuyệt đối sau khóa học (chính sách chống quảng cáo làm giàu/khóa học thổi phồng).",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Trang bị bộ kỹ năng thực chiến & dự án mẫu để tự tin ứng tuyển hoặc nhận job freelance"
+      },
+      {
+        "pattern": "(?i)(thành\\s+thạo\\s+(tiếng\\s+anh|ielts|code|marketing)\\s+100%\\s+sau\\s+\\d+\\s+(ngày|tuần)|đậu\\s+chắc\\s+chắn\\s+100%)",
+        "reason": "Cấm cam kết thành thạo thần tốc phi thực tế; kết quả học tập phụ thuộc nỗ lực thực hành.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Lộ trình luyện tập 30 phút mỗi ngày giúp cải thiện rõ rệt kỹ năng sau 8 tuần"
+      },
+      {
+        "pattern": "(?i)(bí\\s+mật\\s+độc\\s+quyền\\s+không\\s+ai\\s+biết\\s+giúp\\s+giàu\\s+nhanh)",
+        "reason": "Ngôn ngữ giật gân kiểu lùa gà làm giảm uy tín chuyên gia.",
+        "severity": "warn",
+        "safe_rewrite_hint": "Khung tư duy 3 bước đã được kiểm chứng qua hơn 50 dự án thực tế"
+      }
+    ],
+    "hard_veto_guards": {
+      "contrast_breathing_every_12_15s": true,
+      "require_tangible_deliverable": true,
+      "cranial_exclusion_lock": true,
+      "claim_gate_r200": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": false,
+      "trigger_regex": [
+        "(?i)(học\\s+viên|kết\\s+quả|điểm\\s+số|ielts|thu\\s+nhập|lương|thăng\\s+tiến)"
+      ],
+      "default_text_vi": "*Kết quả học tập phụ thuộc nền tảng ban đầu và thời lượng thực hành của từng học viên.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.78
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [2.0, 3.6],
+    "pattern_interrupt_sec": [2.4, 4.0],
+    "hook_window_sec": 2.2,
+    "hook_archetypes": [
+      "Contrarian Myth Hook: 'Đừng học thuộc 100 công thức nữa — chỉ cần nắm 3 nguyên lý gốc này'",
+      "Checklist Value Hook: '4 dấu hiệu cho thấy bạn đang học chăm nhưng sai phương pháp'",
+      "Lead-Magnet Outcome Hook: 'Mình đã đóng gói sẵn bộ checklist 5 bước này — xem hết video để lấy miễn phí'"
+    ],
+    "narrative_arc": "Myth_Hook_3StepFramework_TangibleDeliverable_CommentCTA",
+    "show_dont_tell_mix": {
+      "expand": 0.45,
+      "proof": 0.40,
+      "contrast": 0.15
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Focused Editorial Lo-Fi / Modern Momentum Pulse / Warm Acoustic Synth",
+    "bgm_bpm": [90, 112],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "low",
+    "allowed_sfx": [
+      "ui_pop_bubble",
+      "page_turn_crisp",
+      "marker_highlight_swipe",
+      "sub_impact_soft",
+      "keyboard_clack_micro",
+      "unlock_chime"
+    ],
+    "banned_sfx": [
+      "arcade_jackpot_horn",
+      "cheap_cartoon_boing",
+      "meme_airhorn",
+      "harsh_static_glitch"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "lead_magnet_comment_or_workshop_registration",
+    "cta_style": "value_exchange_keyword",
+    "cta_templates_vi": [
+      "Bình luận từ khóa 'LỘ TRÌNH' để mình gửi tặng bộ tài liệu thực hành PDF miễn phí.",
+      "Lưu lại video này để mở ra xem lại ngay lúc cần ôn bài.",
+      "Đăng ký buổi workshop cuối tuần tại link bio để thực hành trực tiếp cùng mentor."
+    ],
+    "urgency_guardrail": "Không dùng đồng hồ đếm ngược tăng học phí giả mạo; nhấn mạnh giá trị giáo trình và sự đồng hành."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L3_bento_3card",
+      "L1_fullbleed_zdepth",
+      "L5_lower_third_doc",
+      "L2_split_50_50",
+      "L7_fullcanvas_explainer"
+    ],
+    "recommended_typo_shaders": [
+      "T4_clean_grotesk_minimal",
+      "T8_glass_frosted_badge",
+      "T5_kinetic_pop_sub",
+      "T1_lux_metallic_chrome"
+    ],
+    "recommended_motion_physics": [
+      "M2_snappy_podcast_spring",
+      "M1_c2_velvet",
+      "M4_documentary_drift"
+    ],
+    "recommended_visual_props": [
+      "P5_tactile_card_receipt",
+      "P6_data_chart_morph",
+      "P3_live_screen_map_ui",
+      "P1_3d_icon_procedural"
+    ],
+    "recommended_audio_genomes": [
+      "A1_wave_fast_slow_fast",
+      "A4_calm_narrative_lcut",
+      "A2_metronome_beat_cut"
+    ],
+    "forbidden_axis_ids": [
+      "M5_stopmotion_strobe"
+    ]
+  }
+}

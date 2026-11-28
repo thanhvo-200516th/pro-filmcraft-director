@@ -318,6 +318,9 @@ def cmd_apply(a: argparse.Namespace) -> int:
         script.write_text(graph, encoding="utf-8")
         r = subprocess.run([FFMPEG, "-y", "-v", "error", "-nostdin", "-i", str(src), "-filter_complex_script", str(script),
                             *maps, *codec, str(dst)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
+        if r.returncode != 0 and "filter_complex_script" in (r.stderr or ""):
+            r = subprocess.run([FFMPEG, "-y", "-v", "error", "-nostdin", "-i", str(src), "-/filter_complex", str(script),
+                                *maps, *codec, str(dst)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
     if r.returncode != 0:
         print(f"ffmpeg failed: {r.stderr[-500:]}", file=sys.stderr)
         return 1

@@ -1,8 +1,8 @@
 # TIẾN ĐỘ SKILL `pro-filmcraft-director` (kiểm kê chỉ đọc)
 
-Ngày cập nhật: 2026-11-28. Phiên bản hiện hành: **`v8.1.0`** (Universal Multi-Industry Cinema Director — hợp nhất 4 kênh mẫu `@tng.vinhomes8`, `@vuotaiai`, `@__dviet`, `@xuanart.visual` + báo cáo Typography `@vietanh.videoeditor` & 3D Assets `@hoangsangcreator`, 17 skin đa ngành phi-SaaS, Vùng An Toàn TikTok chữ L, Typography v8.1 `sub_01..sub_10` / `FP1..FP6` / `PAL_*`, 46 vật thể 3D + `local_3d_props.py` WebGL2 PBR, YuNet 60fps tracking, RVM CUDA matte, và cầu nối `--export-fcproj`). Ghi chú kiểm kê gốc 2026-11-26 (`upgrade/v7.4`, `v7.9.0`) giữ nguyên bên dưới để đối chiếu lịch sử.
+Ngày cập nhật: 2026-11-28. Phiên bản hiện hành: **`v10.0.0`** (Siêu bản hợp nhất: **Remote `v8.1.0`** Universal Multi-Industry Cinema Director [17 skin đa ngành phi-SaaS, Vùng An Toàn TikTok chữ L, Typography v8.1 `sub_01..sub_10`/`FP1..FP6`/`PAL_*`, 46 vật thể 3D + `local_3d_props.py` WebGL2 PBR, YuNet 60fps tracking, `ovs_core`, Look S/D] **+** **Local `v9.5.0`** 4-Layer Composable Cross-Industry Engine [7 Style-DNA cartridges + `learn_from_reference.py`, 11 Industry Packs với luật chặn claim cấm & `HARD VETO` màu, `6,720` tổ hợp 5 trục, `34` mẫu chữ `kt01..kt34` + `18` icon 3D khối + `8` shader kim loại 3D, `Lane D` Sandbox, `style_match_critic.py`, `auto_roughcut_vi.py` không cắt voice + khớp `.srt`, trình chạy 1 lệnh `scripts/run_director.sh`]). Ghi chú kiểm kê gốc 2026-11-26 (`upgrade/v7.4`, `v7.9.0`, `v8.1.0`) giữ nguyên bên dưới để đối chiếu lịch sử.
 Nhãn: **[ĐO]** = đã chạy lệnh và thấy kết quả; **[ƯỚC]** = suy luận từ đọc mã/tài liệu, chưa chạy.
-Python dùng để chạy: `/home/vmiz/.venvs/video-skills/bin/python3`.
+Python dùng để chạy: `$HOME/.venvs/video-skills/bin/python3`.
 
 ---
 

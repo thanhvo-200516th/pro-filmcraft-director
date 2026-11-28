@@ -1,0 +1,184 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "faceless_explainer",
+  "display_name": "Kênh Kiến Thức Faceless, Hoạt Họa & Giải Thích Chuyên Sâu (Faceless Explainer)",
+  "legacy_aliases": [
+    "faceless",
+    "explainer",
+    "motion_explainer",
+    "infographic",
+    "documentary_short",
+    "knowledge_channel"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#0B0E14",
+      "light_bg": "#F4F1EA",
+      "surface": "#141925",
+      "text": "#F8FAFC",
+      "text_on_light": "#111827",
+      "accent": "#F59E0B",
+      "secondary_accent": "#38BDF8",
+      "semantic_positive": "#34D399",
+      "semantic_negative": "#F43F5E",
+      "muted": "#94A3B8"
+    },
+    "color_grade_profile": "saas_clean_slate",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "SVN-Aaron Script",
+      "condensed_display": "DFVN West West Condensed",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "Full-canvas motion graphics & editorial documentary plate system (Kurzgesagt/Vox/Ali-inspired depth, radial orbits, morphing charts, crisp procedural 3D icons, textured paper/slate backdrops).",
+    "framing_and_safe_zones": "Center visual focal engine (chart, 3D prop, bento diagram) within Y=340..1360; keep top masthead >=110px and bottom captions/citations >=200px clear of platform UI."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "visual_metaphor_hook",
+      "shot_type": "fullcanvas_motion",
+      "description": "Ẩn dụ thị giác (3D icon, biểu đồ phóng đại hoặc bản đồ động) giải thích câu hỏi mở đầu ngay giây đầu tiên",
+      "min_duration_sec": 2.0,
+      "purpose": "curiosity_gap"
+    },
+    {
+      "shot_id": "step_by_step_diagram",
+      "shot_type": "bento_or_flow",
+      "description": "Sơ đồ cơ chế hoạt động 3 mắt xích hoặc bảng so sánh trực quan thay thế khối chữ dài",
+      "min_duration_sec": 2.5,
+      "purpose": "cognitive_clarity"
+    },
+    {
+      "shot_id": "scale_and_data_morph",
+      "shot_type": "animated_chart",
+      "description": "Biểu đồ tiến hóa dữ liệu theo thời gian với nguồn trích dẫn rõ ràng ở góc dưới",
+      "min_duration_sec": 2.2,
+      "purpose": "factual_authority"
+    },
+    {
+      "shot_id": "summary_takeaway_card",
+      "shot_type": "editorial_recap",
+      "description": "Thẻ đúc kết 1 câu cốt lõi dễ chụp màn hình lưu lại để tăng chỉ số Save & Share",
+      "min_duration_sec": 1.8,
+      "purpose": "retention_and_save"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": false,
+    "forbidden_color_casts": [
+      "unreadable_low_contrast_pastel",
+      "blinding_strobe_flash"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(sự\\s+thật\\s+100%\\s+chính\\s+phủ\\s+giấu\\s+kín|khoa\\s+học\\s+bị\\s+cấm\\s+tuyệt\\s+đối)",
+        "reason": "Tránh nội dung thuyết âm mưu không kiểm chứng dễ bị gắn cờ sai lệch thông tin.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Phân tích giả thuyết và số liệu công bố từ các nghiên cứu công khai"
+      },
+      {
+        "pattern": "(?i)(chắc\\s+chắn\\s+100%\\s+sẽ\\s+sụp\\s+đổ\\s+vào\\s+năm\\s+\\d{4})",
+        "reason": "Không khẳng định tiên đoán cực đoan thiếu nguồn nghiên cứu uy tín.",
+        "severity": "warn",
+        "safe_rewrite_hint": "Các kịch bản dự báo từ báo cáo kinh tế/khoa học cho giai đoạn tới"
+      }
+    ],
+    "hard_veto_guards": {
+      "zero_static_dead_screen_over_2s": true,
+      "source_citation_for_stats": true,
+      "readable_contrast_wcag_aa": true,
+      "fullcanvas_backdrop_enabled": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": false,
+      "trigger_regex": [
+        "(?i)(nghiên\\s+cứu|dữ\\s+liệu|thống\\s+kê|tỷ\\s+lệ|%|triệu|tỷ|lịch\\s+sử)"
+      ],
+      "default_text_vi": "*Tổng hợp từ dữ liệu nghiên cứu công khai nhằm mục đích phổ biến kiến thức.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.78
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [1.8, 3.2],
+    "pattern_interrupt_sec": [2.0, 3.6],
+    "hook_window_sec": 2.0,
+    "hook_archetypes": [
+      "Counter-Intuitive Fact: 'Tại sao máy bay không bao giờ bay đường thẳng trên bản đồ phẳng?'",
+      "Hidden Mechanism Hook: 'Điều gì thực sự xảy ra trong 300 mili-giây sau khi bạn bấm nút thanh toán?'",
+      "Scale Contrast Hook: 'Nếu nén lịch sử Trái Đất thành 24 giờ, con người mới xuất hiện ở giây thứ...'"
+    ],
+    "narrative_arc": "Curiosity_Question_VisualMetaphor_MechanismSteps_AhaTwist_SaveCTA",
+    "show_dont_tell_mix": {
+      "expand": 0.55,
+      "proof": 0.30,
+      "contrast": 0.15
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Curiosity Marimba & Pluck / Modern Documentary Synth / Vox-Style Groove",
+    "bgm_bpm": [96, 116],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "medium",
+    "allowed_sfx": [
+      "paper_texture_rustle",
+      "ui_pop_bubble",
+      "whoosh_clean_architectural",
+      "data_tick_mono",
+      "marker_highlight_swipe",
+      "sub_lock_precision"
+    ],
+    "banned_sfx": [
+      "meme_airhorn",
+      "harsh_industrial_slam",
+      "horror_scream"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "save_share_and_channel_subscribe",
+    "cta_style": "curiosity_loop_handoff",
+    "cta_templates_vi": [
+      "Bạn muốn mình giải mã chủ đề nào tiếp theo? Gợi ý ngay dưới bình luận nhé!",
+      "Lưu lại video này để dùng làm tư liệu chia sẻ cùng bạn bè.",
+      "Theo dõi kênh để mỗi ngày hiểu sâu thêm 1 cơ chế thú vị quanh ta."
+    ],
+    "urgency_guardrail": "Kết mượt bằng câu hỏi mở hoặc loop ngược lại câu hook thay vì câu kêu gọi sáo rỗng."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L7_fullcanvas_explainer",
+      "L3_bento_3card",
+      "L4_orbit_radial",
+      "L2_split_50_50",
+      "L5_lower_third_doc"
+    ],
+    "recommended_typo_shaders": [
+      "T4_clean_grotesk_minimal",
+      "T7_news_doc_ticker",
+      "T8_glass_frosted_badge",
+      "T5_kinetic_pop_sub",
+      "T1_lux_metallic_chrome"
+    ],
+    "recommended_motion_physics": [
+      "M2_snappy_podcast_spring",
+      "M1_c2_velvet",
+      "M5_stopmotion_strobe",
+      "M4_documentary_drift"
+    ],
+    "recommended_visual_props": [
+      "P6_data_chart_morph",
+      "P1_3d_icon_procedural",
+      "P3_live_screen_map_ui",
+      "P5_tactile_card_receipt"
+    ],
+    "recommended_audio_genomes": [
+      "A1_wave_fast_slow_fast",
+      "A2_metronome_beat_cut",
+      "A4_calm_narrative_lcut"
+    ],
+    "forbidden_axis_ids": []
+  }
+}

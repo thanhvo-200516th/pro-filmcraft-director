@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-studio_recipe.py (v8.1.0): stateless Look S scene planner and pacing validator. The brain still decides; this only lays out the V21 pattern.
+studio_recipe.py (v10.0.0): stateless Look S scene planner and pacing validator. The brain still decides; this only lays out the V21 pattern.
 
 `plan_scenes(words_tl, duration, look="S")` scales the V21 scene grid of presets/studio_scene_recipe.json to `duration`,
 snaps each cut to the nearest word gap, assigns a mode per beat (hook=H, text=A1/P, B-roll=A2, tension=N, steps=S, CTA=B),
@@ -36,7 +36,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "8.1.0"
+VERSION = "10.0.0"
 PRESET = Path(__file__).resolve().parent.parent.parent / "presets" / "studio_scene_recipe.json"
 
 

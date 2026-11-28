@@ -1,0 +1,189 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "ecom_tactile_review",
+  "display_name": "E-Commerce, Unbox & Review Thực Tế KOC (Tactile E-Com Review)",
+  "legacy_aliases": [
+    "S4",
+    "tactile_review",
+    "ecom",
+    "ecommerce",
+    "koc_review",
+    "unboxing",
+    "affiliate"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#111318",
+      "light_bg": "#FAF9F5",
+      "surface": "#1C2028",
+      "text": "#FAFAFA",
+      "text_on_light": "#111318",
+      "accent": "#FACC15",
+      "secondary_accent": "#38BDF8",
+      "semantic_positive": "#4ADE80",
+      "semantic_negative": "#FF4D5E",
+      "muted": "#9CA3AF"
+    },
+    "color_grade_profile": "fashion_editorial_neutral",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "SVN-Aaron Script",
+      "condensed_display": "DFVN West West Condensed",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "High-clarity crisp studio/desktop daylight, punchy verdict cards with emerald Pros / coral Cons badges and bold yellow score pills.",
+    "framing_and_safe_zones": "Keep hands testing/unboxing product in center 60% completely unobstructed; stack Pros/Cons cards cleanly in lower-third or top-right PIP badge."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "seal_tear_unbox",
+      "shot_type": "topdown_macro",
+      "description": "Cận cảnh bóc seal, mở hộp sản phẩm với âm thanh thực tế sắc nét trong 1.5s đầu",
+      "min_duration_sec": 1.4,
+      "purpose": "tactile_hook"
+    },
+    {
+      "shot_id": "real_world_stress_test",
+      "shot_type": "handheld_action",
+      "description": "Thử nghiệm công năng thực tế (chống nước, độ ồn, tốc độ, độ bền) có thước đo trực quan",
+      "min_duration_sec": 2.0,
+      "purpose": "honest_proof"
+    },
+    {
+      "shot_id": "flaw_and_limitation_shot",
+      "shot_type": "closeup_detail",
+      "description": "Chỉ thẳng 1 nhược điểm thực tế của sản phẩm để tăng độ tin cậy review",
+      "min_duration_sec": 1.4,
+      "purpose": "credibility_boost"
+    },
+    {
+      "shot_id": "size_scale_in_hand",
+      "shot_type": "medium_hand_hold",
+      "description": "Cầm sản phẩm trên tay so sánh kích thước thực với vật quen thuộc",
+      "min_duration_sec": 1.4,
+      "purpose": "expectation_alignment"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": false,
+    "forbidden_color_casts": [
+      "washed_out_log_grey",
+      "heavy_teal_orange_product_distortion"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(rẻ\\s+nhất\\s+(thị\\s+trường|việt\\s+nam|shopee|tiktok)|giá\\s+sốc\\s+không\\s+đâu\\s+rẻ\\s+hơn)",
+        "reason": "Tránh khẳng định giá rẻ nhất tuyệt đối dễ bị nền tảng gắn cờ vi phạm chính sách quảng cáo.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Mức giá rất dễ tiếp cận trong phân khúc dưới 300K"
+      },
+      {
+        "pattern": "(?i)(100%\\s+không\\s+bao\\s+giờ\\s+hỏng|bảo\\s+hành\\s+1\\s+đổi\\s+1\\s+vĩnh\\s+viễn)",
+        "reason": "Cấm cam kết độ bền/bảo hành tuyệt đối sai chính sách nhà sản xuất.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Chính sách bảo hành chính hãng 12 tháng rõ ràng từ gian hàng"
+      },
+      {
+        "pattern": "(?i)(mua\\s+ngay\\s+kẻo\\s+hết\\s+hàng\\s+mãi\\s+mãi|chỉ\\s+còn\\s+duy\\s+nhất\\s+1\\s+suất\\s+trong\\s+10\\s+giây)",
+        "reason": "Cấm tạo khan hiếm giả (fake scarcity) gây mất niềm tin người mua.",
+        "severity": "warn",
+        "safe_rewrite_hint": "Đang có mã trợ giá từ gian hàng — bấm giỏ hàng để kiểm tra giá hiện tại"
+      }
+    ],
+    "hard_veto_guards": {
+      "sensory_asmr_break": true,
+      "hand_product_safebox_lock": true,
+      "verdict_honesty_lock": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": false,
+      "trigger_regex": [
+        "(?i)(giá\\s+chỉ|ưu\\s+đãi|voucher|flash\\s+sale|giỏ\\s+hàng)"
+      ],
+      "default_text_vi": "*Giá và ưu đãi hiển thị theo thời điểm quay; có thể thay đổi theo chương trình của sàn.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.78
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [1.2, 2.2],
+    "pattern_interrupt_sec": [1.5, 2.6],
+    "hook_window_sec": 1.6,
+    "hook_archetypes": [
+      "Brutal Honesty Hook: 'Dùng thử 14 ngày món đồ hot nhất tuần qua — đáng tiền hay phí tiền?'",
+      "Test-First Hook: Thử nghiệm công năng gây bất ngờ ngay giây 0.5 trước khi nói tên sản phẩm",
+      "Pros vs Cons Scoreboard: '3 điểm cực ưng và 1 điểm trừ chí mạng bạn cần biết trước khi mua'"
+    ],
+    "narrative_arc": "Tactile_Hook_LiveTest_ProsCons_HonestVerdict_CartCTA",
+    "show_dont_tell_mix": {
+      "proof": 0.65,
+      "contrast": 0.25,
+      "expand": 0.10
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Crisp Funky Percussive / Upbeat Indie Pop / Clean Groove Hop",
+    "bgm_bpm": [108, 126],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "high",
+    "allowed_sfx": [
+      "tactile_tap_foley",
+      "box_unseal_crisp",
+      "ui_score_ding",
+      "card_flip_snap",
+      "whoosh_short_snap",
+      "stamp_verdict_thud"
+    ],
+    "banned_sfx": [
+      "long_cinematic_braam",
+      "washed_reverb_gong",
+      "horror_drone"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "affiliate_cart_click_and_purchase",
+    "cta_style": "honest_verdict_nudge",
+    "cta_templates_vi": [
+      "Ai hợp tiêu chí này thì mình gắn sẵn link gian hàng chính hãng ở góc trái nhé.",
+      "Chấm điểm 8.5/10 — bạn muốn mình test tiếp món nào thì bình luận bên dưới!",
+      "Kiểm tra mã giảm giá trong giỏ hàng trước khi đặt để được giá tốt nhất."
+    ],
+    "urgency_guardrail": "Luôn trung thực về ưu/nhược điểm; không dùng còi báo động hay đếm ngược giả."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L1_fullbleed_zdepth",
+      "L2_split_50_50",
+      "L3_bento_3card",
+      "L6_pip_floating"
+    ],
+    "recommended_typo_shaders": [
+      "T5_kinetic_pop_sub",
+      "T8_glass_frosted_badge",
+      "T2_lux_3d_lacquer",
+      "T4_clean_grotesk_minimal"
+    ],
+    "recommended_motion_physics": [
+      "M3_ugc_high_energy_punch",
+      "M2_snappy_podcast_spring",
+      "M5_stopmotion_strobe"
+    ],
+    "recommended_visual_props": [
+      "P5_tactile_card_receipt",
+      "P2_product_cutout_alpha",
+      "P6_data_chart_morph",
+      "P4_real_stock_ai_broll"
+    ],
+    "recommended_audio_genomes": [
+      "A1_wave_fast_slow_fast",
+      "A3_asmr_foley_heavy",
+      "A2_metronome_beat_cut"
+    ],
+    "forbidden_axis_ids": [
+      "T3_editorial_serif_swash"
+    ]
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "fnb_culinary",
+  "display_name": "Ẩm Thực, Nhà Hàng, Café & Công Thức Món Ngon (F&B & Culinary)",
+  "legacy_aliases": [
+    "fnb",
+    "food",
+    "culinary",
+    "restaurant",
+    "cafe",
+    "food_beverage"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#1B120C",
+      "light_bg": "#FFF8EE",
+      "surface": "#2A1B12",
+      "text": "#FFF9F0",
+      "text_on_light": "#2C1810",
+      "accent": "#F97316",
+      "secondary_accent": "#FACC15",
+      "semantic_positive": "#4ADE80",
+      "semantic_negative": "#EF4444",
+      "muted": "#C8A98E"
+    },
+    "color_grade_profile": "fnb_warm_appetizing",
+    "typography_pairing": {
+      "primary_sans": "Be Vietnam Pro",
+      "display_serif": "Playfair Display",
+      "accent_script": "SVN-Aaron Script",
+      "condensed_display": "DFVN West West Condensed",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "Warm golden tungsten & caramelized contrast, zero cold blue/cyan cast, rich appetizing food saturation, kraft-paper receipt cards and fiery amber highlight pills.",
+    "framing_and_safe_zones": "Keep steaming hero dish, cheese pull, or pour-over stream dead-center and unobstructed; float combo/recipe receipt ticket in lower-third or top-right corner."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "sizzle_steam_hook",
+      "shot_type": "macro_action",
+      "description": "Cận cảnh chảo nóng xèo xèo, khói bốc lên, rưới sốt bóng mượt hoặc kéo phô mai trong 1.5s đầu",
+      "min_duration_sec": 1.2,
+      "purpose": "appetite_hook"
+    },
+    {
+      "shot_id": "texture_bite_crunch",
+      "shot_type": "closeup_sensory",
+      "description": "Cảnh cắt đôi món ăn / bẻ giòn / nhúng sốt kèm tiếng giòn rụm ASMR rõ ràng",
+      "min_duration_sec": 1.5,
+      "purpose": "sensory_craving"
+    },
+    {
+      "shot_id": "table_spread_overhead",
+      "shot_type": "overhead_wide",
+      "description": "Góc top-down toàn bàn ăn hoặc khay combo đầy đặn, ánh sáng ấm làm nổi màu nguyên liệu tươi",
+      "min_duration_sec": 1.8,
+      "purpose": "value_perception"
+    },
+    {
+      "shot_id": "storefront_and_location",
+      "shot_type": "establishing_shot",
+      "description": "Biển hiệu quán, không gian ấm cúng hoặc quầy pha chế sạch sẽ để khách dễ hình dung khi ghé",
+      "min_duration_sec": 1.5,
+      "purpose": "visit_conversion"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": false,
+    "forbidden_color_casts": [
+      "cold_blue_tint",
+      "cyan_clinical_cast",
+      "greenish_fluorescent_cast",
+      "desaturated_grey_food"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(ngon\\s+nhất\\s+(việt\\s+nam|thế\\s+giới|sài\\s+gòn|hà\\s+nội)|số\\s+1\\s+thị\\s+trường)",
+        "reason": "Tránh khẳng định tuyệt đối không có chứng nhận theo Luật Quảng cáo Việt Nam.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Món best-seller được thực khách đánh giá cao nhất tại quán"
+      },
+      {
+        "pattern": "(?i)(chữa\\s+bệnh|giảm\\s+cân\\s+cấp\\s+tốc|giảm\\s+\\d+\\s*kg\\s+sau\\s+\\d+\\s+ngày)",
+        "reason": "Thực phẩm/đồ uống không được quảng cáo công dụng chữa bệnh hoặc giảm cân cấp tốc phi khoa học.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Thực đơn thanh đạm, cân đối dinh dưỡng hỗ trợ lối sống lành mạnh"
+      },
+      {
+        "pattern": "(?i)(100%\\s+không\\s+tăng\\s+cân|ăn\\s+thả\\s+ga\\s+không\\s+béo)",
+        "reason": "Tuyên bố dinh dưỡng sai lệch có thể bị báo cáo nội dung gây hiểu nhầm.",
+        "severity": "warn",
+        "safe_rewrite_hint": "Ít đường tinh luyện, công thức nhẹ bụng dễ tiêu"
+      }
+    ],
+    "hard_veto_guards": {
+      "food_cold_tint_veto": true,
+      "preserve_natural_sizzle_foley": true,
+      "hero_dish_center_unobstructed": true,
+      "appetizing_warm_white_balance": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": false,
+      "trigger_regex": [
+        "(?i)(combo|giảm\\s+giá|voucher|khuyến\\s+mãi|ưu\\s+đãi)"
+      ],
+      "default_text_vi": "*Áp dụng theo khung giờ & chi nhánh quy định. Giá chưa gồm VAT (nếu có).",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.80
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [1.1, 2.2],
+    "pattern_interrupt_sec": [1.4, 2.5],
+    "hook_window_sec": 1.6,
+    "hook_archetypes": [
+      "Sizzle ASMR + Giá sốc: '99K ăn no nê combo 4 món nướng than hoa ngay trung tâm'",
+      "Visual Craving Hook: Cắt đôi miếng thịt/bánh mọng nước ở frame 0 + câu hỏi gây tò mò bí quyết nước sốt",
+      "Speed Recipe Hook: 'Làm bò lúc lắc mềm tan chuẩn nhà hàng chỉ trong 10 phút'"
+    ],
+    "narrative_arc": "Appetite_Sizzle_Hook_RecipeOrCombo_BiteProof_CTA",
+    "show_dont_tell_mix": {
+      "proof": 0.65,
+      "contrast": 0.25,
+      "expand": 0.10
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Upbeat Acoustic Groove / Funky Cafe Pop / Warm Soul Beat",
+    "bgm_bpm": [104, 124],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "high",
+    "allowed_sfx": [
+      "pan_sizzle_crisp",
+      "knife_chop_wood",
+      "ice_clink_pour",
+      "crunch_bite_foley",
+      "whoosh_short_snap",
+      "receipt_tear_crisp"
+    ],
+    "banned_sfx": [
+      "clinical_beep",
+      "horror_drone",
+      "harsh_metallic_screech",
+      "glitch_cyber_static"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "store_visit_delivery_order_or_recipe_save",
+    "cta_style": "mouthwatering_direct",
+    "cta_templates_vi": [
+      "Tag ngay hội bạn thân cuối tuần này đi làm một chầu nhé!",
+      "Lưu công thức lại tối nay trổ tài ngay kẻo quên!",
+      "Nhấn đặt bàn hoặc ghé địa chỉ trên màn hình để nhận ưu đãi combo."
+    ],
+    "urgency_guardrail": "Nêu rõ khung giờ/số lượng phần ăn thực tế trong ngày thay vì bịa khan hiếm giả."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L1_fullbleed_zdepth",
+      "L3_bento_3card",
+      "L2_split_50_50",
+      "L6_pip_floating"
+    ],
+    "recommended_typo_shaders": [
+      "T5_kinetic_pop_sub",
+      "T2_lux_3d_lacquer",
+      "T6_handwritten_organic",
+      "T8_glass_frosted_badge"
+    ],
+    "recommended_motion_physics": [
+      "M3_ugc_high_energy_punch",
+      "M2_snappy_podcast_spring",
+      "M5_stopmotion_strobe"
+    ],
+    "recommended_visual_props": [
+      "P5_tactile_card_receipt",
+      "P4_real_stock_ai_broll",
+      "P2_product_cutout_alpha",
+      "P3_live_screen_map_ui"
+    ],
+    "recommended_audio_genomes": [
+      "A3_asmr_foley_heavy",
+      "A2_metronome_beat_cut",
+      "A1_wave_fast_slow_fast"
+    ],
+    "forbidden_axis_ids": [
+      "T7_news_doc_ticker"
+    ]
+  }
+}

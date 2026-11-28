@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-compile_and_verify.py (v8.1.0) — Dual-Tier Stateless FilmCraft (.craft.json -> .fcproj) Compiler,
+compile_and_verify.py (v10.0.0) — Dual-Tier Stateless FilmCraft (.craft.json -> .fcproj) Compiler,
 4-Cut Grammar & Bimodal C7 Adjudicator, Color-World Polarity, Spatial Density & 8-Gate Verifier.
 
 v7.4.0: gate dependencies are vendored in `scripts/vendor/ovs_core/` (override: env `PFD_OVS_DIR`); `--profile {default,dviet}`
@@ -93,7 +93,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.signal import correlate
 
-COMPILER_VERSION = "8.1.0"
+COMPILER_VERSION = "10.0.0"
 TICKS_PER_SECOND = 254_016_000_000
 SR = 48000
 ENV5_WIN = 240  # 5.0 ms boxcar window at 48 kHz (matches thlib/sfxlib.py::_ENV5_WIN)
@@ -233,7 +233,13 @@ OPA_SCRIPTS = OPA_SKILL / "scripts"
 AUDIO_LEVELS_PY = OPA_SCRIPTS / "audio_levels.py"
 SPEC_LINT_PY = OPA_SCRIPTS / "spec_lint.py"
 EDIT_RULES_PY = OPA_SCRIPTS / "edit_rules.py"
-FC_BUILD_FAST_PY = OPA_SCRIPTS / "apps" / "craft-handoff" / "tools" / "fc_build_fast.py"
+_OVS_FC_BUILD_FAST_PY = OPA_SCRIPTS / "apps" / "craft-handoff" / "tools" / "fc_build_fast.py"
+_VENDOR_FC_BUILD_FAST_PY = SKILL_ROOT / "scripts" / "vendor" / "fc_build_fast.py"
+FC_BUILD_FAST_PY = (
+    _OVS_FC_BUILD_FAST_PY
+    if _OVS_FC_BUILD_FAST_PY.is_file()
+    else (_VENDOR_FC_BUILD_FAST_PY if _VENDOR_FC_BUILD_FAST_PY.is_file() else _OVS_FC_BUILD_FAST_PY)
+)
 FC_FAST_QA_PY = OPA_SCRIPTS / "fc_fast_qa.py"
 AUDIT_SFX_PY = OPA_SCRIPTS / "audit_sfx.py"
 DEFAULT_RULES_JSON = OPA_SKILL / "rules.json"

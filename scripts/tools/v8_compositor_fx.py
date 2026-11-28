@@ -62,7 +62,7 @@ DEFAULT_RVM_PYTHON = Path.home() / ".venvs" / "rvm" / "bin" / "python"
 DEFAULT_RVM_DIR = Path.home() / ".local" / "share" / "video-ai" / "RobustVideoMatting"
 DEFAULT_RVM_CHECKPOINT = DEFAULT_RVM_DIR / "rvm_mobilenetv3.pth"
 DEFAULT_U2NETP_ONNX = Path.home() / ".rembg" / "models" / "u2netp" / "u2netp.onnx"
-DEFAULT_STRIP_SCRIPT = Path("/home/vmiz/.gemini/config/skills/strip-media-metadata/scripts/strip_metadata.py")
+DEFAULT_STRIP_SCRIPT = Path.home() / ".gemini" / "config" / "skills" / "strip-media-metadata" / "scripts" / "strip_metadata.py"
 
 MAX_AUDIO_DRIFT_SEC = 0.15
 WCAG_MAX_MEAN_LUMA = 218.0  # <= 220 flash luma cap

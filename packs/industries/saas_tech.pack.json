@@ -1,0 +1,195 @@
+{
+  "schema_version": "9.0.0",
+  "pack_id": "saas_tech",
+  "opt_in_only": true,
+  "primary_matrix": false,
+  "display_name": "Công Nghệ, AI & Phần Mềm B2B SaaS (SaaS & Tech Product)",
+  "legacy_aliases": [
+    "tech_saas",
+    "saas",
+    "tech",
+    "ai_tools",
+    "software",
+    "dev_tools"
+  ],
+  "visual_language": {
+    "palette": {
+      "bg": "#090D16",
+      "light_bg": "#F1F5F9",
+      "surface": "#111827",
+      "text": "#F8FAFC",
+      "text_on_light": "#0F172A",
+      "accent": "#38BDF8",
+      "secondary_accent": "#818CF8",
+      "semantic_positive": "#34D399",
+      "semantic_negative": "#FB7185",
+      "muted": "#94A3B8"
+    },
+    "color_grade_profile": "saas_clean_slate",
+    "typography_pairing": {
+      "primary_sans": "Inter",
+      "display_serif": "Playfair Display",
+      "accent_script": "Be Vietnam Pro",
+      "condensed_display": "Montserrat",
+      "mono": "JetBrains Mono"
+    },
+    "lighting_and_texture": "Modern crisp dark-slate & frosted glass UI panels, subtle cyan/indigo rim highlights, clean monospace terminal/metric pills, razor-sharp 2x UI screencast framing.",
+    "framing_and_safe_zones": "Keep live UI cursor actions, code/dashboard metrics, and floating PIP speaker face neatly separated with zero overlapping chrome."
+  },
+  "mandatory_broll_shotlist": [
+    {
+      "shot_id": "live_workflow_screencast",
+      "shot_type": "ui_screen_capture",
+      "description": "Quay màn hình thao tác thật (1-click automation / AI prompt -> kết quả thực tế) với phóng cận vùng trọng tâm",
+      "min_duration_sec": 2.4,
+      "purpose": "product_proof"
+    },
+    {
+      "shot_id": "before_after_time_saved",
+      "shot_type": "split_comparison",
+      "description": "So sánh quy trình thủ công cũ vs quy trình tự động hóa mới kèm số phút tiết kiệm thực tế",
+      "min_duration_sec": 2.0,
+      "purpose": "roi_clarity"
+    },
+    {
+      "shot_id": "dashboard_metrics_morph",
+      "shot_type": "data_visual",
+      "description": "Biểu đồ benchmark tốc độ / chi phí / tỷ lệ chuyển đổi được đo từ case study thật",
+      "min_duration_sec": 1.8,
+      "purpose": "enterprise_trust"
+    },
+    {
+      "shot_id": "founder_or_engineer_pip",
+      "shot_type": "talking_head_pip",
+      "description": "Góc mặt founder/kỹ sư nói chuyện rõ ràng trong khung PiP để tăng độ chân thực và tin cậy",
+      "min_duration_sec": 1.8,
+      "purpose": "human_credibility"
+    }
+  ],
+  "color_and_claim_guardrails": {
+    "cri100_lock": false,
+    "forbidden_color_casts": [
+      "muddy_warm_vintage_sepia",
+      "heavy_film_grain_blur_on_ui",
+      "green_matrix_tint"
+    ],
+    "forbidden_claims_regex": [
+      {
+        "pattern": "(?i)(thay\\s+thế\\s+100%\\s+nhân\\s+sự|tự\\s+động\\s+kiếm\\s+tiền\\s+100%\\s+khi\\s+ngủ)",
+        "reason": "Thổi phồng công nghệ AI/SaaS phi thực tế, gây phản cảm với khách hàng B2B và vi phạm chính sách quảng cáo.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Giúp đội ngũ giảm 60-70% tác vụ lặp lại để tập trung vào quyết định chiến lược"
+      },
+      {
+        "pattern": "(?i)(bảo\\s+mật\\s+tuyệt\\s+đối\\s+100%|không\\s+thể\\s+bị\\s+hack\\s+100%|uptime\\s+100%)",
+        "reason": "Không hệ thống phần mềm nào cam kết 100% tuyệt đối; phải nêu chuẩn SLA/chứng chỉ thực tế (ví dụ 99.9% SLA, SOC2).",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Cam kết SLA 99.9% và mã hóa dữ liệu chuẩn AES-256"
+      },
+      {
+        "pattern": "(?i)(tăng\\s+doanh\\s+thu\\s+x\\d+\\s+ngay\\s+tuần\\s+đầu\\s+chắc\\s+chắn)",
+        "reason": "Cấm cam kết tăng trưởng doanh thu chắc chắn không có bối cảnh triển khai.",
+        "severity": "hard_veto",
+        "safe_rewrite_hint": "Case study thực tế ghi nhận thời gian xử lý lead giảm từ 4 giờ xuống 12 phút"
+      }
+    ],
+    "hard_veto_guards": {
+      "claim_gate_r200": true,
+      "ui_text_crisp_2x_lock": true,
+      "isometric_3d_ui_enabled": true,
+      "zero_muddy_blur_on_dashboard": true
+    },
+    "mandatory_disclaimer_policy": {
+      "required": false,
+      "trigger_regex": [
+        "(?i)(benchmark|tiết\\s+kiệm\\s+\\d+%|case\\s+study|roi|tăng\\s+\\d+%)"
+      ],
+      "default_text_vi": "*Số liệu đo trên môi trường thử nghiệm thực tế; kết quả phụ thuộc quy trình vận hành từng doanh nghiệp.",
+      "position": "bottom_safe_rail",
+      "min_font_pt": 18,
+      "min_opacity": 0.78
+    }
+  },
+  "pacing_and_hook_formula": {
+    "asl_sec": [1.8, 3.2],
+    "pattern_interrupt_sec": [2.0, 3.5],
+    "hook_window_sec": 2.0,
+    "hook_archetypes": [
+      "Workflow Bottleneck Hook: 'Đừng mất 3 tiếng làm báo cáo tay mỗi sáng — xem 1 dòng lệnh giải quyết trong 15 giây'",
+      "Live Demo Hook: Cho thấy màn hình kết quả chạy thật ngay giây 0.4 rồi tua ngược giải thích kiến trúc",
+      "Tool-Stack Comparison: 'So sánh 3 công cụ tự động hóa thực chiến cho team dưới 10 người'"
+    ],
+    "narrative_arc": "Bottleneck_Hook_LiveUIDemo_ArchitectureProof_TrialCTA",
+    "show_dont_tell_mix": {
+      "proof": 0.65,
+      "contrast": 0.25,
+      "expand": 0.10
+    }
+  },
+  "audio_bgm_mood": {
+    "bgm_genre": "Modern Clean Tech Synth / Precision Ambient Pulse / Minimal Electronica",
+    "bgm_bpm": [100, 120],
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.0,
+    "asmr_foley_priority": "medium",
+    "allowed_sfx": [
+      "ui_glass_tap",
+      "data_tick_mono",
+      "keyboard_clack_micro",
+      "sub_lock_precision",
+      "whoosh_clean_architectural",
+      "unlock_chime"
+    ],
+    "banned_sfx": [
+      "cartoon_boing",
+      "meme_airhorn",
+      "sloppy_vinyl_scratch",
+      "horror_drone"
+    ]
+  },
+  "conversion_cta_mechanics": {
+    "primary_goal": "free_trial_signup_or_demo_booking",
+    "cta_style": "frictionless_product_trial",
+    "cta_templates_vi": [
+      "Bình luận 'TEMPLATE' để nhận miễn phí workflow mẫu tự chạy ngay hôm nay.",
+      "Dùng thử miễn phí 14 ngày không cần thẻ tín dụng tại link bio.",
+      "Lưu video lại để gửi cho team vận hành thử áp dụng tuần này."
+    ],
+    "urgency_guardrail": "Ưu tiên bản dùng thử, sandbox tương tác hoặc template miễn phí thay vì ép mua gấp."
+  },
+  "axis_compatibility_constraints": {
+    "recommended_layout_grids": [
+      "L6_pip_floating",
+      "L3_bento_3card",
+      "L2_split_50_50",
+      "L7_fullcanvas_explainer",
+      "L5_lower_third_doc"
+    ],
+    "recommended_typo_shaders": [
+      "T4_clean_grotesk_minimal",
+      "T8_glass_frosted_badge",
+      "T7_news_doc_ticker",
+      "T1_lux_metallic_chrome"
+    ],
+    "recommended_motion_physics": [
+      "M2_snappy_podcast_spring",
+      "M1_c2_velvet",
+      "M4_documentary_drift"
+    ],
+    "recommended_visual_props": [
+      "P3_live_screen_map_ui",
+      "P6_data_chart_morph",
+      "P1_3d_icon_procedural",
+      "P5_tactile_card_receipt"
+    ],
+    "recommended_audio_genomes": [
+      "A1_wave_fast_slow_fast",
+      "A2_metronome_beat_cut",
+      "A4_calm_narrative_lcut"
+    ],
+    "forbidden_axis_ids": [
+      "T6_handwritten_organic",
+      "M5_stopmotion_strobe"
+    ]
+  }
+}
