@@ -34,6 +34,9 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+PROBE_TIMEOUT_S = 120  # one-image ffmpeg calls
+RENDER_TIMEOUT_S = 1800  # node / Playwright plate renders
+
 
 LUXURY_TYPO_SHADERS: tuple[str, ...] = (
     "horizon_gold_chrome",
@@ -1693,7 +1696,11 @@ def render_luxury_typo_shader_mov(
         if quiet:
             cmd.append("--quiet")
 
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+                                  timeout=RENDER_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"web_cinema_plate_engine.mjs timed out after {RENDER_TIMEOUT_S} s") from None
         if proc.returncode != 0:
             raise RuntimeError(
                 f"web_cinema_plate_engine.mjs failed (rc={proc.returncode}):\n"
@@ -1821,12 +1828,18 @@ def render_showcase_sheet(
             encoding="utf-8",
         )
 
-        proc = subprocess.run(
-            ["node", str(engine), "--batch-json", str(batch_path), "--concurrency", str(concurrency)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                ["node", str(engine), "--batch-json", str(batch_path), "--concurrency", str(concurrency)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+                timeout=RENDER_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"Showcase batch render timed out after {RENDER_TIMEOUT_S} s") from None
         if proc.returncode != 0:
             raise RuntimeError(
                 f"Showcase batch render failed (rc={proc.returncode}):\n"
@@ -1900,24 +1913,30 @@ def render_showcase_sheet(
         sheet.save(raw_jpg, format="JPEG", quality=95, subsampling=0)
 
         # Strip all EXIF/JFIF/comment metadata cleanly with ffmpeg
-        strip_proc = subprocess.run(
-            [
-                "ffmpeg",
-                "-y",
-                "-loglevel",
-                "error",
-                "-i",
-                str(raw_jpg),
-                "-map_metadata",
-                "-1",
-                "-q:v",
-                "2",
-                str(out_path),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            strip_proc = subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-loglevel",
+                    "error",
+                    "-i",
+                    str(raw_jpg),
+                    "-map_metadata",
+                    "-1",
+                    "-q:v",
+                    "2",
+                    str(out_path),
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+                timeout=PROBE_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"ffmpeg metadata strip timed out after {PROBE_TIMEOUT_S} s for {raw_jpg}") from None
         if strip_proc.returncode != 0:
             raise RuntimeError(f"ffmpeg metadata strip failed: {strip_proc.stderr}")
 

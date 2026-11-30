@@ -80,6 +80,8 @@ import web_plate_builder as _wpb  # noqa: E402
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 TICKS_PER_SEC = 254016000000.0
 
+_RUN_TIMEOUT_S = 1800.0  # ffmpeg passes; a hang raises (subprocess.TimeoutExpired / RuntimeError) naming the command
+
 COLOR_WORLD_TO_JEWEL: dict[str, str] = {
     "podcast_amber_orbit": "gold",
     "emerald_cream_7707": "emerald",
@@ -242,7 +244,7 @@ def transcribe_raw_video_words_if_needed(
         "-i", str(input_path),
         "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-",
     ]
-    proc = subprocess.run(cmd, capture_output=True)
+    proc = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
     if proc.returncode != 0 or not proc.stdout:
         return None
 
@@ -346,7 +348,7 @@ def detect_broll_text_safe_zone(
             "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
             "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
         ]
-        pr = subprocess.run(cmd, capture_output=True)
+        pr = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
         if pr.returncode != 0 or len(pr.stdout) != 1080 * 1920 * 3:
             continue
         bgr = np.frombuffer(pr.stdout, dtype=np.uint8).reshape(1920, 1080, 3)
@@ -531,7 +533,7 @@ def capture_polaroid_hero_snapshot_data_uri(
         "-frames:v", "1",
         "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
     ]
-    proc = subprocess.run(cmd, capture_output=True)
+    proc = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
     if proc.returncode == 0 and len(proc.stdout) == 1080 * 1920 * 3:
         bgr = np.frombuffer(proc.stdout, dtype=np.uint8).reshape(1920, 1080, 3).copy()
     else:
@@ -572,7 +574,7 @@ def capture_podcast_speaker_portrait_data_uri(
         "-frames:v", "1",
         "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
     ]
-    proc = subprocess.run(cmd, capture_output=True)
+    proc = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
     if proc.returncode != 0 or len(proc.stdout) != 1080 * 1920 * 3:
         return ""
     bgr = np.frombuffer(proc.stdout, dtype=np.uint8).reshape(1920, 1080, 3).copy()
@@ -608,7 +610,7 @@ def _extract_broll_crop_data_uri(
         "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
         "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
     ]
-    pr = subprocess.run(cmd, capture_output=True)
+    pr = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
     if pr.returncode != 0 or len(pr.stdout) != 1080 * 1920 * 3:
         return ""
     bgr = np.frombuffer(pr.stdout, dtype=np.uint8).reshape(1920, 1080, 3)
@@ -1012,7 +1014,7 @@ def _extract_broll_thumb_data_uris(broll_clips: Sequence[dict[str, Any]]) -> lis
             "-vf", "scale=640:640:force_original_aspect_ratio=increase,crop=640:640",
             "-frames:v", "1", "-f", "image2pipe", "-vcodec", "mjpeg", "-",
         ]
-        pr = subprocess.run(cmd, capture_output=True)
+        pr = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
         if pr.returncode == 0 and pr.stdout:
             uris.append(f"data:image/jpeg;base64,{base64.b64encode(pr.stdout).decode('ascii')}")
     return uris
@@ -1327,6 +1329,16 @@ def _build_shot_camera_track(sh: dict[str, Any], fps: int) -> _cam.SmoothCameraT
     return _cam.SmoothCameraTrack(kfs, fps=float(fps), hard_cut_at_t0=True)
 
 
+def _wait_proc(proc: "subprocess.Popen[bytes]", timeout_s: float = _RUN_TIMEOUT_S) -> int:
+    """`proc.wait()` bounded by `timeout_s`; on timeout kills the process and raises a RuntimeError naming the command."""
+    try:
+        return proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=30)
+        raise RuntimeError(f"subprocess did not exit within {timeout_s:.0f} s and was killed: {proc.args}") from None
+
+
 class _StreamingRgbaMovReader:
     """Zero-accumulation streaming BGRA `.mov` frame reader (`< 9 MB` RAM regardless of duration)."""
 
@@ -1357,7 +1369,7 @@ class _StreamingRgbaMovReader:
         if self.proc is not None:
             if self.proc.stdout is not None:
                 self.proc.stdout.close()
-            self.proc.wait()
+            _wait_proc(self.proc)
             self.proc = None
 
 
@@ -1408,7 +1420,7 @@ class _StreamingBrollBgrReader:
         if self.proc is not None:
             if self.proc.stdout is not None:
                 self.proc.stdout.close()
-            self.proc.wait()
+            _wait_proc(self.proc)
             self.proc = None
 
 
@@ -1442,7 +1454,7 @@ class _StreamingMp4Writer:
     def close(self) -> Path:
         if self.proc.stdin is not None:
             self.proc.stdin.close()
-        rc = self.proc.wait()
+        rc = _wait_proc(self.proc)
         if rc != 0:
             self.tmp_p.unlink(missing_ok=True)
             raise RuntimeError(f"Failed encoding plate segment {self.out_mp4} (rc={rc})")
@@ -1482,7 +1494,7 @@ class _StreamingQtrleRgbaWriter:
     def close(self) -> Path:
         if self.proc.stdin is not None:
             self.proc.stdin.close()
-        rc = self.proc.wait()
+        rc = _wait_proc(self.proc)
         if rc != 0:
             self.tmp_p.unlink(missing_ok=True)
             raise RuntimeError(f"Failed encoding Z2 foreground matte {self.out_mov} (rc={rc})")
@@ -1631,7 +1643,7 @@ def render_stage5_segments_and_master(
             "-i", str(roughcut_aroll_mp4), "-vf", "scale=1080:1920:flags=lanczos",
             "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
         ]
-        pr_ref = subprocess.run(cmd_ref, capture_output=True)
+        pr_ref = subprocess.run(cmd_ref, capture_output=True, timeout=_RUN_TIMEOUT_S)
         if pr_ref.returncode == 0 and len(pr_ref.stdout) == 1080 * 1920 * 3:
             ref_bgr = np.frombuffer(pr_ref.stdout, dtype=np.uint8).reshape(1920, 1080, 3).copy()
             _fsc.init_hair_safe_wall_reference(ref_bgr, cache_key=cache_key)
@@ -2010,7 +2022,7 @@ def render_stage5_segments_and_master(
             plate_segs.append(seg_mp4)
     finally:
         reader.stdout.close()
-        reader.wait()
+        _wait_proc(reader)
 
     # Optical Screen VFX (`screen_vfx_clips`: Warm Amber Light-Leak in podcast_amber_orbit, Edge Film-Burn in dviet)
     vfx_dir = assets_dir / "optical_vfx_v80"
@@ -2496,7 +2508,7 @@ def render_16frame_contact_sheet(
             "-vf", f"scale={tw}:{th}:flags=lanczos", "-frames:v", "1",
             "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
         ]
-        pr = subprocess.run(cmd, capture_output=True)
+        pr = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
         if pr.returncode == 0 and len(pr.stdout) == tw * th * 3:
             im = Image.frombytes("RGB", (tw, th), pr.stdout)
         else:
@@ -2629,6 +2641,7 @@ def run_autonomous_dviet_director(
             subprocess.run(
                 ["ffmpeg", "-y", "-v", "error", "-i", str(roughcut_aroll_mp4), "-vn", "-ac", "2", "-ar", "48000", "-c:a", "pcm_s24le", str(extracted_v)],
                 check=True,
+                timeout=_RUN_TIMEOUT_S,
             )
             roughcut_voice_wav = extracted_v
         rig_profile = _arc.calibrate_aroll_rig_geometry(roughcut_aroll_mp4)

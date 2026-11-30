@@ -21,7 +21,8 @@ Unifies the 4 reference channel techniques (@tng.vinhomes8, @vuotaiai, @__dviet,
   4. Master Render Pipeline CLI:
        v8_compositor_fx.py --plan <v8_edit_plan.json> --out <master_60fps.mp4> [--aspect 9:16|16:9] [--fps 60]
        - Zero-Voice-Loss Audio Guard: verifies abs(out_dur - in_dur) <= 0.15s.
-       - Automatic metadata stripping via strip_metadata.py (fallback ffmpeg -map_metadata -1).
+       - Automatic metadata stripping via the skill's shared web_plate_builder.strip_media_metadata
+         (fallback ffmpeg -map_metadata -1; a LOUD stderr warning when nothing could strip the file).
 """
 
 from __future__ import annotations
@@ -62,10 +63,37 @@ DEFAULT_RVM_PYTHON = Path.home() / ".venvs" / "rvm" / "bin" / "python"
 DEFAULT_RVM_DIR = Path.home() / ".local" / "share" / "video-ai" / "RobustVideoMatting"
 DEFAULT_RVM_CHECKPOINT = DEFAULT_RVM_DIR / "rvm_mobilenetv3.pth"
 DEFAULT_U2NETP_ONNX = Path.home() / ".rembg" / "models" / "u2netp" / "u2netp.onnx"
-DEFAULT_STRIP_SCRIPT = Path.home() / ".gemini" / "config" / "skills" / "strip-media-metadata" / "scripts" / "strip_metadata.py"
 
 MAX_AUDIO_DRIFT_SEC = 0.15
+PROBE_TIMEOUT_S = 120  # ffprobe / short helper calls
+FFMPEG_LONG_TIMEOUT_S = 1800  # encodes, muxes, matting, FilmCraft export
 WCAG_MAX_MEAN_LUMA = 218.0  # <= 220 flash luma cap
+
+
+def _run_bounded(cmd: Sequence[str], timeout_s: float, what: str, **kw: Any) -> "subprocess.CompletedProcess[str]":
+    """subprocess.run(capture_output, utf-8 text, check=False) with a timeout; a timeout is a clear RuntimeError naming `what`."""
+    try:
+        return subprocess.run(list(cmd), capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+                              timeout=timeout_s, **kw)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"{what} timed out after {timeout_s} s: {' '.join(map(str, cmd))[:200]}") from None
+
+
+def _wait_or_kill(proc: "subprocess.Popen[bytes]", timeout_s: float, what: str) -> int:
+    """Wait for `proc` up to `timeout_s`; on timeout kill + reap it and raise a clear RuntimeError naming `what`."""
+    try:
+        return proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=10)
+        raise RuntimeError(f"{what}: ffmpeg did not finish within {timeout_s} s (killed)") from None
+
+
+def _kill_if_running(proc: "subprocess.Popen[bytes]") -> None:
+    """finally-block guard: never leave an ffmpeg child behind when the frame loop raised."""
+    if proc.poll() is None:
+        proc.kill()
+        proc.wait(timeout=10)
 
 
 class AudioSyncGuardError(RuntimeError):
@@ -113,7 +141,7 @@ def probe_media_info(path: Path) -> Dict[str, Any]:
         "-show_streams",
         str(path),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    res = _run_bounded(cmd, PROBE_TIMEOUT_S, f"ffprobe of {path}")
     if res.returncode != 0:
         raise RuntimeError(f"ffprobe failed on {path}: {res.stderr.strip()}")
     data = json.loads(res.stdout or "{}")
@@ -182,11 +210,16 @@ def _detect_rvm_available() -> Tuple[bool, str]:
     ckpt = Path(os.environ.get("PFD_RVM_CHECKPOINT", str(DEFAULT_RVM_CHECKPOINT)))
     if not (rvm_py.exists() and (rvm_dir / "inference.py").exists() and ckpt.exists()):
         return False, "cpu"
-    probe = subprocess.run(
-        [str(rvm_py), "-c", "import torch,sys; sys.exit(0 if torch.cuda.is_available() else 1)"],
-        capture_output=True,
-        check=False,
-    )
+    try:
+        probe = subprocess.run(
+            [str(rvm_py), "-c", "import torch,sys; sys.exit(0 if torch.cuda.is_available() else 1)"],
+            capture_output=True,
+            check=False,
+            timeout=PROBE_TIMEOUT_S,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"[v8_compositor_fx] WARN: RVM CUDA probe failed ({exc}); using cpu", file=sys.stderr)
+        return True, "cpu"
     return True, ("cuda" if probe.returncode == 0 else "cpu")
 
 
@@ -229,7 +262,7 @@ def _extract_matte_rvm(
             "--seq-chunk",
             str(seq_chunk),
         ]
-        res = subprocess.run(cmd, cwd=str(rvm_dir), capture_output=True, text=True, check=False)
+        res = _run_bounded(cmd, FFMPEG_LONG_TIMEOUT_S, "RVM inference", cwd=str(rvm_dir))
         if res.returncode != 0:
             raise RuntimeError(f"RVM inference failed: {res.stderr[-600:]}")
 
@@ -254,7 +287,7 @@ def _extract_matte_rvm(
             "yuv420p",
             str(out_alpha_mp4),
         ]
-        ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, check=False)
+        ff_res = _run_bounded(ff_cmd, FFMPEG_LONG_TIMEOUT_S, "FFmpeg packing RVM alpha")
         if ff_res.returncode != 0:
             raise RuntimeError(f"FFmpeg packing RVM alpha failed: {ff_res.stderr[-400:]}")
     return out_alpha_mp4
@@ -411,10 +444,11 @@ def extract_subject_matte(
                 alpha = _extract_matte_grabcut_or_chroma_frame(frame, chroma_key=chroma_key)
             proc.stdin.write(alpha.tobytes())
         proc.stdin.close()
-        ret = proc.wait()
+        ret = _wait_or_kill(proc, FFMPEG_LONG_TIMEOUT_S, "FFmpeg matte encoder")
         if ret != 0:
             raise RuntimeError(f"FFmpeg matte encoder exited with {ret}")
     finally:
+        _kill_if_running(proc)
         cap.release()
 
     return {"alpha_mp4": out_alpha_mp4, "backend_used": backend_used, "device": "cpu", "cached": False}
@@ -1038,14 +1072,15 @@ class OverlayClipReader:
             if self._ff_proc.stdout is not None:
                 try:
                     self._ff_proc.stdout.close()
-                except Exception:
-                    pass
+                except OSError as exc:
+                    print(f"[v8_compositor_fx] WARN: closing the overlay reader pipe of {self.src} failed ({exc})", file=sys.stderr)
             if self._ff_proc.poll() is None:
                 self._ff_proc.terminate()
                 try:
                     self._ff_proc.wait(timeout=2)
-                except Exception:
+                except subprocess.TimeoutExpired:
                     self._ff_proc.kill()
+                    self._ff_proc.wait(timeout=10)
             self._ff_proc = None
 
 
@@ -1157,7 +1192,7 @@ def mux_preserve_audio_and_verify(
             str(out_mp4),
         ]
 
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    res = _run_bounded(cmd, FFMPEG_LONG_TIMEOUT_S, "FFmpeg audio mux")
     if res.returncode != 0:
         raise RuntimeError(f"FFmpeg audio mux failed: {res.stderr[-500:]}")
 
@@ -1171,18 +1206,8 @@ def mux_preserve_audio_and_verify(
     return {"in_dur": in_dur, "out_dur": out_dur, "drift_sec": round(drift, 4), "has_audio": out_info["has_audio"]}
 
 
-def strip_output_metadata(mp4_path: Path) -> str:
-    """Strip all EXIF/XMP/C2PA/encoder metadata via strip_metadata.py or ffmpeg fallback."""
-    if DEFAULT_STRIP_SCRIPT.exists():
-        res = subprocess.run(
-            [sys.executable, str(DEFAULT_STRIP_SCRIPT), str(mp4_path), "--in-place"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if res.returncode == 0:
-            return "strip_metadata.py"
-
+def _strip_metadata_with_ffmpeg(mp4_path: Path) -> bool:
+    """Built-in fallback: `ffmpeg -map 0 -c copy -map_metadata -1` in place. True when the stripped copy replaced the file."""
     tmp_clean = mp4_path.with_suffix(".clean.mp4")
     cmd = [
         "ffmpeg",
@@ -1206,12 +1231,44 @@ def strip_output_metadata(mp4_path: Path) -> str:
         "+faststart",
         str(tmp_clean),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+                             timeout=FFMPEG_LONG_TIMEOUT_S)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"[v8_compositor_fx] WARNING: ffmpeg metadata strip failed for {mp4_path}: {exc}", file=sys.stderr)
+        tmp_clean.unlink(missing_ok=True)
+        return False
     if res.returncode == 0 and tmp_clean.exists():
         shutil.move(str(tmp_clean), str(mp4_path))
-        return "ffmpeg_map_metadata_-1"
-    if tmp_clean.exists():
-        tmp_clean.unlink()
+        return True
+    print(f"[v8_compositor_fx] WARNING: ffmpeg metadata strip failed for {mp4_path} (rc={res.returncode}): "
+          f"{res.stderr.strip()[-300:]}", file=sys.stderr)
+    tmp_clean.unlink(missing_ok=True)
+    return False
+
+
+def strip_output_metadata(mp4_path: Path) -> str:
+    """Strip all EXIF/XMP/C2PA/encoder metadata before delivery.
+
+    Uses the skill's own shared helper `web_plate_builder.strip_media_metadata` (strip-media-metadata skill when installed,
+    else `ffmpeg -map_metadata -1`); when that module cannot be imported, the built-in ffmpeg fallback runs. Returns the method
+    that worked, or "skipped" after a LOUD stderr warning (the file may still carry generator tags)."""
+    mp4_path = Path(mp4_path)
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    try:
+        import web_plate_builder as _wpb
+    except ImportError as exc:
+        print(f"[v8_compositor_fx] WARNING: web_plate_builder not importable ({exc}); using the built-in ffmpeg metadata strip",
+              file=sys.stderr)
+        if _strip_metadata_with_ffmpeg(mp4_path):
+            return "ffmpeg_map_metadata_-1"
+    else:
+        method = _wpb.strip_media_metadata(mp4_path, keep_icc=False)
+        if method:
+            return method
+    print(f"[v8_compositor_fx] WARNING: METADATA NOT STRIPPED: {mp4_path}. Strip it before delivery.", file=sys.stderr)
     return "skipped"
 
 
@@ -1312,7 +1369,7 @@ def _export_fcproj_bridge(
         "--audio-profile",
         "studio_14",
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    res = _run_bounded(cmd, FFMPEG_LONG_TIMEOUT_S, "FilmCraft .fcproj compile")
     if res.returncode == 0 and fcproj_path.is_file():
         bridge_info["fcproj_status"] = "compiled_ok"
         bridge_info["fcproj_work"] = str(fc_work)
@@ -1584,10 +1641,11 @@ def render_v8_plan(
             proc.stdin.write(frame.tobytes())
 
         proc.stdin.close()
-        ret = proc.wait()
+        ret = _wait_or_kill(proc, FFMPEG_LONG_TIMEOUT_S, "FFmpeg master video encode")
         if ret != 0:
             raise RuntimeError(f"FFmpeg master video encode failed with exit code {ret}")
     finally:
+        _kill_if_running(proc)
         aroll_cap.release()
         if matte_cap is not None:
             matte_cap.release()
@@ -1660,7 +1718,7 @@ def _run_self_test() -> int:
             "aac",
             str(aroll),
         ]
-        subprocess.run(cmd, check=True)
+        subprocess.run(cmd, check=True, timeout=FFMPEG_LONG_TIMEOUT_S)
         plan = {
             "aroll": str(aroll),
             "stages": [{"type": "glowing_squircle_pip", "start": 0.0, "end": 0.5, "backdrop_text": "V8 STUDIO"}],

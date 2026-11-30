@@ -70,7 +70,7 @@ pro-filmcraft-director/
 ├── styles/                                    # 7 hộp Style-DNA (*.dna.json)
 ├── packs/industries/                          # 10 Industry Packs phi-SaaS chính + saas_tech (opt_in_only: true)
 ├── presets/                                   # 20 catalog JSON (Typography v8.1, 46 3D Assets, TikTok L-Safe-Zone, Luxury 3D...)
-├── references/                                # Tài liệu 01..31 (gồm 31_v81_universal_cinema_and_look_s_manual.md) + dviet_19/
+├── references/                                # Tài liệu 01..36 (31 = bản lưu v8.1, 32..36 = động cơ v10; chỉ mục SKILL.md mục 2.7) + dviet_19/
 ├── scripts/
 │   ├── run_director.sh                        # Điểm chạy 1-Lệnh cho Antigravity & Claude Code
 │   ├── env_status.py                          # Preflight môi trường (Node >=22, Chrome, FFmpeg, FilmCraft, Xvfb, matte, fonts)
@@ -95,14 +95,14 @@ pro-filmcraft-director/
 │                                              #   sfx_auto, qa_sync, sfx_shift, spec_from_plan, broll_from_video, filmcraft_cli,
 │                                              #   flicker_schedule, duck_keyframes, fc_export
 ├── templates/edit_plan_viewer.html            # Trình duyệt xem & duyệt Edit Plan
-└── tests/                                     # 28 bộ kiểm thử (v7.3 → v7.9.4 + v8.0 + v9.0 + v9.5)
+└── tests/                                     # 30 bộ kiểm thử tests/test_*.py (bảng ở mục 4)
 ```
 
 ---
 
 ## 3. Yêu Cầu Môi Trường, Cài Đặt & Kiểm Thử
 
-- **Yêu cầu:** Python 3.10+ (`~/.venvs/video-skills`), Node.js `>= 22`, Chrome/Chromium headless, FFmpeg/ffprobe `6.1+` (`libx264`, `prores_ks`, `qtrle`), FilmCraft `>= 0.13.0` + Xvfb, matte `u2netp` (`~/.rembg/models/u2netp/u2netp.onnx`), font Việt NFC (`Be Vietnam Pro`, `Playfair Display`). Biến môi trường chính: `PFD_FONT_DIR`, `PFD_CACHE_DIR`, `CHROME_BIN`, `NODE_BIN`, `FFMPEG_BIN`, `PFD_MATTE_MODEL`, `CRAFT_DISPLAY`, `FILMCRAFT_VENV_PYTHON`, `HF_HOME`.
+- **Yêu cầu:** Python 3.10+ (`~/.venvs/video-skills`), Node.js `>= 22`, Chrome/Chromium headless, FFmpeg/ffprobe `6.1+` (`libx264`, `prores_ks`, `qtrle`), FilmCraft `>= 0.13.0` + Xvfb, matte `u2netp` (`~/.rembg/models/u2netp/u2netp.onnx`), font Việt NFC (`Be Vietnam Pro`, `Playfair Display`). Kiểm bằng `python3 scripts/env_status.py [--json] [--strict]` (`--strict` thoát `1` khi thiếu mục bắt buộc). Biến môi trường: mục 3.1.
 
 ```bash
 # Cài đặt symlink, preflight env_status & chạy toàn bộ bộ kiểm thử (timeout 900s/test)
@@ -117,3 +117,96 @@ bash ./install.sh --fast
 ~/.venvs/video-skills/bin/python3 tests/test_skill_v90.py
 ~/.venvs/video-skills/bin/python3 tests/test_skill_v95.py
 ```
+
+### 3.1 Biến môi trường
+
+Kiểm bằng grep `os.environ` / `os.getenv` / `process.env` trong `scripts/` và `install.sh` (cột "Đọc ở").
+
+| Biến | Tác dụng | Đọc ở |
+|---|---|---|
+| `PFD_FONT_DIR` | thư mục font ưu tiên | `web_plate_builder.py`, `fast_studio_compositor.py`, `typography_composer.py`, `visual_blocks.py`, `dviet_motion_canvas_engine.py` |
+| `PFD_CACHE_DIR` | gốc cache của skill (cache âm học SFX, bản sao lưu `.fcproj`), mặc định `~/.cache/pro-filmcraft-director` | `probe_and_align.py`, `compile_and_verify.py` |
+| `CHROME_BIN` | đường dẫn Chrome / Chromium | `web_cinema_plate_engine.mjs`, `install.sh` |
+| `NODE_BIN` | đường dẫn Node `>= 22` | `web_plate_builder.py` |
+| `FFMPEG_BIN` | đường dẫn ffmpeg | `web_cinema_plate_engine.mjs`, `web_plate_builder.py`, `studio_audio_sfx_engine.py`, `dviet_style_discriminator.py` |
+| `FFPROBE_BIN` | đường dẫn ffprobe | `dviet_style_discriminator.py` |
+| `PFD_MATTE_MODEL` | file `.onnx` của matte người | `env_status.py`, `fast_studio_compositor.py`, `v8_compositor_fx.py`, `install.sh` |
+| `U2NETP_ONNX_PATH` | đường dẫn `u2netp.onnx` | `fast_studio_compositor.py`, `v8_compositor_fx.py` |
+| `PFD_RVM_PYTHON`, `PFD_RVM_DIR`, `PFD_RVM_CHECKPOINT` | Python, thư mục `RobustVideoMatting` và checkpoint của một bản RVM cài ngoài (mặc định `~/.venvs/rvm/bin/python`, `~/.local/share/video-ai/RobustVideoMatting`, `rvm_mobilenetv3.pth`); thiếu thì lùi về `u2netp` / GrabCut. Skill **không** kèm RVM | `v8_compositor_fx.py` |
+| `PFD_LOOK_S_POPOUT` | `1` bật thẻ pop-out thay thẻ bo góc mặc định | `fast_studio_compositor.py` |
+| `PFD_GLOW_SCALE` | hệ số quầng sáng chữ của plate | `web_plate_builder.py` |
+| `PFD_CHROME_WORKERS` | số worker Chrome khi dựng plate | `web_plate_builder.py` |
+| `PFD_ENGINE_TIMEOUT_S` | timeout (giây, tối thiểu 10) của một lượt động cơ plate Node/Chrome | `web_plate_builder.py` |
+| `PFD_WHISPER_THREADS` | số luồng faster-whisper | `probe_and_align.py` |
+| `PFD_DECODE_TIMEOUT_S` | timeout một lần giải mã ffmpeg 16 kHz (mặc định `900`) | `probe_and_align.py` |
+| `PFD_PROBE_TIMEOUT_S` | timeout ASR video thô dài (mặc định `3600`) | `broll_from_video.py` |
+| `TRANSCRIPT_MS_JSON` | transcript theo ms cho lịch chữ | `typography_composer.py` |
+| `PFD_OVS_DIR` | thư mục `ovs_core` thay bản vendor | `compile_and_verify.py`, `fc_export.py`, `filmcraft_cli.py`, `env_status.py`, `scripts/vendor/fc_build_fast.py` |
+| `OPA_VIDEO_STUDIO_DIR` | tên cũ của `PFD_OVS_DIR` (thư mục skill `opa-video-studio`) | `compile_and_verify.py`, `scripts/vendor/fc_build_fast.py` |
+| `CRAFT_HANDOFF_TOOLS_DIR` | thư mục chứa `fc_build.py` thay bản vendor | `scripts/vendor/fc_build_fast.py` |
+| `CRAFT_BIN_DIR` | thư mục chứa binary `filmcraft` (mặc định `~/.local/bin`) | `env_status.py`, `compile_and_verify.py`, `filmcraft_cli.py`, `v8_compositor_fx.py`, `craftctl.py` / `fc_export.py` (vendor), `install.sh` |
+| `CRAFT_DISPLAY` | màn hình X cho FilmCraft (mặc định `:93`) | `env_status.py`, `filmcraft_cli.py`, `compile_and_verify.py`, `v8_compositor_fx.py`, `craftctl.py` / `fc_export.py` (vendor) |
+| `CRAFT_X_SERVER` | X server sẽ khởi động (`Xvfb` / `Xephyr`; mặc định Xephyr nếu có, không thì Xvfb) | `filmcraft_cli.py`, `craftctl.py` (vendor) |
+| `CRAFT_START_WAIT_S` | số giây chờ FilmCraft khởi động xong (mặc định `60`) | `craftctl.py` (vendor) |
+| `FILMCRAFT_VENV_PYTHON` | Python của venv FilmCraft / skill | `compile_and_verify.py`, `run_director.sh`, `install.sh` |
+| `PFD_VENV` | venv (hoặc file python) dự phòng khi không có `FILMCRAFT_VENV_PYTHON` | `compile_and_verify.py` |
+| `PFD_VENV_PYTHON` | Python cho subprocess của động cơ canvas / visual blocks | `dviet_motion_canvas_engine.py`, `visual_blocks.py` |
+| `PRO_FILMCRAFT_SFX_CACHE` | thư mục cache SFX thủ tục (mặc định `~/.cache/pro-filmcraft-director/sfx_v80`) | `studio_audio_sfx_engine.py` |
+| `PRO_FILMCRAFT_POLICY_PRIORS` | file `.jsonl` lưu policy prior của `@__dviet` (mặc định `~/.cache/pro-filmcraft-director/dviet_policy_priors.jsonl`) | `auto_dviet_director.py` |
+| `HF_HOME`, `HF_HUB_CACHE` | cache model Hugging Face (model whisper mặc định `small`; `HF_HUB_CACHE` được ưu tiên) | `env_status.py` (faster-whisper cũng đọc) |
+
+```bash
+# 1. Clone kho mã nguồn về thư mục skills của Antigravity / Claude
+git clone https://github.com/thanhvo-200516th/pro-filmcraft-director.git \
+  ~/.gemini/config/skills/pro-filmcraft-director
+
+# 2. Cài đặt môi trường Python
+python3 -m venv ~/.venvs/video-skills
+~/.venvs/video-skills/bin/pip install -r ~/.gemini/config/skills/pro-filmcraft-director/requirements.txt
+
+# 3. Chạy script liên kết, preflight (env_status) & kiểm tra tự động
+bash ~/.gemini/config/skills/pro-filmcraft-director/install.sh
+```
+
+---
+
+## 4. Kiểm Thử Tự Động
+
+```bash
+for t in tests/test_*.py; do ~/.venvs/video-skills/bin/python3 "$t" || break; done   # mọi bộ tests/test_*.py (install.sh cũng chạy bằng glob)
+~/.venvs/video-skills/bin/python3 scripts/tools/web_plate_builder.py --self-test
+~/.venvs/video-skills/bin/python3 scripts/dviet_smooth_camera_engine.py --self-test
+```
+
+| Bộ test | Kiểm |
+|---|---|
+| `test_skill_v73.py` | nền: cú pháp, đường dẫn di động, `>= 11` preset, tiền tố tài liệu duy nhất và đúng `01..36`, hàm lõi compositor, VoiceSyncGuard (không gắn phiên bản, `>= 7.6.0`) |
+| `test_dviet_docs.py` | chỉ mục 17 video, nhãn phiên bản (đọc từ `SKILL.md`), link của `SKILL.md`, cấu trúc mục 3.1 / 3.5 / 3.8.1 / 4.3, token, preset, `dviet_text`, layout, zoom |
+| `test_studio_recipe.py` | `studio_recipe` (+ hook 0-5 s, max hold, reset mỗi 5 s, nguồn B-roll, chữ-giọng, vùng an toàn, cỡ chữ, sàn chuyển động), preset, `studio_14` |
+| `test_skill_v76_fixes.py` | hồi quy v7.6: rò chữ demo kt05/kt06, tràn kt05, `--words` dạng probe doc |
+| `test_skill_v77.py` | gói S1: thẻ pop-out, bộ làm sạch tường có alpha, export, polling |
+| `test_skill_v78.py` | gói S1 v7.8.0: thẻ pop-out nét, sân khấu sản phẩm, glint, `motion_gate`, cổng chữ tối thiểu, nhãn phiên bản `install.sh` / `requirements.txt` khớp `SKILL.md` |
+| `test_skill_v79.py` | lỗi bản dựng v4 thành cổng: mép thẻ pop-out, đỉnh tóc, flash (kế hoạch + bản dựng), chữ đọc được |
+| `test_text_legibility_v79.py` | khoảng cách từ khi blur-in / scale-in trên plate Chrome và FilmCraft (**chạy lâu, > 5 phút; chạy cuối**) |
+| `test_audit_core_v791.py` | v7.9.1: Gate 3 FAIL / SKIPPED, video 0 byte / hỏng, không có tiếng, timeout giải mã, CLI `studio_recipe`, help `tiktok_loud`, `--display` |
+| `test_look_s_driver_v791.py` | v7.9.1: đường compositor Look S (dọn ffmpeg con, ghép plate, kiểm hình học, cache matte, font fallback, NFD) |
+| `test_hook_auto_v792.py` | v7.9.2: B-roll hook tĩnh tự có push + pan + glint (frame diff `>= 2.0`, trần `+25 %`), hộp sản phẩm u2netp / dự phòng luma, chữ hook dời khỏi sản phẩm, lùi về sân khấu sản phẩm khi không còn dải trống, bước zoom `snap_punch` khi dưới sàn `2.0`, cờ `--no-hook-motion` / `--no-product-safe-text` / `--no-stage-fallback` |
+| `test_rootcause_broll_v793.py` | v7.9.3: vệt lạ ngắn trong B-roll (`transient_spans`, `scan_broll_transients`), `plan_broll` không dùng lại giây nguồn, giữ `broll` / `broll_ss` tường minh, CLI dùng lại -> exit `2` (`--allow-broll-reuse`), cảnh báo sớm nguồn Look S độ phân giải / fps thấp |
+| `test_rootcause_compile_v793.py` | v7.9.3: limiter / đỉnh giọng `studio_14`, mực plate V2 theo alpha + motion, Gate 5 FACE_ROOM theo `--scenes`, tỉ lệ Gate 3B, cửa sổ cắt SFX |
+| `test_rootcause_typo_v793.py` | v7.9.3: `workspace_context` -> dải sọ thật, `scenes` cấm ray ngực khi thấy mặt, chữ `kt12` / `kt10` đọc được, `allow_drop_accent` |
+| `test_pipeline_v794.py` | v7.9.4: nguồn xoay `rotate 90` đọc theo kích thước hiển thị (A-roll điện thoại không bị từ chối, B-roll không vỡ khung), `--overlays-from-plan` / `overlays_from_plan`, `--emit-overlays` / `--emit-scenes`, `--alpha-fps` trong hash segment, ngân sách `plan_broll` mỗi lượt, cảnh báo hook vẫn dưới sàn `2.0` |
+| `test_contracts_v794.py` | v7.9.4: hợp đồng `workspace_context` (dạng phẳng và dạng bundle chọn đúng A-roll) và khoá cảnh `t0` / `t1` trên dữ liệu thật e2e_v791 (planner, `_scene_spans`, `face_visibility_at`) |
+| `test_portability_v791.py` | v7.9.1: chữ `G2` theo sàn `64 px`, trần flash và khoảng cách vacuum `20 s`, `tiktok_loud` `-1.0 dBTP` / `14 dB`, một hợp đồng lint B-roll, tìm Chrome, runner plate, xoá metadata, font, `rules.json` vendor |
+| `test_loudness_v75.py` | bảng độ to `tiktok_loud`, hồi quy `platform`, verdict trên clip tổng hợp `<= 3 s` |
+| `test_ducking.py` | `duck_keyframes`: đơn điệu, độ sâu, gộp khoảng nghỉ `< 1.5 s`, tất định |
+| `test_flicker_schedule.py` | `flicker_schedule` và khoá `opener` của `spec_from_plan` |
+| `test_filmcraft_cli.py` | shim `filmcraft_cli`: ticks, render flow, mã thoát |
+| `test_effect_presets.py` | preset hiệu ứng gốc thử nghiệm và macro vanish / clone-appear; tài liệu 23 / 27 |
+| `test_fonts_vi.py` | phủ glyph tiếng Việt của chuỗi font trong `dviet_style_tokens.json` |
+| `test_ports.py` | `silence_cut`, `speed_media`, `sfx_auto`, `qa_sync`, `sfx_shift` |
+| `test_stability.py` | lõi ổn định: banner và hằng phiên bản khớp `SKILL.md`, vendor, ví dụ tài liệu 21 |
+| `test_skill_v80.py` | v8.0–v8.3: không đường dẫn cá nhân, tài liệu 32 / 33, `kt01..kt28`, shader kim loại 3D + thư viện icon 3D, 20 SFX 48 kHz + mix `-14.0 LUFS`, planner `@__dviet` 6 trạng thái, rough-cut tiếng Việt, discriminator |
+| `test_skill_v90.py` | v9.0: tài liệu 34 + Progressive Disclosure (`SKILL.md` `<= 180` dòng), Style-DNA, 11 industry pack + HARD VETO, `6,720` tổ hợp 5 trục, sandbox Lane D, `learn_from_reference` / `style_match_critic` / `scene_graph_compiler` |
+| `test_skill_v95.py` | v9.5: tài liệu 35, `run_director.sh`, `yunet.onnx` + `fc_build_fast.py` vendor, 7 Style-DNA + 10 pack phi-SaaS, guard font `134/134` NFC, 18 icon 3D, `kt01..kt34`, tracker YuNet + rough-cut Zero-Voice-Loss, khoá `9:16` |
+| `test_pipeline_v10.py` | v10.0.0: `spec_from_plan` tìm media (không lấy plate / master làm A-roll, `--aroll` thắng), lỗi ffprobe / ffmpeg là `PlanError` exit `2`, `beats_from_words` khớp mốc bỏ dấu / mờ, `look_s_glue` (V1 = bản dựng gốc, plate theo `overlays_final`, SFX theo điểm cắt, một BGM, qua validator `fc_build`), `fc-list` timeout chỉ cảnh báo |
+| `test_v10_regressions.py` | v10.0.1: master thiếu WAV giọng / mix báo `FileNotFoundError` (`allow_silent=True` mới cho master câm), `silence_cut` min-keep `0.10 s`, `v8_compositor_fx` xoá metadata bằng helper của skill, `fc_build_fast.py` không tìm trong thư mục home |

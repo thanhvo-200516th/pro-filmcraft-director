@@ -946,8 +946,12 @@ def _fc_list_files() -> dict[str, str]:
                 stdout, _ = proc.communicate(timeout=30)
             except subprocess.TimeoutExpired:
                 proc.kill()
+                warnings.warn("fc-list timed out after 30 s: fontconfig fonts are not searched (set PFD_FONT_DIR)", stacklevel=2)
                 return {}
-    except (OSError, subprocess.SubprocessError):
+    except FileNotFoundError:
+        return {}  # no fontconfig installed: only $PFD_FONT_DIR / the TNEDIT folders are searched
+    except (OSError, subprocess.SubprocessError) as exc:
+        warnings.warn(f"fc-list failed ({exc}): fontconfig fonts are not searched (set PFD_FONT_DIR)", stacklevel=2)
         return {}
     out: dict[str, str] = {}
     for line in sorted((stdout or "").splitlines()):
@@ -4177,6 +4181,17 @@ def secondary_text_px(props: Any = None, element_scale: float = 1.0) -> int:
     by its own transform)."""
     ps = float(props.get("plate_scale", 1.0)) if isinstance(props, dict) else float(props if props is not None else 1.0)
     return int(round(SECONDARY_TEXT_PX / max(ps * float(element_scale), 1e-3)))
+
+
+def _legible_px(base_px: Any, sx: float = 1.0) -> int:
+    """v10.0.0: CSS px of a kt13+ text: the template's 1080-wide `base_px` raised to the 64 px canvas floor (MIN_OVERLAY_FONT_PX),
+    then scaled with the plate width (`sx` = width / 1080)."""
+    return int(round(max(float(base_px), float(MIN_OVERLAY_FONT_PX)) * sx))
+
+
+def _est_label_w(text: str, px: float, extra: float = 0.0) -> float:
+    """Generous width estimate (0.62 em per character) of a one-line label, for keeping anchored pills inside the canvas."""
+    return len(text) * 0.62 * px + extra
 KT_ENTRANCE_P = tuple(i / 40 for i in range(41))  # entrance progress samples for the word-spacing fit (`ws_fit_px`)
 
 
@@ -7196,7 +7211,7 @@ def _build_kt14_luminance_blend_invert_kinetic(props: dict[str, Any], width: int
             int(props.get("main_size") or _auto_typo_px(main_text, width, min_px=96, max_px=156, char_factor=0.56, usable_ratio=0.88)),
         ),
     )
-    tag_px = int(props.get("tag_size", 34))
+    tag_px = _legible_px(props.get("tag_size") or secondary_text_px(props))
 
     tag_at_s = float(props.get("tag_at_s", props.get("kicker_at_s", 0.01)))
     main_at_s = float(props.get("main_at_s", 0.04 if tag_text else 0.02))
@@ -7346,14 +7361,14 @@ def _build_kt15_clone_wall_3d_strobe_hook(props: dict[str, Any], width: int, hei
     raw_acc = props.get("accent_text")
     accent_text = nfc("Chuẩn Nhịp Điện Ảnh" if raw_acc is None else raw_acc).strip()
 
-    hero_px = max(
+    hero_px = max(  # v10.0.0: max 164 -> 146: the wall tilt pushed a 164 px "PHÂN THÂN" past the plate's right edge
         128,
         min(
-            164,
-            int(props.get("main_size") or _auto_typo_px(main_text, width, min_px=128, max_px=164, char_factor=0.58, usable_ratio=0.84)),
+            146,
+            int(props.get("main_size") or _auto_typo_px(main_text, width, min_px=128, max_px=146, char_factor=0.58, usable_ratio=0.84)),
         ),
     )
-    sub_px = int(props.get("accent_size", 72))
+    sub_px = _legible_px(props.get("accent_size", 72))
     uppercase_css = "uppercase" if bool(props.get("uppercase", True)) else "none"
 
     main_at_s = float(props.get("main_at_s", 0.0))
@@ -7521,7 +7536,8 @@ def _build_kt16_shutter_polaroid_flash_finisher(props: dict[str, Any], width: in
     pad_top = int(round(34 * (height / 1920.0)))
     pad_side = int(round(34 * (width / 1080.0)))
     pad_bot = int(round(148 * (height / 1920.0)))
-    cap_px = int(round(float(props.get("caption_size", 46)) * (width / 1080.0)))
+    cap_px = _legible_px(props.get("caption_size") or secondary_text_px(props), width / 1080.0)
+    stamp_px = _legible_px(secondary_text_px(props), width / 1080.0)
 
     start_at_s = float(props.get("start_at_s", props.get("main_at_s", 0.0)))
     exit_dur_s = float(props.get("exit_dur_s", 0.14))
@@ -7630,7 +7646,7 @@ def _build_kt16_shutter_polaroid_flash_finisher(props: dict[str, Any], width: in
       left: 60px;
       font-family: 'Studio Mono', 'Be Vietnam Pro', monospace;
       font-weight: 700;
-      font-size: 18px;
+      font-size: {stamp_px}px;
       letter-spacing: 0.12em;
       color: rgba(255, 255, 255, 0.86);
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -7990,9 +8006,9 @@ def _build_kt17_podcast_amber_dual_caption(props: dict[str, Any], width: int, he
     lead_px = int(
         round(
             (
-                int(props["lead_size"])
+                max(int(props["lead_size"]), MIN_OVERLAY_FONT_PX)
                 if props.get("lead_size")
-                else _auto_typo_px(lead_text or "A", 1080, min_px=46, max_px=54, char_factor=0.52, usable_ratio=0.86)
+                else _auto_typo_px(lead_text or "A", 1080, min_px=MIN_OVERLAY_FONT_PX, max_px=72, char_factor=0.52, usable_ratio=0.86)
             )
             * sx
         )
@@ -8209,10 +8225,10 @@ def _build_kt17_podcast_amber_dual_caption(props: dict[str, Any], width: int, he
 
     .kt17-corner-badge {{
       position: absolute;
-      top: -18px;
-      right: -34px;
-      width: {int(round(56 * sx))}px;
-      height: {int(round(56 * sx))}px;
+      top: -{int(round(44 * sx))}px;
+      right: -{int(round(60 * sx))}px;
+      width: {int(round(104 * sx))}px;
+      height: {int(round(104 * sx))}px;
       border-radius: 50%;
       background: radial-gradient(circle at 34% 28%, #FFE082 0%, #FFB43B 36%, #FF7A18 76%, #D94E00 100%);
       border: 2px solid rgba(255, 240, 200, 0.88);
@@ -8222,7 +8238,7 @@ def _build_kt17_podcast_amber_dual_caption(props: dict[str, Any], width: int, he
       justify-content: center;
       font-family: 'Be Vietnam Pro', sans-serif;
       font-weight: 900;
-      font-size: {int(round(22 * sx))}px;
+      font-size: {_legible_px(22, sx)}px;
       color: #160A02;
       opacity: 0;
       z-index: 6;
@@ -8413,10 +8429,11 @@ def _build_kt18_podcast_concentric_orbit_radar(props: dict[str, Any], width: int
         props.get("hero_text") or props.get("main_text") or "CỘNG ĐỒNG SÁNG TẠO"
     ).strip()
 
-    lead_px = int(round(48 * sx))
+    lead_px = _legible_px(48, sx)
+    node_px = _legible_px(25, sx)
     hero_px = int(
         round(
-            _auto_typo_px(hero_text or "A", 1080, min_px=58, max_px=78, char_factor=0.66, usable_ratio=0.86) * sx
+            _auto_typo_px(hero_text or "A", 1080, min_px=MIN_OVERLAY_FONT_PX, max_px=78, char_factor=0.66, usable_ratio=0.86) * sx
         )
     )
     cap_y = float(props.get("caption_y", 1230.0)) * sy
@@ -8440,6 +8457,8 @@ def _build_kt18_podcast_concentric_orbit_radar(props: dict[str, Any], width: int
     pills_html = []
     for idx, label in enumerate(nodes[:4]):
         nx, ny, at_s = node_anchors[idx]
+        half = _est_label_w(label, node_px, (30 + 11 + 35) * sx) / 2.0  # dot + gap + padding
+        nx = min(max(nx, half + 24 * sx), width - half - 24 * sx)  # v10.0.0: the 64 px label pill stays on the canvas
         pills_html.append(
             f"""
             <div class="kt18-node-pill" id="kt18Node{idx}" data-at="{at_s:.4f}" data-idx="{idx}" style="left:{nx:.1f}px;top:{ny:.1f}px;">
@@ -8516,7 +8535,7 @@ def _build_kt18_podcast_concentric_orbit_radar(props: dict[str, Any], width: int
     .kt18-node-label {{
       font-family: 'Be Vietnam Pro', sans-serif;
       font-weight: 600;
-      font-size: {int(round(25 * sx))}px;
+      font-size: {node_px}px;
       line-height: 1.15;
       color: #F8FAFC;
       padding: 0.16em 0.04em 0.06em 0;
@@ -8754,7 +8773,7 @@ def _build_kt19_white_card_behind_orange_title(props: dict[str, Any], width: int
     # Visual width ≈ raw_len * 0.65 * scale_x * font_px <= 940px
     auto_hero_px = int(min(136, max(78, (940.0 / max(5.0, raw_len * 0.65 * scale_x)))))
     hero_px = int(round(int(props.get("hero_size") or auto_hero_px) * sx))
-    lead_px = int(round(int(props.get("lead_size") or 44) * sx))
+    lead_px = _legible_px(props.get("lead_size") or 44, sx)
 
     lead_y = int(round(620 * sy))
     card_w = int(round(860 * sx))
@@ -8763,6 +8782,7 @@ def _build_kt19_white_card_behind_orange_title(props: dict[str, Any], width: int
     card_y = int(round(785 * sy))
     # Headline bottom sits tucked cleanly behind the top edge of the card (card_y = 785)
     hero_top = int(round((785 - auto_hero_px * 1.05) * sy))
+    lead_top = int(round(min(lead_y - 46 * sy, hero_top - lead_px * 1.5 - 3 * sy)))  # v10.0.0: the 64 px lead ends above the hero
 
     lead_at_s = float(props.get("lead_at_s", 0.04))
     hero_at_s = float(props.get("hero_at_s", props.get("main_at_s", 0.14)))
@@ -8781,7 +8801,7 @@ def _build_kt19_white_card_behind_orange_title(props: dict[str, Any], width: int
     .kt19-lead {{
       position: absolute;
       left: {card_x + int(round(6 * sx))}px;
-      top: {lead_y - int(round(46 * sy))}px;
+      top: {lead_top}px;
       max-width: {card_w}px;
       font-family: 'Be Vietnam Pro', sans-serif;
       font-weight: 700;
@@ -8947,11 +8967,17 @@ def _build_kt20_ar_floating_orange_nodes(props: dict[str, Any], width: int, heig
     # Strict outer left/right flank coordinates -> 0% face occlusion!
     node_y_off = float(props.get("node_y_offset", 0.0))
     cap_y = float(props.get("caption_y", 1090.0)) * sy
-    node_coords = [
+    lbl_px = _legible_px(20, sx)
+    node_coords = [  # v10.0.0: y 580/920/720/1080 -> 580/860/660/920 so the 64 px labels clear the next orb and the caption
         (165.0 * sx, (580.0 + node_y_off) * sy, 0.06),
-        (135.0 * sx, (920.0 + node_y_off) * sy, 0.16),
-        (925.0 * sx, (720.0 + node_y_off) * sy, 0.26),
-        (905.0 * sx, (1080.0 + node_y_off) * sy, 0.36),
+        (135.0 * sx, (860.0 + node_y_off) * sy, 0.16),
+        (925.0 * sx, (660.0 + node_y_off) * sy, 0.26),
+        (905.0 * sx, (920.0 + node_y_off) * sy, 0.36),
+    ]
+    node_coords = [  # and their label pills stay on the canvas
+        (min(max(nx, _est_label_w(node_labels[i], lbl_px, 30 * sx) / 2.0 + 24 * sx),
+             width - _est_label_w(node_labels[i], lbl_px, 30 * sx) / 2.0 - 24 * sx), ny, at_s)
+        for i, (nx, ny, at_s) in enumerate(node_coords)
     ]
     node_r = 44.0 * sx
     node_d = int(round(node_r * 2.0))
@@ -9008,9 +9034,9 @@ def _build_kt20_ar_floating_orange_nodes(props: dict[str, Any], width: int, heig
         props.get("syllable_onsets"),
         lead_start_s=float(props.get("caption_at_s", 0.12)),
     )
-    lead_px = int(round(48 * sx))
+    lead_px = _legible_px(48, sx)
     hero_px = int(
-        round(_auto_typo_px(hero_text or "A", 1080, min_px=54, max_px=74, char_factor=0.66, usable_ratio=0.72) * sx)
+        round(_auto_typo_px(hero_text or "A", 1080, min_px=MIN_OVERLAY_FONT_PX, max_px=74, char_factor=0.66, usable_ratio=0.72) * sx)
     )
     exit_dur_s = float(props.get("exit_dur_s", 0.14))
 
@@ -9077,7 +9103,7 @@ def _build_kt20_ar_floating_orange_nodes(props: dict[str, Any], width: int, heig
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.62);
       font-family: 'Be Vietnam Pro', sans-serif;
       font-weight: 600;
-      font-size: {int(round(20 * sx))}px;
+      font-size: {lbl_px}px;
       line-height: 1.15;
       color: #FFF7EB;
       white-space: nowrap;
@@ -9284,7 +9310,7 @@ def _build_kt21_white_dual_card_ribbon_swap(props: dict[str, Any], width: int, h
     raw_len = max(1, len(hero_text))
     auto_hero_px = int(min(142, max(82, (940.0 / max(5.0, raw_len * 0.64 * scale_x)))))
     hero_px = int(round(int(props.get("hero_size") or auto_hero_px) * sx))
-    lead_px = int(round(int(props.get("lead_size") or 44) * sx))
+    lead_px = _legible_px(props.get("lead_size") or 44, sx)
 
     card_sz = int(round(390 * sx))
     card_r = int(round(34 * sx))
@@ -9292,7 +9318,7 @@ def _build_kt21_white_dual_card_ribbon_swap(props: dict[str, Any], width: int, h
     left_cx = int(round(335 * sx))
     right_cx = int(round(745 * sx))
     hero_top = int(round((820 - auto_hero_px * 1.02) * sy))
-    lead_top = int(round(hero_top - 74 * sy))
+    lead_top = int(round(hero_top - lead_px * 1.48 - 9 * sy))  # v10.0.0: was a fixed 74 px for the 44 px lead
 
     lead_at_s = float(props.get("lead_at_s", 0.14))
     hero_at_s = float(props.get("hero_at_s", props.get("main_at_s", 0.08)))
@@ -9561,19 +9587,14 @@ def _build_kt22_dark_glass_highlight_box(props: dict[str, Any], width: int, heig
         props.get("body_text") if props.get("body_text") is not None else (props.get("sub_text") or "thực sự tạo khác biệt lớn ở ba giây đầu tiên")
     ).strip()
 
-    card_w = int(round(820 * sx))
-    inner_w = int(round(720 * sx))
-    hero_px = int(
-        round(
-            (
-                int(props["hero_size"])
-                if props.get("hero_size")
-                else _auto_typo_px(hero_text or "A", 720, min_px=38, max_px=48, char_factor=0.56, usable_ratio=0.94)
-            )
-            * sx
-        )
+    card_w = int(round(1000 * sx))  # v10.0.0: 820 -> 1000 so the 64 px title fits on one line
+    inner_w = int(round(900 * sx))
+    hero_px = _legible_px(
+        int(props["hero_size"]) if props.get("hero_size")
+        else _auto_typo_px(hero_text or "A", 900, min_px=MIN_OVERLAY_FONT_PX, max_px=72, char_factor=0.56, usable_ratio=0.94),
+        sx,
     )
-    body_px = int(round(int(props.get("body_size") or 36) * sx))
+    body_px = _legible_px(props.get("body_size") or 36, sx)
 
     body_words = body_text.split() if body_text else []
     raw_body_onsets = props.get("body_onsets") or props.get("syllable_onsets")
@@ -9799,7 +9820,7 @@ def _build_kt23_3d_orbit_pills_dual_plane(props: dict[str, Any], width: int, hei
     center_y = float(props.get("center_y", 1075.0)) * sy
     pause_sec = float(props.get("pause_sec", 0.35))
     exit_dur_s = float(props.get("exit_dur_s", 0.16))
-    font_px = int(round(int(props.get("font_size") or 60) * sx))
+    font_px = _legible_px(props.get("font_size") or 72, sx)  # v10.0.0: 60 -> 72: the orbit depth scale (~0.92) kept 60 px at 55
     border_w = round(3.4 * sx, 2)
 
     pills_html = "\n".join(
@@ -10006,9 +10027,10 @@ def _build_kt24_realestate_progress_and_checklist(props: dict[str, Any], width: 
 
         track_w = int(round(680 * sx))
         track_h = int(round(92 * sy))
-        kicker_px = int(round(int(props.get("kicker_size") or 56) * sx))
-        label_px = int(round(int(props.get("label_size") or 38) * sx))
-        bottom_px = int(round(int(props.get("bottom_size") or 66) * sx))
+        kicker_px = _legible_px(props.get("kicker_size") or secondary_text_px(props), sx)
+        label_px = _legible_px(props.get("label_size") or 38, sx)
+        bottom_px = _legible_px(props.get("bottom_size") or 66, sx)
+        tip_px = _legible_px(28, sx)
 
         css = f"""
         .kt24-stage {{
@@ -10034,7 +10056,7 @@ def _build_kt24_realestate_progress_and_checklist(props: dict[str, Any], width: 
         .kt24-pb-header {{
           position: relative;
           width: 100%;
-          height: {int(round(74 * sy))}px;
+          height: {int(round(max(74 * sy, kicker_px * 1.42, tip_px * 1.6)))}px;
           margin-bottom: {int(round(12 * sy))}px;
         }}
 
@@ -10070,7 +10092,7 @@ def _build_kt24_realestate_progress_and_checklist(props: dict[str, Any], width: 
           box-shadow: 0 8px 22px rgba(220, 38, 38, 0.55), 0 4px 10px rgba(0, 0, 0, 0.48);
           font-family: 'Be Vietnam Pro', sans-serif;
           font-weight: 800;
-          font-size: {int(round(28 * sx))}px;
+          font-size: {tip_px}px;
           color: #FFFFFF;
           white-space: nowrap;
           opacity: 0;
@@ -10278,8 +10300,8 @@ def _build_kt24_realestate_progress_and_checklist(props: dict[str, Any], width: 
     card_w = int(round(800 * sx))
     card_h = int(round(106 * sy))
     icon_box = int(round(68 * sx))
-    card_px = int(round(int(props.get("font_size") or 34) * sx))
-    lead_px = int(round(int(props.get("lead_size") or 54) * sx))
+    card_px = _legible_px(props.get("font_size") or 34, sx)
+    lead_px = _legible_px(props.get("lead_size") or 54, sx)
 
     def _svg_icon(kind: str) -> str:
         if kind == "banknote":
@@ -10998,16 +11020,18 @@ def _build_kt26_3d_barchart_pill_shift(props: dict[str, Any], width: int, height
     col_w = int(round(170 * sx))
     depth_dx = int(round(32 * sx))
     depth_dy = int(round(20 * sy))
-    pill_w = int(round(236 * sx))
-    pill_h = int(round(54 * sy))
-    pill_px = int(round(26 * sx))
-    col_lbl_px = int(round(28 * sx))
+    pill_px = _legible_px(26, sx)  # v10.0.0: pills / labels at the 64 px floor; the pills grow to hold them
+    col_lbl_px = _legible_px(28, sx)
+    pill_w = int(round(max(236 * sx, _est_label_w(max(pill_top, pill_bottom, key=len), pill_px, 40 * sx))))
+    pill_w = min(pill_w, int(round(right_cx - left_cx - 10 * sx)))
+    pill_h = int(round(max(54 * sy, pill_px * 1.5)))
+    pill_step = pill_h + 10 * sy
 
     # Pill landing centers above left and right columns
-    left_pill_bot_y = base_y - left_h - depth_dy - 44 * sy
-    left_pill_top_y = left_pill_bot_y - 64 * sy
-    right_pill_bot_y = base_y - right_h - depth_dy - 44 * sy
-    right_pill_top_y = right_pill_bot_y - 64 * sy
+    left_pill_bot_y = base_y - left_h - depth_dy - pill_h * 0.5 - 17 * sy
+    left_pill_top_y = left_pill_bot_y - pill_step
+    right_pill_bot_y = base_y - right_h - depth_dy - pill_h * 0.5 - 17 * sy
+    right_pill_top_y = right_pill_bot_y - pill_step
 
     css = f"""
     .kt26-stage {{
@@ -11447,19 +11471,54 @@ def _import_kinetic_motion_v95():
     return _km95
 
 
+# v10.0.0 legibility floor for the kt29..kt34 pages (kinetic_motion_v95.py): every CSS / SVG / canvas font size under the 64 px
+# floor is raised to it, the word tokens of kt30 settle from a 0.9 pop scale (72 px -> 64.8 px on the canvas), and the few boxes
+# sized for the old small text grow with it. Word gaps the probe measured under 0.25 em at rest get extra word spacing.
+_V95_FONT_PX_RE = re.compile(r"(font-size:\s*)(\d+(?:\.\d+)?)(px)|(font-size=\")(\d+(?:\.\d+)?)(\")|(ctx\.font\s*=\s*\"\d+\s+)(\d+(?:\.\d+)?)(px)")
+_V95_LEGIBLE_PROPS: dict[str, dict[str, Any]] = {"kt30_chromatic_flash_word_stagger": {"font_size_px": 72}}
+_V95_LEGIBLE_CSS: dict[str, str] = {
+    "kt29_curved_crown_arc_and_split_halo": ".hero-word, .sub-rail { word-spacing: 0.1em; } #arcText { letter-spacing: 1px; }",
+    "kt31_grapheme_caret_and_kerning_collapse": ".hud-top-bar { flex-wrap: wrap; row-gap: 6px; column-gap: 24px; letter-spacing: 0; }",
+    "kt32_liquid_glass_pill_and_bento_matrix": (  # bento tiles settle from a 0.96 pop scale: 68 px; 2 columns hold the 64 px words
+        ".lg-badge { width: 100px; height: 100px; flex: 0 0 100px; } .lg-sub { word-spacing: 0.1em; } "
+        ".bento-grid { grid-template-columns: repeat(2, 1fr); } .bento-tile { height: 124px; font-size: 68px; }"),
+    "kt33_framed_pip_chapter_and_bar_race": ".chapter-num { width: 92px; height: 92px; } .bar-header { flex-wrap: wrap; gap: 12px; }",
+}
+
+_V95_LEGIBLE_SUBS: dict[str, list[tuple[str, str]]] = {  # exact markup swaps (a no-op when kinetic_motion_v95 changes the markup)
+    # the 64 px crown arc (~800 px of text) needs a longer path: the entrance slides startOffset 42% -> 50%, so half the text must
+    # fit in 42% of the path or the first glyphs are dropped
+    "kt29_curved_crown_arc_and_split_halo": [('d="M -360,118 A 390,260 0 0,1 360,118"', 'd="M -470,150 A 500,330 0 0,1 470,150"')],
+}
+
+
+def _v95_legible_html(template_id: str, html_doc: str) -> str:
+    for old, new in _V95_LEGIBLE_SUBS.get(template_id, ()):
+        html_doc = html_doc.replace(old, new, 1)
+    def lift(m: re.Match) -> str:
+        pre, num, post = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (
+            (m.group(4), m.group(5), m.group(6)) if m.group(4) else (m.group(7), m.group(8), m.group(9)))
+        px = float(num)
+        return f"{pre}{MIN_OVERLAY_FONT_PX if 0 < px < MIN_OVERLAY_FONT_PX else px:g}{post}"  # 0 = a deliberately hidden glyph
+
+    html_doc = _V95_FONT_PX_RE.sub(lift, html_doc)
+    extra = _V95_LEGIBLE_CSS.get(template_id)
+    return html_doc.replace("</head>", f"<style data-pfd-legibility>{extra}</style>\n</head>", 1) if extra else html_doc
+
+
 def _make_v95_kinetic_builder(template_id: str):
     def _builder(props: dict[str, Any], width: int, height: int) -> str:
         km95 = _import_kinetic_motion_v95()
         dur = float(props.get("duration_sec") or props.get("duration") or 3.0)
         fps = int(props.get("fps") or 60)
-        return km95.build_v95_template_html(
+        return _v95_legible_html(template_id, km95.build_v95_template_html(
             template_id,
-            props,
+            {**_V95_LEGIBLE_PROPS.get(template_id, {}), **props},
             width=width,
             height=height,
             duration_sec=dur,
             fps=fps,
-        )
+        ))
 
     return _builder
 

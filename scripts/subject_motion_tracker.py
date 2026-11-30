@@ -38,6 +38,8 @@ import cv2
 import numpy as np
 
 VERSION = "9.5.0"
+PROBE_TIMEOUT_S = 120  # ffprobe
+FFMPEG_TIMEOUT_S = 1800  # decode / encode passes
 SCHEMA_VERSION = "9.5.0"
 TICKS_PER_SEC = 254016000000
 BEZIER_INFLUENCE = 1.0 / 3.0
@@ -79,7 +81,8 @@ def _probe_video_meta(video_path: Path) -> dict[str, Any]:
         str(video_path),
     ]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
+                              timeout=PROBE_TIMEOUT_S)
         data = json.loads(proc.stdout or "{}")
         streams = data.get("streams") or []
         s0 = streams[0] if streams else {}
@@ -101,8 +104,8 @@ def _probe_video_meta(video_path: Path) -> dict[str, Any]:
                 break
         if w > 0 and h > 0 and dur > 0:
             return {"width": w, "height": h, "duration_s": dur, "fps": fps}
-    except Exception:
-        pass
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError) as exc:
+        print(f"subject_motion_tracker: WARNING: ffprobe failed on {video_path} ({exc}); using OpenCV metadata", file=sys.stderr)
 
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
@@ -153,6 +156,7 @@ def _decode_analysis_frames(
         "bgr24",
         "-",
     ]
+    proc = None
     try:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         assert proc.stdout is not None
@@ -165,13 +169,20 @@ def _decode_analysis_frames(
             t = round(idx / hz, 4)
             frames.append((t, bgr))
             idx += 1
-        proc.wait()
+        proc.stdout.close()
+        proc.wait(timeout=FFMPEG_TIMEOUT_S)
         if frames:
             if dur_s <= 0.0:
                 dur_s = len(frames) / hz
             return frames, aw, ah, dur_s
-    except Exception:
-        pass
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        print(f"subject_motion_tracker: WARNING: ffmpeg frame pipe failed on {video_path} ({exc}); using OpenCV decode",
+              file=sys.stderr)
+        frames = []
+    finally:
+        if proc is not None and proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=10)
 
     # Fallback: OpenCV sequential grab/retrieve
     cap = cv2.VideoCapture(str(video_path))
@@ -884,7 +895,7 @@ def _make_synthetic_moving_subject_mp4(out_mp4: Path, *, duration_s: float = 2.0
         "yuv420p",
         str(out_mp4),
     ]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, timeout=FFMPEG_TIMEOUT_S)
     tmp_raw.unlink(missing_ok=True)
     return out_mp4
 

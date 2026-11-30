@@ -26,6 +26,7 @@ from typing import Any
 CHROME_EXECUTABLE = "/usr/bin/google-chrome"
 DEFAULT_CATALOG_PATH = Path(__file__).resolve().parents[2] / "presets" / "assets_3d_catalog.json"
 DEFAULT_FPS = 30
+ENCODE_TIMEOUT_S = 1800  # ffmpeg drain after the last piped PNG frame
 DEFAULT_SIZE = 320
 DEFAULT_DUR = 3.0
 
@@ -1406,7 +1407,12 @@ class Local3DPropRenderer:
                     sp.write_bytes(png_bytes)
         finally:
             proc.stdin.close()
-            rc = proc.wait()
+            try:
+                rc = proc.wait(timeout=ENCODE_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=10)
+                raise RuntimeError(f"ffmpeg did not finish encoding {out_path} within {ENCODE_TIMEOUT_S} s (killed)") from None
             if rc != 0:
                 raise RuntimeError(f"ffmpeg failed (rc={rc}) encoding {out_path}")
 

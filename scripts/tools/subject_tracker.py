@@ -100,7 +100,7 @@ def read_bgr_frames(path: Path, aw: int, ah: int, sample_fps: float):
             proc.kill()
         if proc.stdout is not None:
             proc.stdout.close()
-        proc.wait()
+        proc.wait(timeout=10)   # reap the (killed or finished) decoder, bounded
 
 
 def smooth_bidirectional(vals: list[tuple[float, ...] | None], fps: float, tau: float = 0.18) -> np.ndarray | None:

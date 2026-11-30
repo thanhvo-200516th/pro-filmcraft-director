@@ -1,4 +1,4 @@
-# Reference 22 — `v8.3.0` Luxury Vietnamese 3D Typography Shaders (`kt27`) & Volumetric 3D Icon Library (`kt28`)
+# 33 — `v8.3.0` Luxury Vietnamese 3D Typography Shaders (`kt27`) & Volumetric 3D Icon Library (`kt28`)
 
 > **Modules:** `scripts/luxury_typo_3d_shaders.py` (`8` Shaders) · `scripts/assets_3d_icon_library.py` (`10` Volumetric 3D Assets) · `scripts/tools/web_plate_builder.py` (`kt27` & `kt28`, total `28` kinetic templates `kt01..kt28`)  
 > **Catalog:** `presets/luxury_typo_and_3d_assets_catalog.json`  

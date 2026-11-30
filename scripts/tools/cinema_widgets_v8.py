@@ -46,6 +46,7 @@ CHROME_EXECUTABLE = "/usr/bin/google-chrome"
 DEFAULT_WIDTH = 1080
 DEFAULT_HEIGHT = 1920
 DEFAULT_FPS = 60
+ENCODE_TIMEOUT_S = 1800  # ffmpeg drain after the last piped PNG frame
 
 SUPPORTED_TEMPLATES = (
     "kt13_dviet_optical_glow_slow",
@@ -2369,7 +2370,12 @@ class CinemaWidgetRenderer:
                     sp.write_bytes(png_bytes)
         finally:
             proc.stdin.close()
-            rc = proc.wait()
+            try:
+                rc = proc.wait(timeout=ENCODE_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=10)
+                raise RuntimeError(f"ffmpeg did not finish encoding {out_path} within {ENCODE_TIMEOUT_S} s (killed)") from None
             if rc != 0:
                 raise RuntimeError(f"ffmpeg failed (rc={rc}) encoding {out_path}")
 

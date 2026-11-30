@@ -4113,12 +4113,21 @@ def _render_zoom_clip_via_ffmpeg(track: SmoothCameraTrack, src: np.ndarray, seco
             stdin=subprocess.PIPE,
         )
         assert enc.stdin is not None
-        for i in range(n):
-            t = i / fps
-            frame = render_camera_plate_60fps(src, track, t, shutter_angle_deg=shutter_angle_deg, out_size=(w, h))
-            enc.stdin.write(frame.tobytes())
-        enc.stdin.close()
-        if enc.wait() != 0:
+        try:
+            for i in range(n):
+                t = i / fps
+                frame = render_camera_plate_60fps(src, track, t, shutter_angle_deg=shutter_angle_deg, out_size=(w, h))
+                enc.stdin.write(frame.tobytes())
+            enc.stdin.close()
+            try:
+                rc = enc.wait(timeout=1800)
+            except subprocess.TimeoutExpired:
+                raise RuntimeError("ffmpeg encode in zoom self-test did not finish within 1800 s (killed)") from None
+        finally:
+            if enc.poll() is None:
+                enc.kill()
+                enc.wait(timeout=10)
+        if rc != 0:
             raise RuntimeError("ffmpeg encode failed in zoom self-test")
         dec = subprocess.run(
             [ffmpeg, "-v", "error", "-i", str(mp4), "-f", "rawvideo", "-pix_fmt", "gray", "-"],

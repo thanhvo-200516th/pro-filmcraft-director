@@ -915,6 +915,9 @@ def measure_ebur128(wav_path: Path) -> dict[str, float]:
     }
 
 
+_R35_TIMEOUT_S = 1800  # AAC encode -> decode -> ebur128 of one mix
+
+
 def measure_post_aac_true_peak_dbtp(wav_path: Path) -> float:
     """
     Ruling `R35` Post-AAC True-Peak Guard:
@@ -942,7 +945,7 @@ def measure_post_aac_true_peak_dbtp(wav_path: Path) -> float:
             "-",
         ],
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,   # never read: a PIPE here could fill and stall the encoder
     )
     dec = subprocess.Popen(
         [
@@ -965,8 +968,16 @@ def measure_post_aac_true_peak_dbtp(wav_path: Path) -> float:
     )
     if enc.stdout is not None:
         enc.stdout.close()
-    _, dec_err_bytes = dec.communicate()
-    enc.wait()
+    try:
+        _, dec_err_bytes = dec.communicate(timeout=_R35_TIMEOUT_S)
+        enc.wait(timeout=_R35_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"post-AAC R35 True Peak measurement on {wav_path} did not finish within {_R35_TIMEOUT_S} s") from None
+    finally:
+        for p_ in (dec, enc):
+            if p_.poll() is None:
+                p_.kill()
+                p_.wait(timeout=10)
     dec_err = dec_err_bytes.decode("utf-8", "replace")
     if dec.returncode != 0 or "Summary:" not in dec_err:
         raise RuntimeError(f"Failed to measure post-AAC R35 True Peak on {wav_path}")
@@ -7655,6 +7666,7 @@ def write_editor_report_md(report_path: Path, summary: dict[str, Any]) -> Path:
 def open_in_filmcraft_gui(fcproj_path: Path, display: str) -> int:
     fc_bin = _filmcraft_bin()
     env = {**os.environ, "DISPLAY": display}
+    # Detached on purpose (new session, no pipes): the GUI stays open for the user after this tool exits, so it is never waited on.
     proc = subprocess.Popen(
         [fc_bin, "--no-recover", str(fcproj_path.resolve())],
         env=env,

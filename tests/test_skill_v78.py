@@ -384,12 +384,19 @@ def test_14_stale_versions_are_gone() -> None:
                 "scripts/vendor/ovs_core/PROVENANCE.md"):
         txt = (SKILL_ROOT / rel).read_text(encoding="utf-8")
         assert "7.6.0" not in txt and "7.4.0" not in txt, rel
-    assert "7.9.0" in (SKILL_ROOT / "install.sh").read_text(encoding="utf-8")
-    assert "7.9.0" in (SKILL_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()[0]
-    assert "7.9.0" in (SKILL_ROOT / "scripts" / "vendor" / "ovs_core" / "PROVENANCE.md").read_text(encoding="utf-8").splitlines()[0]
-    import dviet_smooth_camera_engine as eng
     front = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
-    assert eng.ENGINE_VERSION == re.search(r"\bv(\d+\.\d+\.\d+)", front).group(1), eng.ENGINE_VERSION  # shared source: SKILL.md
+    current = re.search(r"\bv(\d+\.\d+\.\d+)", front).group(1)  # shared source: SKILL.md frontmatter
+    assert f"v{current}" in (SKILL_ROOT / "install.sh").read_text(encoding="utf-8"), f"install.sh must carry v{current}"
+    assert f"v{current}" in (SKILL_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()[0], f"requirements.txt line 1 must carry v{current}"
+    # PROVENANCE line 1 records the release that vendored ovs_core (history, pinned to 7.9.0 by test_portability_v791):
+    # it must name a real release that is not newer than the current one.
+    prov_head = (SKILL_ROOT / "scripts" / "vendor" / "ovs_core" / "PROVENANCE.md").read_text(encoding="utf-8").splitlines()[0]
+    m = re.search(r"pro-filmcraft-director v(\d+\.\d+\.\d+)", prov_head)
+    assert m, prov_head
+    as_tuple = lambda v: tuple(int(x) for x in v.split("."))
+    assert (7, 9, 0) <= as_tuple(m.group(1)) <= as_tuple(current), (m.group(1), current)
+    import dviet_smooth_camera_engine as eng
+    assert eng.ENGINE_VERSION == current, eng.ENGINE_VERSION
     inst = (SKILL_ROOT / "install.sh").read_text(encoding="utf-8")
     assert "tests/test_*.py" in inst and "test_studio_recipe.py" not in inst
     print("[PASS] 14: stale 7.6.0 / 7.4.0 strings replaced; install.sh runs every tests/test_*.py")

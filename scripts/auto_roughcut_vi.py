@@ -65,6 +65,9 @@ DATA_DIR = SKILL_ROOT / "data"
 YUNET_ONNX = DATA_DIR / "yunet.onnx"
 HAAR_CASCADE_XML = DATA_DIR / "haarcascade_frontalface_default.xml"
 
+_PROBE_TIMEOUT_S = 120.0  # ffprobe-style probes
+_RUN_TIMEOUT_S = 1800.0  # ffmpeg decode / encode passes; a hang raises subprocess.TimeoutExpired naming the command
+
 VALID_ROUGHCUT_MODES = ("strict_silence_only", "passthrough", "smart_filler")
 PURE_SILENCE_DROP_DB = 20.0
 PURE_SILENCE_MIN_GAP_S = 0.45
@@ -517,7 +520,7 @@ def probe_media_info(media_path: Path) -> dict[str, Any]:
         "-of", "json",
         str(media_path),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True, timeout=_PROBE_TIMEOUT_S)
     info = json.loads(proc.stdout or "{}")
     streams = info.get("streams") or []
     fmt = info.get("format") or {}
@@ -574,15 +577,15 @@ def decode_audio_mono_f32(media_path: Path, sr: int = TARGET_SR) -> np.ndarray:
                 if w_ch > 1:
                     arr = arr.reshape(-1, w_ch).mean(axis=1)
                 return arr
-        except Exception:
-            pass
+        except (wave.Error, EOFError, OSError, ValueError) as _exc:
+            print(f"[warn] WAV fast-path decode failed, falling back to ffmpeg: {_exc}", file=sys.stderr)
 
     cmd = [
         "ffmpeg", "-v", "error",
         "-i", str(media_path),
         "-vn", "-ac", "1", "-ar", str(sr), "-f", "f32le", "-",
     ]
-    proc = subprocess.run(cmd, capture_output=True)
+    proc = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
     if proc.returncode != 0 or not proc.stdout:
         return np.zeros(0, dtype=np.float32)
     return np.frombuffer(proc.stdout, dtype=np.float32).copy()
@@ -1895,8 +1898,8 @@ def extract_multiclip_folder_keep_spans(
             res = extract_fcproj_seed_keep_spans(fcproj_cands[0], words_tl=words_tl, fps=fps, sr=sr)
             if res["keep_spans"]:
                 return res
-        except Exception:
-            pass
+        except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as _exc:
+            print(f"[warn] .fcproj seed keep-spans unusable, using fallback: {_exc}", file=sys.stderr)
 
     # Auto-discover words_tl.json inside bundle_dir if not explicitly passed
     if words_tl is None:
@@ -2185,7 +2188,7 @@ def render_zero_drift_aroll_mp4(
             "-movflags", "+faststart", "-shortest",
             str(tmp_mp4),
         ]
-        subprocess.run(cmd_pt, check=True)
+        subprocess.run(cmd_pt, check=True, timeout=_RUN_TIMEOUT_S)
         tmp_mp4.replace(out_mp4_path)
         return out_mp4_path
 
@@ -2266,7 +2269,7 @@ def render_zero_drift_aroll_mp4(
             str(tmp_mp4),
         ]
     )
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, timeout=_RUN_TIMEOUT_S)
     tmp_mp4.replace(out_mp4_path)
     return out_mp4_path
 
@@ -2423,7 +2426,7 @@ def _decode_frames_at_timestamps(video_path: Path, timestamps_s: Sequence[float]
             "-i", str(video_path), "-frames:v", "1",
             "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
         ]
-        proc = subprocess.run(cmd, capture_output=True)
+        proc = subprocess.run(cmd, capture_output=True, timeout=_RUN_TIMEOUT_S)
         if proc.returncode == 0 and len(proc.stdout) == w * h * 3:
             frames.append(np.frombuffer(proc.stdout, dtype=np.uint8).reshape(h, w, 3).copy())
     return frames
@@ -2437,8 +2440,8 @@ def _try_u2netp_alpha_u8(rgb_u8: np.ndarray) -> tuple[np.ndarray | None, bool]:
         fg_frac = float((alpha >= 110).mean())
         if 0.015 <= fg_frac <= 0.94:
             return alpha, True
-    except Exception:
-        pass
+    except (ImportError, OSError, RuntimeError, ValueError, AttributeError, cv2.error) as _exc:
+        print(f"[warn] u2netp alpha unavailable, using fallback: {_exc}", file=sys.stderr)
     return None, False
 
 
@@ -2521,8 +2524,8 @@ def _detect_haar_faces_portable(
                         boxes_yn.append([rx, ry, rx + rw, ry + rh])
                 if boxes_yn:
                     return "yunet_onnx", boxes_yn
-            except Exception:
-                pass
+            except (cv2.error, OSError, ValueError, IndexError, TypeError) as _exc:
+                print(f"[warn] YuNet face detection failed, using fallback: {_exc}", file=sys.stderr)
 
     # 2. Fallback: `probe_and_align._detect_faces_haar`
     try:
@@ -2961,7 +2964,7 @@ def _make_synthetic_raw_talking_video(
         "-c:a", "aac", "-b:a", "160k", "-ar", str(sr),
         "-shortest", str(video_path),
     ]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, timeout=_RUN_TIMEOUT_S)
     tmp_wav.unlink(missing_ok=True)
     tmp_png.unlink(missing_ok=True)
     return video_path

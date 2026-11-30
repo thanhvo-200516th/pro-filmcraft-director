@@ -601,7 +601,7 @@ def _ffmpeg_frames(path: str, ss: float, n: int, fps: int, vf: str, size: tuple[
         proc.kill()
         if proc.stdout:
             proc.stdout.close()
-        proc.wait()
+        proc.wait(timeout=10)   # reap the killed decoder (bounded)
     if last is None:
         raise RuntimeError(f"no frames decoded from {path} at {ss:.3f} s")
     for _ in range(n - k):

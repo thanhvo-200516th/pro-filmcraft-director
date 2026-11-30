@@ -29,6 +29,9 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Callable
 
+PROBE_TIMEOUT_S = 120  # fc-match / short probes
+RENDER_TIMEOUT_S = 1800  # node / Playwright plate renders
+
 
 # ==============================================================================
 # CANONICAL CATALOG & METADATA
@@ -4525,7 +4528,11 @@ def render_3d_asset_mov(
             str(alpha_codec),
             "--quiet",
         ]
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+                                  timeout=RENDER_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"web_cinema_plate_engine.mjs timed out after {RENDER_TIMEOUT_S} s for '{asset_id}'") from None
         if proc.returncode != 0:
             raise RuntimeError(
                 f"web_cinema_plate_engine.mjs failed for '{asset_id}' (code {proc.returncode}):\n"
@@ -4636,7 +4643,11 @@ def render_3d_assets_batch(
             str(max(1, min(4, int(concurrency)))),
             "--quiet",
         ]
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+                                  timeout=RENDER_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"Batch render timed out after {RENDER_TIMEOUT_S} s") from None
         if proc.returncode != 0:
             raise RuntimeError(
                 f"Batch render failed (code {proc.returncode}):\n"
@@ -4766,13 +4777,16 @@ def _load_pil_font(size: int, bold: bool = True) -> Any:
             ["fc-match", "-f", "%{file}\n", pattern],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
+            timeout=PROBE_TIMEOUT_S,
         )
         matched = res.stdout.strip()
         if matched and os.path.isfile(matched):
             candidates.insert(0, matched)
-    except OSError:
-        pass
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"assets_3d_icon_library: WARNING: fc-match failed ({exc}); using the bundled font list", file=sys.stderr)
 
     for path_str in candidates:
         if os.path.isfile(path_str):

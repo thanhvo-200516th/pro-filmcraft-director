@@ -64,6 +64,7 @@ DEFAULT_FPS = 60
 
 TOOLS_DIR = Path(__file__).resolve().parent / "tools"
 FFMPEG_TIMEOUT_S = 300.0  # one-frame extraction / short encodes; never hangs forever
+ENCODE_TIMEOUT_S = 1800.0  # drain of a piped full-clip encode
 
 # v7.9.1: optional extra dirs; `$PFD_FONT_DIR` is searched first and fontconfig (fc-list) last (web_plate_builder.find_font_file)
 FONT_DIRS = [
@@ -936,10 +937,18 @@ def encode_frames_to_mp4(
                 mid_luma_pct = round(float(luma / 255.0 * 100.0), 2)
             proc.stdin.write(arr.tobytes())
             n_frames += 1
+        try:
+            _, stderr_bytes = proc.communicate(timeout=ENCODE_TIMEOUT_S)   # closes stdin, drains stderr, reaps
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"FFmpeg encode of {out} did not finish within {ENCODE_TIMEOUT_S} s (killed)") from None
     finally:
-        proc.stdin.close()
-    stderr_bytes = proc.stderr.read() if proc.stderr else b""
-    rc = proc.wait()
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=10)
+        if not proc.stdin.closed:
+            proc.stdin.close()
+    stderr_bytes = stderr_bytes or b""
+    rc = proc.returncode
     if rc != 0:
         raise RuntimeError(f"FFmpeg encode failed (rc={rc}): {stderr_bytes.decode('utf-8', errors='replace')}")
     strip_mp4_metadata(out)

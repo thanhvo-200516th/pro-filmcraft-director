@@ -46,6 +46,8 @@ from scipy.ndimage import percentile_filter
 
 SKILL_ROOT = Path(__file__).resolve().parents[2]
 PRIORS_JSON = SKILL_ROOT / "presets" / "dviet_19videos_empirical_priors.json"
+_PROBE_TIMEOUT_S = 120.0  # ffprobe-style probes
+_RUN_TIMEOUT_S = 1800.0  # ffmpeg decode passes; a hang raises subprocess.TimeoutExpired naming the command
 HAAR_CASCADE_XML = SKILL_ROOT / "data" / "haarcascade_frontalface_default.xml"
 
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
@@ -186,8 +188,8 @@ def _detect_faces_on_anchors(
                     else:
                         out_cv[idx] = None
                 return out_cv
-        except Exception:
-            pass
+        except (cv2.error, AttributeError, ValueError, IndexError, TypeError) as _exc:
+            print(f"[warn] cv2 Haar detection failed, using stump-XML fallback: {_exc}", file=sys.stderr)
 
     casc = _load_haar_stump_xml(str(HAAR_CASCADE_XML))
     scale_down = min(W, H) / 132.0
@@ -309,6 +311,9 @@ def _decode_video_and_audio_fast(video_path: Path, sample_fps: float = 10.0) -> 
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=_PROBE_TIMEOUT_S,
         check=True,
     )
     meta = json.loads(pr.stdout or "{}")
@@ -362,6 +367,7 @@ def _decode_video_and_audio_fast(video_path: Path, sample_fps: float = 10.0) -> 
                 "-",
             ],
             capture_output=True,
+            timeout=_RUN_TIMEOUT_S,
         )
         if res.returncode != 0 or not res.stdout:
             return np.zeros((0, th, tw, 3), dtype=np.uint8)
@@ -392,6 +398,7 @@ def _decode_video_and_audio_fast(video_path: Path, sample_fps: float = 10.0) -> 
                 "-",
             ],
             capture_output=True,
+            timeout=_RUN_TIMEOUT_S,
         )
         if res.returncode != 0 or not res.stdout:
             return np.zeros((0, 2), dtype=np.float32)

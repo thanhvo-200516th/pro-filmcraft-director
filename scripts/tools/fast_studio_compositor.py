@@ -1906,6 +1906,24 @@ def compute_segment_config_hash(payload: dict[str, Any]) -> str:
 
 _ENCODE_WAIT_S = 600       # ffmpeg drain after the last frame
 _COMPOSE_TIMEOUT_S = 3600  # one master compose (a 60 s 60 fps master takes ~90 s)
+_KILL_REAP_S = 10          # reap a killed ffmpeg
+
+
+def _wait_or_kill(proc: "subprocess.Popen[bytes]", timeout_s: float, what: str) -> int:
+    """Wait for `proc` up to `timeout_s`; on timeout kill + reap it and raise a clear RuntimeError naming `what`."""
+    try:
+        return proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=_KILL_REAP_S)
+        raise RuntimeError(f"{what}: ffmpeg did not finish within {timeout_s} s (killed)") from None
+
+
+def _kill_if_running(proc: "subprocess.Popen[bytes]") -> None:
+    """finally-block guard: never leave an ffmpeg child behind when the frame loop raised."""
+    if proc.poll() is None:
+        proc.kill()
+        proc.wait(timeout=_KILL_REAP_S)
 
 
 def _unique_tmp(dst: Path, suffix: str | None = None) -> Path:
@@ -1962,17 +1980,15 @@ def pipe_encode_single_plate_fast(
             proc.stdin.close()
         except BrokenPipeError as exc:   # frame_iter errors (incl. OSError) propagate unchanged
             proc.kill()
-            proc.wait()
+            proc.wait(timeout=_KILL_REAP_S)
             raise RuntimeError(f"FFmpeg plate encode failed for {dst_mp4} (pipe closed: {exc}; rc={proc.returncode}): {_err_tail()}") from exc
-        rc = proc.wait(timeout=_ENCODE_WAIT_S)
+        rc = _wait_or_kill(proc, _ENCODE_WAIT_S, f"FFmpeg plate encode for {dst_mp4}")
         if rc != 0:
             raise RuntimeError(f"FFmpeg plate encode failed for {dst_mp4} (rc={rc}): {_err_tail()}")
         tmp_mp4.replace(dst_mp4)
         ok = True
     finally:
-        if proc.poll() is None:
-            proc.kill()
-            proc.wait()
+        _kill_if_running(proc)
         if not proc.stdin.closed:
             try:
                 proc.stdin.close()
@@ -2466,55 +2482,57 @@ def generate_edge_optical_film_burn_mp4(
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     assert proc.stdin is not None
+    try:
+        for fi in range(n_frames):
+            t_norm = fi / float(max(1, n_frames - 1))
+            # Fast 35% celluloid flash attack from edge -> organic retreat back into frame edge
+            if t_norm <= 0.34:
+                env = math.sin((t_norm / 0.34) * (math.pi * 0.5))
+            else:
+                env = math.pow(max(0.0, 1.0 - (t_norm - 0.34) / 0.66), 1.65)
 
-    for fi in range(n_frames):
-        t_norm = fi / float(max(1, n_frames - 1))
-        # Fast 35% celluloid flash attack from edge -> organic retreat back into frame edge
-        if t_norm <= 0.34:
-            env = math.sin((t_norm / 0.34) * (math.pi * 0.5))
-        else:
-            env = math.pow(max(0.0, 1.0 - (t_norm - 0.34) / 0.66), 1.65)
+            phase = t_norm * 5.2
+            if edge_mode == "left":
+                dist_from_edge = u_x
+                wave = 0.08 * np.sin(u_y * 7.5 + phase) + 0.05 * np.cos(u_y * 13.0 - phase * 0.7)
+                reach = np.maximum(1e-3, 0.44 * env + wave * env)
+                v_falloff = 1.0 - 0.32 * np.square((u_y - 0.46) / 0.58)
+            elif edge_mode in ("top_left", "topleft", "tl"):
+                dist_from_edge = np.sqrt(np.square(u_x * 1.05) + np.square(u_y * 1.35))
+                wave = 0.06 * np.sin((u_x + u_y) * 9.0 + phase)
+                reach = np.maximum(1e-3, 0.52 * env + wave * env)
+                v_falloff = np.ones_like(u_x)
+            elif edge_mode in ("top_right", "topright", "tr"):
+                dist_from_edge = np.sqrt(np.square((1.0 - u_x) * 1.05) + np.square(u_y * 1.35))
+                wave = 0.06 * np.sin((1.0 - u_x + u_y) * 9.0 + phase)
+                reach = np.maximum(1e-3, 0.52 * env + wave * env)
+                v_falloff = np.ones_like(u_x)
+            else:
+                # Default `edge == "right"` (`x = 1080` strict right-edge origin!)
+                dist_from_edge = 1.0 - u_x
+                wave = 0.08 * np.sin(u_y * 7.5 + phase) + 0.05 * np.cos(u_y * 13.0 - phase * 0.7)
+                reach = np.maximum(1e-3, 0.44 * env + wave * env)
+                v_falloff = 1.0 - 0.32 * np.square((u_y - 0.46) / 0.58)
 
-        phase = t_norm * 5.2
-        if edge_mode == "left":
-            dist_from_edge = u_x
-            wave = 0.08 * np.sin(u_y * 7.5 + phase) + 0.05 * np.cos(u_y * 13.0 - phase * 0.7)
-            reach = np.maximum(1e-3, 0.44 * env + wave * env)
-            v_falloff = 1.0 - 0.32 * np.square((u_y - 0.46) / 0.58)
-        elif edge_mode in ("top_left", "topleft", "tl"):
-            dist_from_edge = np.sqrt(np.square(u_x * 1.05) + np.square(u_y * 1.35))
-            wave = 0.06 * np.sin((u_x + u_y) * 9.0 + phase)
-            reach = np.maximum(1e-3, 0.52 * env + wave * env)
-            v_falloff = np.ones_like(u_x)
-        elif edge_mode in ("top_right", "topright", "tr"):
-            dist_from_edge = np.sqrt(np.square((1.0 - u_x) * 1.05) + np.square(u_y * 1.35))
-            wave = 0.06 * np.sin((1.0 - u_x + u_y) * 9.0 + phase)
-            reach = np.maximum(1e-3, 0.52 * env + wave * env)
-            v_falloff = np.ones_like(u_x)
-        else:
-            # Default `edge == "right"` (`x = 1080` strict right-edge origin!)
-            dist_from_edge = 1.0 - u_x
-            wave = 0.08 * np.sin(u_y * 7.5 + phase) + 0.05 * np.cos(u_y * 13.0 - phase * 0.7)
-            reach = np.maximum(1e-3, 0.44 * env + wave * env)
-            v_falloff = 1.0 - 0.32 * np.square((u_y - 0.46) / 0.58)
+            raw_e = np.clip(1.0 - dist_from_edge / np.maximum(reach, 1e-3), 0.0, 1.0)
+            e_field = np.power(raw_e, 1.35) * np.clip(v_falloff, 0.25, 1.0) * (1.28 * env)
+            e_field = cv2.GaussianBlur(e_field.astype(np.float32), (0, 0), 3.2)
+            e3 = e_field[:, :, None]
 
-        raw_e = np.clip(1.0 - dist_from_edge / np.maximum(reach, 1e-3), 0.0, 1.0)
-        e_field = np.power(raw_e, 1.35) * np.clip(v_falloff, 0.25, 1.0) * (1.28 * env)
-        e_field = cv2.GaussianBlur(e_field.astype(np.float32), (0, 0), 3.2)
-        e3 = e_field[:, :, None]
+            # Map 3-stop chromatic ramp: [0..0.45] Black->Crimson, [0.45..0.85] Crimson->Amber, [0.85..1.25] Amber->Cream
+            w1 = np.clip(e3 / 0.45, 0.0, 1.0)
+            w2 = np.clip((e3 - 0.45) / 0.40, 0.0, 1.0)
+            w3 = np.clip((e3 - 0.85) / 0.38, 0.0, 1.0)
+            bgr_f = c_crimson * w1
+            bgr_f = bgr_f * (1.0 - w2) + c_amber * w2
+            bgr_f = bgr_f * (1.0 - w3) + c_cream * w3
 
-        # Map 3-stop chromatic ramp: [0..0.45] Black->Crimson, [0.45..0.85] Crimson->Amber, [0.85..1.25] Amber->Cream
-        w1 = np.clip(e3 / 0.45, 0.0, 1.0)
-        w2 = np.clip((e3 - 0.45) / 0.40, 0.0, 1.0)
-        w3 = np.clip((e3 - 0.85) / 0.38, 0.0, 1.0)
-        bgr_f = c_crimson * w1
-        bgr_f = bgr_f * (1.0 - w2) + c_amber * w2
-        bgr_f = bgr_f * (1.0 - w3) + c_cream * w3
+            proc.stdin.write(np.clip(bgr_f + 0.5, 0.0, 255.0).astype(np.uint8).tobytes())
 
-        proc.stdin.write(np.clip(bgr_f + 0.5, 0.0, 255.0).astype(np.uint8).tobytes())
-
-    proc.stdin.close()
-    rc = proc.wait()
+        proc.stdin.close()
+        rc = _wait_or_kill(proc, _ENCODE_WAIT_S, f"generate_edge_optical_film_burn_mp4 for {out_p}")
+    finally:
+        _kill_if_running(proc)
     if rc != 0:
         raise RuntimeError(f"generate_edge_optical_film_burn_mp4 failed for {out_p} (rc={rc})")
     tmp_p.replace(out_p)
@@ -2834,43 +2852,45 @@ def generate_warm_amber_light_leak_mp4(
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     assert proc.stdin is not None
+    try:
+        for fi in range(n_frames):
+            t_norm = fi / float(max(1, n_frames - 1))
+            # Smooth organic optical swell peaking around 36% then dissolving softly to pure black
+            if t_norm <= 0.36:
+                env = math.sin((t_norm / 0.36) * (math.pi * 0.5))
+            else:
+                env = math.pow(max(0.0, 1.0 - (t_norm - 0.36) / 0.64), 1.55)
 
-    for fi in range(n_frames):
-        t_norm = fi / float(max(1, n_frames - 1))
-        # Smooth organic optical swell peaking around 36% then dissolving softly to pure black
-        if t_norm <= 0.36:
-            env = math.sin((t_norm / 0.36) * (math.pi * 0.5))
-        else:
-            env = math.pow(max(0.0, 1.0 - (t_norm - 0.36) / 0.64), 1.55)
+            # Two drifting soft anamorphic warm bokeh lobes sweeping diagonally across frame
+            l1_cx = 0.88 - 0.42 * t_norm
+            l1_cy = 0.82 - 0.24 * t_norm
+            d1 = np.square((u_x - l1_cx) / 0.68) + np.square((u_y - l1_cy) / 0.52)
+            lobe1 = np.exp(-1.55 * d1)
 
-        # Two drifting soft anamorphic warm bokeh lobes sweeping diagonally across frame
-        l1_cx = 0.88 - 0.42 * t_norm
-        l1_cy = 0.82 - 0.24 * t_norm
-        d1 = np.square((u_x - l1_cx) / 0.68) + np.square((u_y - l1_cy) / 0.52)
-        lobe1 = np.exp(-1.55 * d1)
+            l2_cx = 0.16 + 0.36 * t_norm
+            l2_cy = 0.24 + 0.22 * t_norm
+            d2 = np.square((u_x - l2_cx) / 0.62) + np.square((u_y - l2_cy) / 0.48)
+            lobe2 = np.exp(-1.85 * d2) * 0.78
 
-        l2_cx = 0.16 + 0.36 * t_norm
-        l2_cy = 0.24 + 0.22 * t_norm
-        d2 = np.square((u_x - l2_cx) / 0.62) + np.square((u_y - l2_cy) / 0.48)
-        lobe2 = np.exp(-1.85 * d2) * 0.78
+            # Soft diagonal warm lens flare veil
+            diag = np.exp(-3.2 * np.square((u_x * 0.72 + u_y * 0.68) - (0.52 + 0.28 * t_norm))) * 0.52
+            field = np.clip((lobe1 + lobe2 + diag) * (1.08 * env), 0.0, 1.25)
+            field = cv2.GaussianBlur(field.astype(np.float32), (0, 0), 5.5)
+            f3 = field[:, :, None]
 
-        # Soft diagonal warm lens flare veil
-        diag = np.exp(-3.2 * np.square((u_x * 0.72 + u_y * 0.68) - (0.52 + 0.28 * t_norm))) * 0.52
-        field = np.clip((lobe1 + lobe2 + diag) * (1.08 * env), 0.0, 1.25)
-        field = cv2.GaussianBlur(field.astype(np.float32), (0, 0), 5.5)
-        f3 = field[:, :, None]
+            w1 = np.clip(f3 / 0.42, 0.0, 1.0)
+            w2 = np.clip((f3 - 0.38) / 0.42, 0.0, 1.0)
+            w3 = np.clip((f3 - 0.78) / 0.42, 0.0, 1.0)
+            bgr_f = c_deep * w1
+            bgr_f = bgr_f * (1.0 - w2) + c_mid * w2
+            bgr_f = bgr_f * (1.0 - w3) + c_gold * w3
 
-        w1 = np.clip(f3 / 0.42, 0.0, 1.0)
-        w2 = np.clip((f3 - 0.38) / 0.42, 0.0, 1.0)
-        w3 = np.clip((f3 - 0.78) / 0.42, 0.0, 1.0)
-        bgr_f = c_deep * w1
-        bgr_f = bgr_f * (1.0 - w2) + c_mid * w2
-        bgr_f = bgr_f * (1.0 - w3) + c_gold * w3
+            proc.stdin.write(np.clip(bgr_f + 0.5, 0.0, 255.0).astype(np.uint8).tobytes())
 
-        proc.stdin.write(np.clip(bgr_f + 0.5, 0.0, 255.0).astype(np.uint8).tobytes())
-
-    proc.stdin.close()
-    rc = proc.wait()
+        proc.stdin.close()
+        rc = _wait_or_kill(proc, _ENCODE_WAIT_S, f"generate_warm_amber_light_leak_mp4 for {out_p}")
+    finally:
+        _kill_if_running(proc)
     if rc != 0:
         raise RuntimeError(f"generate_warm_amber_light_leak_mp4 failed for {out_p} (rc={rc})")
     tmp_p.replace(out_p)
@@ -2884,21 +2904,22 @@ def _probe_video_wh(media_path: Path, default_w: int = 1080, default_h: int = 19
             md = json.loads(meta_sidecar.read_text(encoding="utf-8"))
             if md.get("width") and md.get("height"):
                 return int(md["width"]), int(md["height"])
-        except Exception:
-            pass
+        except (OSError, ValueError, TypeError) as exc:
+            print(f"fast_studio_compositor: WARNING: unreadable {meta_sidecar} ({exc}); probing the media instead", file=sys.stderr)
     try:
         pr = subprocess.run(
             [
                 "ffprobe", "-v", "error", "-select_streams", "v:0",
                 "-show_entries", "stream=width,height", "-of", "json", str(media_path),
             ],
-            capture_output=True, text=True, check=True,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", check=True, timeout=_PROBE_TIMEOUT_S,
         )
         streams = json.loads(pr.stdout).get("streams", [])
         if streams:
             return int(streams[0]["width"]), int(streams[0]["height"])
-    except Exception:
-        pass
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as exc:
+        print(f"fast_studio_compositor: WARNING: ffprobe could not size {media_path} ({exc}); assuming {default_w}x{default_h}",
+              file=sys.stderr)
     return default_w, default_h
 
 
@@ -3071,6 +3092,7 @@ def compose_master_depth_sandwich_ffmpeg(
     base_scale: float = 1.0,
     grain_c0s: int = 3,
     threads: int = 6,
+    allow_silent: bool = False,
 ) -> Path:
     """
     v8.0 True 4-Plane Z-Depth Sandwich Native C/AVX2 FFmpeg Compositor:
@@ -3082,7 +3104,18 @@ def compose_master_depth_sandwich_ffmpeg(
       - `V2`: `screen_vfx_clips` (Edge Optical Film-Burn / Light-Leak via `blend=all_mode=screen`).
       - Final: Monochromatic 35mm fine grain (`noise=c0s=3:c0f=t+u`) + clean BT.709 TV-range output
                (NO duplicate `lutyuv=y='clip(val,16,236)'`, preserving `#07090B` blacks & `#FAFAFA` whites!).
+    Audio (v10.0.1, restores v7.9.4): a missing `audio_master_wav` (None or no file) raises FileNotFoundError and writes nothing;
+    a video-only master needs the explicit opt-in `allow_silent=True` (then a stderr WARNING).
     """
+    has_audio = audio_master_wav is not None and Path(audio_master_wav).is_file()
+    if not has_audio:
+        if not allow_silent:
+            raise FileNotFoundError(
+                f"master compose: voice / mix WAV missing ({audio_master_wav}); refusing to write a master without audio "
+                f"(pass allow_silent=True for an explicit video-only master)"
+            )
+        print(f"fast_studio_compositor: WARNING: composing {out_mp4} without audio (allow_silent=True; voice / mix WAV: "
+              f"{audio_master_wav})", file=sys.stderr)
     resolved_gear = gear or RenderGear.master()
     out_p = Path(out_mp4)
     out_p.parent.mkdir(parents=True, exist_ok=True)
@@ -3093,7 +3126,6 @@ def compose_master_depth_sandwich_ffmpeg(
         "ffmpeg", "-y", "-v", "error", "-threads", str(threads),
         "-f", "concat", "-safe", "0", "-i", str(concat_txt),
     ]
-    has_audio = audio_master_wav is not None and Path(audio_master_wav).is_file()
     if has_audio:
         cmd.extend(["-i", str(Path(audio_master_wav).resolve())])
 
@@ -3215,7 +3247,9 @@ def compose_master_depth_sandwich_ffmpeg(
             inp_idx += 1
 
     # Clean BT.709 TV-Range Conversion + Fine Monochromatic 35mm Grain (NO buggy duplicate lutyuv clip!)
-    grain_flt = f",noise=c0s={int(grain_c0s)}:c0f=t+u" if int(grain_c0s) > 0 else ""
+    # grain is added after the TV-range scale, so clamp luma back to legal 16..235 (measured: c0s=12 reached Y 240)
+    grain_flt = (f",noise=c0s={int(grain_c0s)}:c0f=t+u,limiter=min=16:max=235:planes=1"
+                 if int(grain_c0s) > 0 else "")
     filter_parts.append(
         f"[{cur_v}]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p{grain_flt},"
         f"setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[vout]"
@@ -3261,6 +3295,7 @@ def compose_master_mp4_via_ffmpeg(
     x_reframe_offset_px: float = 0.0,
     base_scale: float = 1.0,
     grain_c0s: int = 0,
+    allow_silent: bool = False,
 ) -> None:
     """
     Unified `v7.2 -> v10.0` High-Speed Native C/AVX2 FFmpeg Master Compositor:
@@ -3268,6 +3303,7 @@ def compose_master_mp4_via_ffmpeg(
     `z_plane` (`"behind_subject"` vs `"front"`), `blend_mode` (`"normal"`, `"difference"`,
     `"exclusion"`, `"overlay_guarded"`, `"screen"`), `fg_matte_clips` (`Z2` RVM cutout sandwich),
     `x_reframe_offset_px`, optional `35mm` fine grain (`grain_c0s`), and clean BT.709 TV-range output.
+    A missing `audio_master_wav` raises FileNotFoundError unless `allow_silent=True` (explicit video-only master).
     """
     compose_master_depth_sandwich_ffmpeg(
         plate_segs=plate_segs,
@@ -3281,6 +3317,7 @@ def compose_master_mp4_via_ffmpeg(
         base_scale=base_scale,
         grain_c0s=grain_c0s,
         threads=threads,
+        allow_silent=allow_silent,
     )
 
 # ==============================================================================

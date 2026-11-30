@@ -68,6 +68,8 @@ def ensure_display(display: str = DEFAULT_DISPLAY) -> str:
     if not shutil.which(server):
         raise CraftError(f"no X server on {display} and {server} is not installed")
     extra = ["-title", "craft-handoff"] if server == "Xephyr" else []
+    # Detached on purpose (setsid + new session): the X server outlives this process and is shared by later sessions, so it is
+    # never waited on here; readiness is bounded by the 5 s display_alive poll below.
     subprocess.Popen(["setsid", server, display, "-screen", *(["1280x800"] if server == "Xephyr" else ["0", "1280x800x24"]), "-ac", *extra],
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      start_new_session=True)
@@ -116,6 +118,7 @@ class Craft:
             except OSError:
                 time.sleep(0.3)
         self.proc.kill()
+        self.proc.wait(timeout=10)
         raise CraftError(f"{self.app} control port {self.port} did not open — see {self.log}")
 
     def rpc(self, method: str, params: dict | None = None):
@@ -177,6 +180,7 @@ class Craft:
                 self.proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
+                self.proc.wait(timeout=10)
         self.sock.close()
 
     def __enter__(self):

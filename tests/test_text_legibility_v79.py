@@ -13,7 +13,7 @@ Tests for the 2026-11-26 user decisions on plate / FilmCraft text (skill 7.9.0):
   05 every blur-in preset of every presets/*.json file (enumerated: a `gaussian_blur` / `gaussian_blur_from` / keyframe `blur` /
      `nfc_guardrails.max_blur_px` entry, so a new unguarded blur preset fails) carries `entrance_word_spacing` equal to the helper
      and passes `check_word_gaps` at its reference size
-  06 every template sample renders every text >= 64 px on the canvas (after plate_scale), every secondary text (CSS = the 70 px
+  06 every template sample (kt13+ too, v10.0.0) renders every text >= 64 px on the canvas (after plate_scale), every secondary text (CSS = the 70 px
      secondary size) at 66-74 px, and every text box inside the plate
   08 repair: long kt02 accent / long kt07 hero render (no hard-block raise); no kt plate (samples + long copy) has ink on its edge
      rows / columns at any entrance or hold frame (the plate grows to its content); a wrapped kt09 hero gets one laser per line
@@ -80,6 +80,35 @@ EXTRA = [  # more prop sets: light theme, longer lines, a two-line hero
     {"name": "kt07_2line", "template": "kt07_telescoping_char_rollout", "props": {"main_text": "chạm đúng nhịp thở của làn da mỗi sáng"}, "ids": ["kt07Line", "kt07Line1"]},
 ]
 TOL_PX = 0.02  # the probe rounds every px value to 0.01
+# v10.0.0: one prop set per kt13+ template (they used to be skipped via `_V80_PLUS_KT_TEMPLATES`): tests 06 and 15 probe them too.
+# kt25 / kt28 / kt34 draw no DOM text (SVG / WebGL art, canvas labels): test 06 checks they stay text-free.
+V80_PLUS_SAMPLES = [{"name": t[:4], "template": t, "props": p} for t, p in (
+    ("kt13_zdepth_giant_editorial_sandwich", {"main_text": "CHIỀU SÂU", "accent_text": "Chuẩn Điện Ảnh", "temple_gap_px": 160, "jewel_accent": "gold"}),
+    ("kt14_luminance_blend_invert_kinetic", {"main_text": "TÁCH KHỐI THẬT", "tag_text": "01 // TƯƠNG PHẢN", "blend_mode": "difference"}),
+    ("kt15_clone_wall_3d_strobe_hook", {"main_text": "PHÂN THÂN", "accent_text": "Nhịp Điện Ảnh", "wall_side": "right", "jewel_accent": "ice_cyan"}),
+    ("kt16_shutter_polaroid_flash_finisher", {"caption_text": "Khoảnh Khắc Thật", "jewel_accent": "gold"}),
+    ("kt17_podcast_amber_dual_caption", {"lead_text": "Đây là video sản phẩm", "hero_text": "LÀM CHO KHÁCH HÀNG", "dock_prop": "corner_badge"}),
+    ("kt18_podcast_concentric_orbit_radar", {"lead_text": "hiện làm media tại", "hero_text": "OVERPOWER AGENCY",
+                                             "nodes": ["Góc rộng", "Ánh sáng", "Khóa Logo", "60fps"]}),
+    ("kt19_white_card_behind_orange_title", {"lead_text": "nhưng hay mắc phải lỗi", "hero_text": "GIẢ TRÂN BÓNG NHỰA"}),
+    ("kt20_ar_floating_orange_nodes", {"lead_text": "tại phòng ban media", "hero_text": "OVERPOWER AGENCY",
+                                       "node_labels": ["Kết cấu", "Ánh sáng", "Logo", "Camera"]}),
+    ("kt21_white_dual_card_ribbon_swap", {"lead_text": "xử lý bằng hệ thống", "hero_text": "XƯỞNG MEDIA"}),
+    ("kt22_dark_glass_highlight_box", {"hero_text": "Bước 1 · Khóa Kết Cấu Gốc", "body_text": "Luôn khóa chặt kết cấu sản phẩm và logo"}),
+    ("kt23_3d_orbit_pills_dual_plane", {"items": ["Vị trí", "Diện tích", "mức giá"], "plane": "front"}),
+    ("kt24_realestate_progress_and_checklist", {"mode": "progress_bar", "kicker_text": "Gần", "bar_label": "BÀN GIAO", "bottom_text": "Quay lại mua"}),
+    ("kt25_25d_spatial_backdrop_elements", {"mode": "isometric_houses", "scarcity_dim_at_s": 0.95}),
+    ("kt26_3d_barchart_pill_shift", {"left_label": "HÔM NAY", "right_label": "NĂM SAU", "pill_top": "Mong muốn", "pill_bottom": "Ngân sách"}),
+    ("kt27_luxury_metallic_3d_hero", {"shader_id": "candy_red_3d_bevel", "hero_text": "Chờ", "z_plane": "front"}),
+    ("kt28_3d_icon_showcase_callout", {"asset_id": "glossy_red_hourglass_3d", "z_plane": "front"}),
+    ("kt29_curved_crown_arc_and_split_halo", {"sub_text": "giữ nguyên kết cấu gốc"}),
+    ("kt30_chromatic_flash_word_stagger", {}),
+    ("kt31_grapheme_caret_and_kerning_collapse", {}),
+    ("kt32_liquid_glass_pill_and_bento_matrix", {}),
+    ("kt33_framed_pip_chapter_and_bar_race", {}),
+    ("kt34_shape_mask_transitions", {"mode": "tile_grid_3x3_unmask"}),
+)]
+TEXTLESS_V80_TEMPLATES = {"kt25_25d_spatial_backdrop_elements", "kt28_3d_icon_showcase_callout", "kt34_shape_mask_transitions"}
 
 
 def _samples() -> list[dict]:
@@ -308,9 +337,9 @@ def test_05_blur_in_presets_carry_word_spacing() -> None:
 
 # ------------------------------------------------------------------------------------------------- (6) sizes + bounds
 def test_06_every_template_text_band_and_bounds() -> None:
-    samples = list(wpb.TEXT_ACCEPTANCE_SAMPLES)
-    v79_templates = set(wpb.TEMPLATE_DEFAULTS) - set(getattr(wpb, "_V80_PLUS_KT_TEMPLATES", ()))
-    assert {s["template"] for s in samples} == v79_templates, v79_templates - {s["template"] for s in samples}
+    samples = list(wpb.TEXT_ACCEPTANCE_SAMPLES) + V80_PLUS_SAMPLES
+    all_templates = set(wpb.TEMPLATE_DEFAULTS)
+    assert {s["template"] for s in samples} == all_templates, all_templates - {s["template"] for s in samples}
     with tempfile.TemporaryDirectory() as td:
         res = wpb.render_web_plates_batch(_probe_jobs([dict(s, ids=None) for s in samples], td, (0, 0)), concurrency=4,
                                           strip_meta=False, quiet=True)
@@ -319,7 +348,7 @@ def test_06_every_template_text_band_and_bounds() -> None:
         ps = smp.get("plate_scale", 1.0)
         sec_css = wpb.secondary_text_px(ps)
         texts = r["textSizes"]
-        assert texts, smp["name"]
+        assert bool(texts) != (smp["template"] in TEXTLESS_V80_TEMPLATES), (smp["name"], "text-free only for the canvas / art templates")
         for t in texts:
             eff = t["effPx"] * ps
             if eff < wpb.MIN_OVERLAY_FONT_PX:
@@ -843,7 +872,7 @@ REPORTED_WEB_LINES = {  # (sample, line) the 2026-11-26 review measured collidin
 
 def _all_line_samples() -> list[dict]:
     """EVERY template sample + the extra / long-copy prop sets of tests 03 / 08 / 09 (kt11 arc 31 / 44 / 60 chars)."""
-    out = [dict(s) for s in wpb.TEXT_ACCEPTANCE_SAMPLES] + [dict(e) for e in EXTRA + EDGE_EXTRA]
+    out = [dict(s) for s in wpb.TEXT_ACCEPTANCE_SAMPLES] + [dict(e) for e in EXTRA + EDGE_EXTRA + V80_PLUS_SAMPLES]
     out += [{"name": f"kt11_arc_{n}", "template": "kt11_cranial_svg_arc_or_tilt", "props": {"mode": "svg_arc", "main_text": t, "jewel_accent": "gold"}}
             for n, t in KT11_ARC_COPY.items()]
     return out
@@ -859,8 +888,7 @@ def _probe_all_lines(samples: list[dict]) -> list[dict]:
 
 def test_15_every_web_line_every_frame() -> None:
     samples = _all_line_samples()
-    v79_templates = set(wpb.TEMPLATE_DEFAULTS) - set(getattr(wpb, "_V80_PLUS_KT_TEMPLATES", ()))
-    assert {s["template"] for s in samples} == v79_templates, "every v7.9 template is probed"
+    assert {s["template"] for s in samples} == set(wpb.TEMPLATE_DEFAULTS), "every template (kt13+ included) is probed"
     res = _probe_all_lines(samples)
     wpb.PAGE_LINE_GUARD = False
     try:

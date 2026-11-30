@@ -1,4 +1,4 @@
-# v8.0 Reference — 1-Command Autonomous `@__dviet` Engine, 4-Plane Z-Depth Light-Wrap, Kodak 2383 & Closed-Loop Style Discriminator
+# 32 — `v8.0` 1-Command Autonomous `@__dviet` Engine, 4-Plane Z-Depth Light-Wrap, Kodak 2383 & Closed-Loop Style Discriminator
 
 Official technical manual for **`pro-filmcraft-director` v8.0.0**, upgrading the skill from a manual multi-step toolkit (`v7.3`, `79.31/100` parity) into a **100% portable, self-contained, 1-command autonomous `@__dviet` video director & closed-loop style trainer (`>= 90/100` `@__dviet` parity)**.
 

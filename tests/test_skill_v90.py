@@ -3,7 +3,7 @@
 Comprehensive Verification Suite for `pro-filmcraft-director` v9.0.0.
 Verifies:
   1. Zero hardcoded machine-specific user paths across the ENTIRE skill repository + py_compile on every .py
-  2. Progressive Disclosure v9.0.0 docs (`SKILL.md`, `README.md`, `references/23_v90_...md`, `install.sh`)
+  2. Progressive Disclosure v9.0.0 docs (`SKILL.md`, `README.md`, `references/34_v90_...md`, `install.sh`)
   3. All 5 Style-DNA Cartridges (`styles/*.dna.json`, schema_version == "9.0.0")
   4. All 11 Industry Knowledge Packs (`packs/industries/*.pack.json`) + legacy alias mapping + claim/HARD VETO guards
   5. 5 Orthogonal Composable Axes (`7×8×5×6×4 = 6,720` styles) + 8 Industry Color Grades (`composable_primitives_engine.py`)
@@ -54,8 +54,8 @@ def test_01_zero_hardcoded_user_paths_and_syntax() -> None:
 def test_02_v90_docs_and_progressive_disclosure() -> None:
     skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
     readme_md = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
-    ref23 = SKILL_ROOT / "references" / "23_v90_composable_cross_industry_and_style_dna.md"
-    assert ref23.is_file(), "Missing references/23_v90_composable_cross_industry_and_style_dna.md"
+    ref34 = SKILL_ROOT / "references" / "34_v90_composable_cross_industry_and_style_dna.md"
+    assert ref34.is_file(), "Missing references/34_v90_composable_cross_industry_and_style_dna.md"
     assert ("v9.0.0" in skill_md or "v9.5.0" in skill_md or "v10.0.0" in skill_md), "Missing v9.x/v10.0 version in SKILL.md"
     assert ("v9.0.0" in readme_md or "v9.5.0" in readme_md or "v10.0.0" in readme_md), "Missing v9.x/v10.0 version in README.md"
     for token in (

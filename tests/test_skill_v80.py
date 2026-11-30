@@ -64,8 +64,8 @@ def test_02_docs_presets_and_references_v80() -> None:
 
     refs = sorted((SKILL_ROOT / "references").glob("*.md"))
     assert len(refs) >= 22, f"Expected >=22 markdown references (01..22), found {len(refs)}"
-    assert (SKILL_ROOT / "references" / "21_v80_autonomous_dviet_engine_and_discriminator.md").is_file()
-    assert (SKILL_ROOT / "references" / "22_v83_luxury_3d_typography_shaders_and_3d_icon_library.md").is_file()
+    assert (SKILL_ROOT / "references" / "32_v80_autonomous_dviet_engine_and_discriminator.md").is_file()
+    assert (SKILL_ROOT / "references" / "33_v83_luxury_3d_typography_shaders_and_3d_icon_library.md").is_file()
 
     skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
     readme_md = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")

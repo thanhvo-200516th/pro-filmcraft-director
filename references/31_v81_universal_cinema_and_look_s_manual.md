@@ -4,7 +4,7 @@
 
 ---
 
-# Pro FilmCraft Director (`v8.1.0`) — Universal Multi-Industry Cinema Director
+## Pro FilmCraft Director (`v8.1.0`) — Universal Multi-Industry Cinema Director
 
 ## 1. Overview
 
@@ -23,7 +23,7 @@
 - **Inputs:** **1 raw video**, a **multi-slice footage folder**, or an **existing `.fcproj`**; optional script, B-roll, SFX folder, `<workspace>/feedback_log.jsonl`.
 - **Outputs:** the `.fcproj` (always), `EDITOR-REPORT.md` with the gate verdicts, a `1440x2560` QA contact sheet, and for Look S / v8 Cinema the compositor MP4 master (section 3.8.1, metadata-stripped).
 - **Never:** static `mode="still"` hero `.png` stamps, `PIL/OpenCV` 3D plastic bevels, `— ALL CAPS KICKER` or duplicate pill spam (section 4.1).
-- **Release history** (what each of v7.4.0 .. v8.1.0 added): [`README.md`](../README.md) section 1 and [`docs/TIEN_DO_SKILL.md`](../docs/TIEN_DO_SKILL.md). This file states only the current rules.
+- **Release history** (what each of v7.4.0 .. v8.1.0 added): [`README.md`](../README.md) section 1 and [`docs/TIEN_DO_SKILL.md`](../docs/TIEN_DO_SKILL.md). (v8.1 archive) This file states only the current rules.
 
 ### 1.2. Look S and Look D (the one canonical statement)
 
@@ -147,10 +147,10 @@ Timings and RAM come from [`execution_tiers.json`](../presets/execution_tiers.js
 - **Look S:** [24 studio look recipe (V21 map, VFX-01..08, cut times, 4-act colours, audio)](./24_studio_look_recipe.md) · [20 hybrid A×B, voice-sync & hair-safe compositor](./20_v73_hybrid_ab_voicesync_and_hairsafe_compositor.md) · [28 hook-first 5 s & pacing law](./28_hook_first_5s_and_pacing.md) · [29 pop-out card → FilmCraft A/B/C](./29_popout_card_premiere_to_filmcraft.md) · [25 loudness TikTok vs NLE](./25_loudness_tiktok_vs_nle.md)
 - **Typography:** [04 `@__dviet` & Vietnamese NFC](./04_dviet_and_vi_typography.md) · [26 `@__dviet` fonts](./26_dviet_fonts.md) · [05 text-animation masterclass](./05_typography_masterclass.md) · [10 35 `@vietanh` text presets](./10_vietanh_35_text_animation_presets_premiere_filmcraft.md) · [09 blueprint 7706](./09_dviet_7706_typography_zoom_sfx_mastery.md) · [19 kinetic typography bible](./19_v71_dviet_19videos_kinetic_typography_bible.md) · [16 multicolour, `S01..S18`, seamless flow (historical v5.2)](./16_v52_multicolor_4group_subtext_and_seamless_flow.md)
 - **Motion:** [11 fluid rhythm & Z-depth sandwich (4 timeline layers = 3 compositor planes)](./11_talking_head_fluid_rhythm_and_signature_style.md) · [13 smooth zoom & pacing (17 videos)](./13_dviet_19_videos_smooth_zoom_and_pacing_mastery.md)
-- **Spec & pipeline:** [21 minimal `.craft.json` spec (current)](./21_craft_json_minimal_spec.md) · [22 Flow B-roll](./22_flow_broll.md) · [12 `ffmpeg-skill` integration](./12_ffmpeg_skill_42_tools_integration.md) · [30 FilmCraft control bridge](./30_filmcraft_control_bridge.md) · [27 Premiere recipes → FilmCraft A/B/C](./27_premiere_recipes_to_filmcraft.md) · [23 `dviet` decisions & BACKLOG](./23_dviet_profile_decisions_and_backlog.md)
+- **Spec & pipeline:** [21 minimal `.craft.json` spec (v8.1 archive: current)](./21_craft_json_minimal_spec.md) · [22 Flow B-roll](./22_flow_broll.md) · [12 `ffmpeg-skill` integration](./12_ffmpeg_skill_42_tools_integration.md) · [30 FilmCraft control bridge](./30_filmcraft_control_bridge.md) · [27 Premiere recipes → FilmCraft A/B/C](./27_premiere_recipes_to_filmcraft.md) · [23 `dviet` decisions & BACKLOG](./23_dviet_profile_decisions_and_backlog.md)
 - **Evidence (read-only):** [06 frame-by-frame forensics](./06_dviet_frame_by_frame_forensics.md) · [07 dual-channel forensics](./07_xuanart_and_dual_channel_forensics.md) · [08 `@haihoang` pattern catalog](./08_haihoang_pattern_catalog_dviet.md) · [17 Era-2 manifesto (historical v6.0)](./17_v60_dviet_era2_manifesto_architecture.md) · [18 `10×8` matrix & micro-bridges (historical v7.0)](./18_v70_universal_studio_10x8_and_45582_microbridges.md) · [`references/dviet_19/INDEX.md`](./dviet_19/INDEX.md) (17 videos, 4.4)
 
-References 15–18 are historical; reference 21 and this file are the current spec.
+References 15–18 are historical; (v8.1 archive) [reference 21](./21_craft_json_minimal_spec.md) and this file are the current spec; the v10.0.0 additions are references 32–36 ([`SKILL.md`](../SKILL.md) section 2.7).
 
 ### 2.8. Scripts index (`./scripts/`)
 

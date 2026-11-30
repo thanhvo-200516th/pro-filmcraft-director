@@ -41,6 +41,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Iterator
 
+_RUN_TIMEOUT_S = 1800.0  # headless Chrome / node plate renders; a hang raises subprocess.TimeoutExpired naming the command
+
 try:
     import numpy as np
 except ImportError:  # pragma: no cover
@@ -3364,7 +3366,7 @@ def render_5axis_beat_mov(
         ]
         if frame_idx is not None:
             cmd.extend(["--frame-idx", str(int(frame_idx))])
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=_RUN_TIMEOUT_S)
         if proc.returncode != 0:
             raise RuntimeError(
                 f"web_cinema_plate_engine.mjs failed (rc={proc.returncode}): {proc.stderr or proc.stdout}"
@@ -3618,6 +3620,9 @@ def render_cross_industry_showcase(
         ["node", str(PLATE_ENGINE_MJS), "--batch-json", str(batch_json_path), "--concurrency", "4", "--quiet"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=_RUN_TIMEOUT_S,
         check=False,
     )
     if proc.returncode != 0:

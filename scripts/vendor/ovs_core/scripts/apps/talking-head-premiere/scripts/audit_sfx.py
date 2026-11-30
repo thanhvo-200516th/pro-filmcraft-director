@@ -28,21 +28,30 @@ def measure(path, source_in=0.0, duration=None):
          '-acodec', 'pcm_f32le', '-ar', '48000', 'pipe:1'],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     peak = power = count = 0
-    while True:
-        raw = proc.stdout.read(65536)
-        if not raw:
-            break
-        values = array.array('f')
-        values.frombytes(raw)
-        if sys.byteorder != 'little':
-            values.byteswap()
-        if values:
-            peak = max(peak, max(abs(x) for x in values))
-            power += sum(x*x for x in values)
-            count += len(values)
-    error = proc.stderr.read().decode('utf-8', errors='replace')
-    if proc.wait():
-        raise ValueError(error.strip())
+    try:
+        while True:
+            raw = proc.stdout.read(65536)
+            if not raw:
+                break
+            values = array.array('f')
+            values.frombytes(raw)
+            if sys.byteorder != 'little':
+                values.byteswap()
+            if values:
+                peak = max(peak, max(abs(x) for x in values))
+                power += sum(x*x for x in values)
+                count += len(values)
+        error = proc.stderr.read().decode('utf-8', errors='replace')
+        try:
+            rc = proc.wait(timeout=1800)
+        except subprocess.TimeoutExpired:
+            raise ValueError(f'ffmpeg decode of {path} did not finish within 1800 s') from None
+        if rc:
+            raise ValueError(error.strip())
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=10)
     db = lambda x: round(20*math.log10(x), 2) if x > 0 else None
     return {'peak_dbfs': db(peak), 'rms_dbfs': db(math.sqrt(power/count) if count else 0),
             'decoded_duration': round(count/(48000*channels), 6), 'clipping': peak >= 1.0,

@@ -1,4 +1,4 @@
-# Tạo 3D Assets minh hoạ câu thoại bằng Google Flow (`flow_3d_assets.py`)
+# 36 — Tạo 3D Assets minh hoạ câu thoại bằng Google Flow (`flow_3d_assets.py`)
 
 Tài liệu hướng dẫn quy trình tạo **asset / đạo cụ 3D minh hoạ trực quan** cho các câu thoại đắt giá trong kịch bản và video (số liệu, từ khoá nỗi đau, khái niệm AI/hệ thống, ẩn dụ lõi) thông qua MCP `google-flow`, sau đó tách nền alpha RGBA và gắn trực tiếp lên track overlay trong `pro-filmcraft-director` / FilmCraft.
 

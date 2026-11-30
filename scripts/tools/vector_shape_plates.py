@@ -384,6 +384,19 @@ def _ffmpeg_codec_args(codec: str) -> list[str]:
     raise ValueError(f"Unsupported codec: {codec} (prores4444 | png | qtrle)")
 
 
+ENCODE_TIMEOUT_S = 1800  # ffmpeg drain after the last piped frame
+
+
+def _wait_or_kill(proc: "subprocess.Popen[bytes]", what: str) -> int:
+    """Wait up to ENCODE_TIMEOUT_S for ffmpeg; on timeout kill + reap it and raise a clear RuntimeError."""
+    try:
+        return proc.wait(timeout=ENCODE_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=10)
+        raise RuntimeError(f"ffmpeg did not finish {what} within {ENCODE_TIMEOUT_S} s (killed)") from None
+
+
 def write(spec: dict, out: str | Path, fps: int = 60, codec: str = "prores4444") -> Path:
     """Encode animated RGBA vector shape to .mov with alpha channel."""
     out = Path(out)
@@ -404,7 +417,7 @@ def write(spec: dict, out: str | Path, fps: int = 60, codec: str = "prores4444")
             proc.stdin.write(fr.tobytes())
     finally:
         proc.stdin.close()
-        if proc.wait() != 0:
+        if _wait_or_kill(proc, f"writing {out}") != 0:
             raise RuntimeError(f"ffmpeg failed writing {out}")
     return out
 
@@ -444,7 +457,7 @@ def write_with_still(spec: dict, out_mov: str | Path, out_png: str | Path, fps: 
             proc.stdin.write(last.tobytes())
     finally:
         proc.stdin.close()
-        if proc.wait() != 0:
+        if _wait_or_kill(proc, f"writing {out_mov}") != 0:
             raise RuntimeError(f"ffmpeg failed writing {out_mov}")
     out_png = Path(out_png)
     out_png.parent.mkdir(parents=True, exist_ok=True)

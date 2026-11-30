@@ -14,7 +14,7 @@ built on the already-cut media (never cut after a spec exists: every timestamp w
         audio and video cut on identical frame boundaries. Audio-only inputs give audio-only output.
 
 Other options: --noise -35 (dB threshold), --min-silence 0.3 (s, shortest silence that is cut),
---min-keep 0.05 (s, speech fragments shorter than this are dropped as clicks / breaths),
+--min-keep 0.10 (s, speech fragments shorter than this are dropped as clicks / breaths),
 --protect-short-words (lowers min-keep safety floor to 0.03s for ultra-short Vietnamese monosyllables),
 --whisper-guard words_tl.json (expands every Whisper word timestamp by [-0.07, +0.09]s into protected
 voice intervals that are NEVER dropped or trimmed).
@@ -35,7 +35,7 @@ from pathlib import Path
 FFMPEG = shutil.which("ffmpeg") or str(Path.home() / ".local/bin/ffmpeg")
 FFPROBE = shutil.which("ffprobe") or str(Path.home() / ".local/bin/ffprobe")
 
-DEFAULTS = {"noise_db": -35.0, "min_silence": 0.3, "pad_before": 0.07, "pad_after": 0.09, "merge_gap": 0.12, "min_keep": 0.05}
+DEFAULTS = {"noise_db": -35.0, "min_silence": 0.3, "pad_before": 0.07, "pad_after": 0.09, "merge_gap": 0.12, "min_keep": 0.10}
 WHISPER_GUARD_BEFORE = 0.07
 WHISPER_GUARD_AFTER = 0.09
 
@@ -161,7 +161,7 @@ def keep_segments(
     pad_after: float = 0.09,
     merge_gap: float = 0.12,
     fps: int = 30,
-    min_keep: float = 0.05,
+    min_keep: float = 0.10,
     protected: list[tuple[float, float]] | None = None,
 ) -> list[tuple[float, float]]:
     """KEEP = complement of `silences` within [0, dur], padded, merged when closer than `merge_gap`, snapped to 1/fps.
@@ -340,7 +340,7 @@ def main() -> int:
     ap.add_argument("--fps", type=int, choices=[30, 60], default=30, help="frame grid and output frame rate (default 30)")
     ap.add_argument("--noise", type=float, default=DEFAULTS["noise_db"], help="silence threshold in dB (default -35)")
     ap.add_argument("--min-silence", type=float, default=DEFAULTS["min_silence"], help="shortest silence to cut, seconds (default 0.3)")
-    ap.add_argument("--min-keep", type=float, default=DEFAULTS["min_keep"], help="drop speech fragments shorter than this (default 0.05)")
+    ap.add_argument("--min-keep", type=float, default=DEFAULTS["min_keep"], help="drop speech fragments shorter than this (default 0.10)")
     ap.add_argument("--whisper-guard", help="path to words_tl.json; expands each word by [-0.07, +0.09]s into protected voice intervals")
     ap.add_argument("--protect-short-words", action="store_true", help="lower min-keep floor to 0.03s so short Vietnamese monosyllables (<100ms) are never clipped")
     a = ap.parse_args()

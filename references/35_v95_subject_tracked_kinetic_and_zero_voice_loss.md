@@ -1,4 +1,4 @@
-# Reference 24 — `v9.5.0` Subject-Tracked Motion Text, 3-Granularity Kinetic Typography (`kt29..kt34`), 18 Cross-Industry 3D Icons & Zero-Voice-Loss Guarantee
+# 35 — `v9.5.0` Subject-Tracked Motion Text, 3-Granularity Kinetic Typography (`kt29..kt34`), 18 Cross-Industry 3D Icons & Zero-Voice-Loss Guarantee
 
 > **Core New Modules (`v9.5.0`):**
 > - `scripts/subject_motion_tracker.py` — OpenCV 5.0 Native 3-Mode Spatial Tracker (`YuNet ONNX` + `PyrLK` + Critically-Damped Spring -> `motion_track.json` + FilmCraft v17 `Vec2 Bezier` keyframes)

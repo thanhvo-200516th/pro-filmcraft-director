@@ -28,6 +28,7 @@ import math
 import os
 import shutil
 import subprocess
+import sys
 import wave
 from fractions import Fraction
 from pathlib import Path
@@ -44,6 +45,7 @@ MAX_HEAVY_WHOOSHES_PER_MIN: float = 4.0
 OPTIMAL_SFX_PER_40S_RANGE: tuple[float, float] = (8.0, 18.0)
 MAX_SFX_PER_40S_HARD_CAP: int = 22
 
+_RUN_TIMEOUT_S: float = 1800.0  # ffmpeg decode; a hang raises subprocess.TimeoutExpired naming the command
 SFX_PACK_VERSION: str = "8.0.0"
 
 PROCEDURAL_20_SFX_NAMES: tuple[str, ...] = (
@@ -203,8 +205,8 @@ def read_audio_48k_stereo(path: str | Path) -> np.ndarray:
                     g = math.gcd(int(rate), SR)
                     f = signal.resample_poly(f, SR // g, int(rate) // g, axis=0)
                 return f.astype(np.float32)
-        except Exception:
-            pass
+        except (wave.Error, EOFError, OSError, ValueError) as _exc:
+            print(f"[warn] WAV fast-path decode failed, falling back to ffmpeg: {_exc}", file=sys.stderr)
 
     res = subprocess.run(
         [
@@ -225,6 +227,7 @@ def read_audio_48k_stereo(path: str | Path) -> np.ndarray:
             "-",
         ],
         capture_output=True,
+        timeout=_RUN_TIMEOUT_S,
     )
     if res.returncode != 0 or not res.stdout:
         raise RuntimeError(
@@ -837,8 +840,8 @@ def ensure_procedural_sfx_pack(cache_dir: Path | None = None) -> dict[str, Path]
             meta = json.loads(manifest_path.read_text(encoding="utf-8"))
             if meta.get("version") == SFX_PACK_VERSION and len(meta.get("items", {})) == 20:
                 return paths_out
-        except Exception:
-            pass
+        except (OSError, ValueError, AttributeError, TypeError) as _exc:
+            print(f"[warn] SFX pack manifest unreadable, regenerating: {_exc}", file=sys.stderr)
 
     items_meta: dict[str, Any] = {}
     seen_md5: set[str] = set()

@@ -1,4 +1,4 @@
-# Reference 23 — `v9.0.0` Composable Cross-Industry Engine, Style-DNA Cartridges, 11 Industry Packs & Lane D Sandbox
+# 34 — `v9.0.0` Composable Cross-Industry Engine, Style-DNA Cartridges, 11 Industry Packs & Lane D Sandbox
 
 > **Core Modules (`v9.0.0`):**
 > - `scripts/tools/learn_from_reference.py` — Universal Reference Video -> `styles/<id>.dna.json` (`~4 KB`) Style-DNA Distiller

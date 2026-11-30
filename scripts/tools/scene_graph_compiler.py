@@ -68,6 +68,31 @@ SCRIPTS_DIR = TOOLS_DIR.parent
 SKILL_ROOT = SCRIPTS_DIR.parent
 WEB_ENGINE_MJS = SCRIPTS_DIR / "web_cinema_plate_engine.mjs"
 
+_PROBE_TIMEOUT_S = 120.0  # ffprobe-style probes
+_RUN_TIMEOUT_S = 1800.0  # ffmpeg / node-Chrome render passes; a hang raises (subprocess.TimeoutExpired / RuntimeError) naming the command
+
+
+def _optional_stage_errors() -> tuple[type[BaseException], ...]:
+    """Exceptions an optional lazily-loaded engine/stage may raise; callers log a warning and fall back."""
+    errs: tuple[type[BaseException], ...] = (
+        OSError, ValueError, KeyError, IndexError, TypeError, AttributeError,
+        ArithmeticError, RuntimeError, ImportError, subprocess.SubprocessError,
+    )
+    cv2_mod = sys.modules.get("cv2")
+    if cv2_mod is not None and hasattr(cv2_mod, "error"):
+        errs += (cv2_mod.error,)
+    return errs
+
+
+def _wait_or_kill(proc: "subprocess.Popen[bytes]", timeout_s: float) -> int:
+    """`proc.wait(timeout_s)`; on timeout kill the process and raise a RuntimeError naming the command."""
+    try:
+        return proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=30)
+        raise RuntimeError(f"subprocess did not exit within {timeout_s:.0f} s and was killed: {proc.args}") from None
+
 V95_KT_TEMPLATE_POOL: tuple[str, ...] = (
     "kt30_chromatic_flash_word_stagger",
     "kt29_curved_crown_arc_and_split_halo",
@@ -422,8 +447,8 @@ def _distill_style_dna_from_ref_video(ref_video: Path, out_dir: Path | None = No
                     return _normalize_style_dna(res, source_path=str(out_json) if out_json.is_file() else None)
                 if out_json.is_file():
                     return _normalize_style_dna(json.loads(out_json.read_text(encoding="utf-8")), source_path=str(out_json))
-            except Exception:
-                pass
+            except _optional_stage_errors() as _exc:
+                print(f"[warn] style-DNA learn_from_reference failed: {_exc}", file=sys.stderr)
 
     # Fallback deterministic video telemetry distillation
     dna = copy.deepcopy(DEFAULT_STYLE_DNA_PRESETS["dviet_manifesto_v9"])
@@ -617,8 +642,8 @@ def load_industry_pack(industry_ref: str | Path | dict[str, Any] | None = None) 
                 pack["audio_bgm_mood"]["allowed_sfx"] = list(prof.get("allowed_sfx") or [])
                 pack["audio_bgm_mood"]["banned_sfx"] = list(prof.get("banned_sfx") or [])
                 return pack
-        except Exception:
-            pass
+        except _optional_stage_errors() as _exc:
+            print(f"[warn] industry pack from profile failed: {_exc}", file=sys.stderr)
 
     return copy.deepcopy(_FALLBACK_INDUSTRY_PACK)
 
@@ -840,8 +865,8 @@ def discover_broll_clips(broll_dir: Path | str | None) -> list[dict[str, Any]]:
                     tags = [str(t) for t in (sc.get("tags") or sc.get("keywords") or [])]
                     desc = str(sc.get("description") or "")
                     meta_text += " " + " ".join(tags) + " " + desc
-                except Exception:
-                    pass
+                except (OSError, ValueError, AttributeError, TypeError) as _exc:
+                    print(f"[warn] b-roll sidecar JSON unreadable: {_exc}", file=sys.stderr)
             clips.append(
                 {
                     "path": str(p.resolve()),
@@ -1071,8 +1096,8 @@ def match_semantic_3d_asset_v95(
                     if used.get(cand, 0) < 2:
                         used[cand] = used.get(cand, 0) + 1
                         return cand
-            except Exception:
-                pass
+            except _optional_stage_errors() as _exc:
+                print(f"[warn] industry-aware SFX/style pick failed: {_exc}", file=sys.stderr)
 
     toks = set(accentless_tokens(text_vi))
     best_id = _INDUSTRY_DEFAULT_3D_ASSET.get(str(industry_id), valid_ids[0])
@@ -1195,6 +1220,9 @@ def _auto_transcribe_whisper_vi(video_path: Path, work_dir: Path) -> list[dict[s
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=_RUN_TIMEOUT_S,
         check=False,
     )
     if proc.returncode != 0 or not wav_16k.is_file():
@@ -1383,8 +1411,8 @@ def _run_v95_roughcut(
                             "voice_retention_ratio": round(retention, 4),
                         },
                     )
-        except Exception:
-            pass
+        except _optional_stage_errors() as _exc:
+            print(f"[warn] auto-roughcut manifest step failed: {_exc}", file=sys.stderr)
 
     if is_already_roughcut or mode == "strict_silence_only":
         return (
@@ -1424,8 +1452,8 @@ def _run_v95_roughcut(
                         "voice_retention_ratio": round(min(1.0, kept_n / max(1, total_words)), 4),
                     },
                 )
-        except Exception:
-            pass
+        except _optional_stage_errors() as _exc:
+            print(f"[warn] auto-roughcut manifest step failed: {_exc}", file=sys.stderr)
 
     return (
         src_video,
@@ -1473,8 +1501,8 @@ def _extract_subject_track_v95(
                 td.setdefault("active", True)
                 td.setdefault("engine", "subject_motion_tracker_v95")
                 return td
-        except Exception:
-            pass
+        except _optional_stage_errors() as _exc:
+            print(f"[warn] subject motion tracker failed: {_exc}", file=sys.stderr)
 
     # Built-in lightweight OpenCV subject tracker fallback (5 Hz spring-smoothed)
     dur_s = _probe_video_duration_sec(video_path)
@@ -1575,8 +1603,8 @@ def _slice_track_samples_v95(
             res = smt.slice_beat_track_samples(track_data, float(start_s), float(end_s))
             if isinstance(res, list) and res:
                 return res
-        except Exception:
-            pass
+        except _optional_stage_errors() as _exc:
+            print(f"[warn] slice_beat_track_samples failed: {_exc}", file=sys.stderr)
     samples = track_data.get("samples") or []
     out: list[dict[str, Any]] = []
     for s in samples:
@@ -1615,8 +1643,8 @@ def _build_fcproj_pos_keyframes_v95(
             )
             if isinstance(kfs, list) and len(kfs) >= 2:
                 return kfs
-        except Exception:
-            pass
+        except _optional_stage_errors() as _exc:
+            print(f"[warn] subject motion keyframes failed: {_exc}", file=sys.stderr)
 
     dur = max(0.3, float(end_s) - float(start_s))
     n_k = max(3, int(round(dur * max(1.0, hz))) + 1)
@@ -2302,7 +2330,7 @@ def apply_industry_color_grade(
         "-1",
         str(out_mp4),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=_RUN_TIMEOUT_S)
     if proc.returncode != 0:
         raise RuntimeError(f"apply_industry_color_grade ffmpeg failed: {proc.stderr.strip()}")
     return out_mp4
@@ -2391,13 +2419,13 @@ def _apply_optional_clean_wall(
             if proc.stdin is not None:
                 try:
                     proc.stdin.close()
-                except Exception:
-                    pass
-            proc.wait(timeout=180)
+                except (OSError, ValueError) as _exc:
+                    print(f"[warn] clean-wall ffmpeg stdin close failed: {_exc}", file=sys.stderr)
+            _wait_or_kill(proc, 180)
         if proc.returncode == 0 and out_mp4.is_file() and out_mp4.stat().st_size > 4096:
             return out_mp4
-    except Exception:
-        pass
+    except _optional_stage_errors() as _exc:
+        print(f"[warn] optional clean-wall pass failed, using input video: {_exc}", file=sys.stderr)
     return in_mp4
 
 
@@ -2780,8 +2808,8 @@ def _build_v95_kinetic_plate_html(
                     )
                     if isinstance(html, str) and "window.__setFrame" in html:
                         return nfc(html)
-                except Exception:
-                    pass
+                except _optional_stage_errors() as _exc:
+                    print(f"[warn] kinetic template HTML build failed: {_exc}", file=sys.stderr)
 
     return _build_v95_builtin_kinetic_html(tpl, beat, width, height, fps=fps)
 
@@ -2893,8 +2921,8 @@ def _build_3d_icon_companion_html(
                 )
             if isinstance(html, str) and "window.__setFrame" in html:
                 return nfc(html)
-        except Exception:
-            pass
+        except _optional_stage_errors() as _exc:
+            print(f"[warn] kinetic keyword HTML build failed: {_exc}", file=sys.stderr)
 
     # Clean procedural geometric 3D badge fallback
     pad = int(round(icon_size * 0.12))
@@ -2994,7 +3022,7 @@ def _render_broll_pip_card_mov(
         "-an", "-map_metadata", "-1",
         str(out_mov),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=_RUN_TIMEOUT_S)
     if proc.returncode == 0 and out_mov.is_file() and out_mov.stat().st_size > 1024:
         return out_mov
     return None
@@ -3175,9 +3203,9 @@ def _generate_u2netp_zdepth_matte_mov(
         if ff_proc.stdin is not None:
             try:
                 ff_proc.stdin.close()
-            except Exception:
-                pass
-        ff_proc.wait(timeout=120)
+            except (OSError, ValueError) as _exc:
+                print(f"[warn] matte ffmpeg stdin close failed: {_exc}", file=sys.stderr)
+        _wait_or_kill(ff_proc, 120)
 
     if ff_proc.returncode == 0 and out_mov.is_file() and out_mov.stat().st_size > 0:
         return out_mov
@@ -3339,6 +3367,9 @@ def _mix_audio_to_style_dna(
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=_RUN_TIMEOUT_S,
         check=False,
     )
     has_voice = ff_voice.returncode == 0 and raw_voice_wav.is_file() and raw_voice_wav.stat().st_size > 128
@@ -3394,8 +3425,8 @@ def _mix_audio_to_style_dna(
                 if isinstance(c, dict)
             )
             return master_wav, {"voice": stem_voice, "bgm": stem_bgm, "sfx": stem_sfx}, mix_stats
-        except Exception:
-            pass
+        except _optional_stage_errors() as _exc:
+            print(f"[warn] procedural audio mix failed, using fallback mix: {_exc}", file=sys.stderr)
 
     # Fallback deterministic numpy 48kHz audio synthesis (real subtle chime/whoosh SFX — never silent!)
     sr = 48000
@@ -3410,6 +3441,7 @@ def _mix_audio_to_style_dna(
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{dur_s:.3f}", "-c:a", "pcm_s24le", str(stem_voice)],
             check=True,
+            timeout=_RUN_TIMEOUT_S,
         )
 
     # Synthesize warm subtle pad BGM + real gentle causal SFX cues clamped <= dur_s - 0.05s
@@ -3440,6 +3472,7 @@ def _mix_audio_to_style_dna(
             ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "48000", "-ac", "2", "-i", "-", "-c:a", "pcm_s24le", str(out_p)],
             input=raw_s16.tobytes(),
             check=True,
+            timeout=_RUN_TIMEOUT_S,
         )
 
     subprocess.run(
@@ -3451,6 +3484,7 @@ def _mix_audio_to_style_dna(
             str(master_wav),
         ],
         check=True,
+        timeout=_RUN_TIMEOUT_S,
     )
     return master_wav, {"voice": stem_voice, "bgm": stem_bgm, "sfx": stem_sfx}, {
         "sfx_placed_count": len(cues_fb),
@@ -3568,7 +3602,7 @@ def _composite_master_v90_mp4(
             ]
         )
 
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=_RUN_TIMEOUT_S)
     if proc.returncode != 0:
         raise RuntimeError(f"Master v9.5 FFmpeg composite failed: {proc.stderr.strip()}")
     return out_mp4
@@ -3608,6 +3642,9 @@ def _generate_qa_16frames_contact_sheet(
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=_RUN_TIMEOUT_S,
         check=False,
     )
     if proc.returncode == 0 and out_jpg.is_file() and out_jpg.stat().st_size > 1024:
@@ -4158,8 +4195,8 @@ def _evaluate_style_match_critic(
                     out.setdefault("passed", bool(res.get("pass_all", overall >= 86.0)))
                     out.setdefault("directives", list(res.get("repair_directives") or res.get("directives") or []))
                     return out
-            except Exception:
-                pass
+            except _optional_stage_errors() as _exc:
+                print(f"[warn] style_match_critic failed, using fallback score: {_exc}", file=sys.stderr)
 
     # Built-in deterministic v9.5 Style-Match & Compliance Critic
     score = 100.0
@@ -4221,14 +4258,17 @@ def _probe_video_duration_sec(video_path: Path) -> float:
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=_PROBE_TIMEOUT_S,
         check=False,
     )
     try:
         val = float(proc.stdout.strip())
         if math.isfinite(val) and val > 0:
             return val
-    except Exception:
-        pass
+    except ValueError as _exc:
+        print(f"[warn] ffprobe duration unparsable, using 6.0 s: {_exc}", file=sys.stderr)
     return 6.0
 
 
@@ -4260,6 +4300,7 @@ def _resolve_input_video(input_path: Path, work_dir: Path) -> Path:
                 str(merged),
             ],
             check=True,
+            timeout=_RUN_TIMEOUT_S,
         )
         return merged
     raise FileNotFoundError(f"Input path does not exist: {input_path}")
@@ -4312,6 +4353,9 @@ def _render_lane_b_batch(
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=_RUN_TIMEOUT_S,
         check=False,
     )
     if proc.returncode != 0:
@@ -4965,6 +5009,7 @@ def _make_synthetic_test_clip(out_mp4: Path, *, duration_s: float = 6.0, fps: in
             str(out_mp4),
         ],
         check=True,
+        timeout=_RUN_TIMEOUT_S,
     )
     return out_mp4
 

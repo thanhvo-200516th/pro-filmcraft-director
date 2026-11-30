@@ -3,7 +3,7 @@
 Comprehensive Verification Suite for `pro-filmcraft-director` v9.5.0.
 Verifies:
   1. Zero hardcoded machine-specific user paths across the ENTIRE skill repo + py_compile on every .py
-  2. Progressive Disclosure v9.5.0 docs, `references/24_v95_...md`, executable `scripts/run_director.sh`,
+  2. Progressive Disclosure v9.5.0 docs, `references/35_v95_...md`, executable `scripts/run_director.sh`,
      vendored `data/yunet.onnx` & `scripts/vendor/fc_build_fast.py`
   3. 7 Style-DNA Cartridges (`vuotaiai_kinetic_hud` + `xuanart_motion_glass` + 5 existing)
      & 10 Primary Non-SaaS Industry Packs (`saas_tech` marked `opt_in_only: true`)
@@ -60,8 +60,8 @@ def test_01_zero_hardcoded_paths_and_vendored_self_containment() -> None:
 def test_02_docs_dna_and_10_non_saas_primary_packs() -> None:
     skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
     readme_md = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
-    ref24 = SKILL_ROOT / "references" / "24_v95_subject_tracked_kinetic_and_zero_voice_loss.md"
-    assert ref24.is_file(), "Missing Reference 24"
+    ref24 = SKILL_ROOT / "references" / "35_v95_subject_tracked_kinetic_and_zero_voice_loss.md"
+    assert ref24.is_file(), "Missing Reference 35"
     assert ("v9.5.0" in skill_md or "v10.0.0" in skill_md), "Missing v9.5.0/v10.0.0 in SKILL.md"
     assert ("v9.5.0" in readme_md or "v10.0.0" in readme_md), "Missing v9.5.0/v10.0.0 in README.md"
     for tok in ("run_director.sh", "subject_motion_tracker.py", "kinetic_motion_v95.py", "strict_silence_only", "9:16"):

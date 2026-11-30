@@ -19,34 +19,35 @@ import sys
 from pathlib import Path
 
 
+_TOOLS_REL = Path("scripts") / "apps" / "craft-handoff" / "tools"
+
+
 def _add_fc_build_search_paths() -> None:
-    """Resolve `fc_build.py` portably without hardcoded machine-specific paths."""
-    candidates: list[Path] = [Path(__file__).resolve().parent]
-    env_tools = os.environ.get("CRAFT_HANDOFF_TOOLS_DIR", "").strip()
-    if env_tools:
-        candidates.append(Path(env_tools).expanduser())
-    env_opa = os.environ.get("OPA_VIDEO_STUDIO_DIR", "").strip()
-    if env_opa:
-        candidates.append(Path(env_opa).expanduser() / "scripts" / "apps" / "craft-handoff" / "tools")
-    home = Path.home()
-    candidates.extend(
-        [
-            home / ".gemini" / "config" / "skills" / "craft-handoff" / "tools",
-            home / ".claude" / "skills" / "craft-handoff" / "tools",
-            home / ".agents" / "skills" / "craft-handoff" / "tools",
-            home / ".gemini" / "config" / "skills" / "opa-video-studio" / "scripts" / "apps" / "craft-handoff" / "tools",
-            home / ".claude" / "skills" / "opa-video-studio" / "scripts" / "apps" / "craft-handoff" / "tools",
-            home / ".agents" / "skills" / "opa-video-studio" / "scripts" / "apps" / "craft-handoff" / "tools",
-        ]
-    )
+    """Put the folder holding `fc_build.py` on sys.path (no machine-specific or home-folder paths).
+
+    Order: env `CRAFT_HANDOFF_TOOLS_DIR` (the tools folder itself), env `PFD_OVS_DIR` / `OPA_VIDEO_STUDIO_DIR` (an
+    opa-video-studio root: `<root>/scripts/apps/craft-handoff/tools`), then skill-relative only: this folder and the vendored
+    `ovs_core/scripts/apps/craft-handoff/tools`. Nothing found -> ImportError naming every folder tried."""
+    here = Path(__file__).resolve().parent
+    candidates: list[Path] = []
+    env_dirs = [("CRAFT_HANDOFF_TOOLS_DIR", Path())] + [(n, _TOOLS_REL) for n in ("PFD_OVS_DIR", "OPA_VIDEO_STUDIO_DIR")]
+    for env_name, rel in env_dirs:
+        raw = os.environ.get(env_name, "").strip()
+        if not raw:
+            continue
+        cand = Path(raw).expanduser() / rel
+        if (cand / "fc_build.py").is_file():
+            candidates.append(cand)
+        else:
+            print(f"fc_build_fast: WARNING: {env_name}={raw} has no {cand / 'fc_build.py'}; ignored", file=sys.stderr)
+    candidates.extend([here, here / "ovs_core" / _TOOLS_REL])
     for cand in candidates:
-        if (cand / "fc_build.py").is_file() and str(cand) not in sys.path:
-            sys.path.insert(0, str(cand))
+        if (cand / "fc_build.py").is_file():
+            if str(cand) not in sys.path:
+                sys.path.insert(0, str(cand))
             return
-    # Always ensure sibling dir is on sys.path as final fallback
-    here = str(Path(__file__).resolve().parent)
-    if here not in sys.path:
-        sys.path.insert(0, here)
+    tried = ", ".join(str(c) for c in candidates)
+    raise ImportError(f"fc_build_fast: fc_build.py not found (tried {tried}); set CRAFT_HANDOFF_TOOLS_DIR or PFD_OVS_DIR")
 
 
 _add_fc_build_search_paths()
