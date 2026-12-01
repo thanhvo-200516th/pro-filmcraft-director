@@ -218,6 +218,70 @@ def test_aroll_content_thresholds_not_loosened() -> None:
     print("[PASS] AROLL_VOICE_NCC_MIN >= 0.85, AROLL_FRAME_SSIM_MIN >= 0.5, AROLL_FRAME_SAMPLES >= 5")
 
 
+PAPER = ((0.5, 1.2),)     # white-card scene over the master's 2nd and 3rd sample times (0.6 s, 1.0 s of 0.2 / 0.6 / 1.0 / 1.4 / 1.8 s)
+
+
+def test_aroll_binding_survives_white_card_scenes() -> None:
+    """Positive control (demo REJECT R9a: 2 of 5 samples fell on white polarity-flip scenes, SSIM 0.10 / 0.09 although the master is
+    made from that A-roll). The white-card frames are not samples: two informative times of the pool replace them, so the master
+    VERIFIES. Mutation-kill: with the paper test disabled the same master is REJECTED by R9a alone (the exclusion is the layer that
+    passes it, not a loosened SSIM); a master that is paper in 3 of 5 sample times still gets 5 informative samples."""
+    master, work, aroll = ta.build("pap_ok", paper=PAPER)
+    assert _verdict_with(master, work, aroll) == (0, set()), _gate(master, work, aroll)[1].get("findings")
+    with _harness.patched("scripts/tools/delivery_checks.py::_is_paper", lambda g: False):
+        code, rules = _verdict_with(master, work, aroll)
+        assert code == 1 and rules == {"R9a.audio_binding"}, ("paper test disabled: the demo failure must come back", code, rules)
+    got = dc._informative_samples(type("C", (), {"sample_frames": lambda self, idx, half=True: {
+        i: (__import__("numpy").full((96, 54, 3), 246, "uint8") if 30 <= i < 100 else ta.pattern(i, "a")[::20, ::20][:96, :54, None].repeat(3, 2))
+        for i in idx}})(), 2.0)
+    assert len(got) == dc.AROLL_FRAME_SAMPLES and all(not (0.5 <= t < 1.2) for t, _ in got), [t for t, _ in got]
+    print("[PASS] R9a: a master with white-card scenes at 2 of 5 sample times is VERIFIED (paper frames replaced from other times); "
+          "with the paper test disabled it is REJECTED")
+
+
+def test_aroll_paper_frames_do_not_hide_another_picture() -> None:
+    """Negative controls: white-card scenes never excuse another A-roll. An unrelated black clip named as the A-roll, another
+    picture with the master's voice, and the master's picture over another voice all still REJECT when the master has white-card
+    scenes. Mutation-kill: with no replacement pool (AROLL_SAMPLE_POOL = 5, the paper frames are merely dropped) the other-picture
+    master falls to 'voice only' and PASSES, so the pool is the layer that rejects it; a master that is paper nearly everywhere
+    is bound by its voice alone, reported as an advisory finding, and rejected when the voice is not the A-roll's."""
+    bm, bw, black = ta.build("pap_black", paper=PAPER, mode="black")
+    code, rules = _verdict_with(bm, bw, black)
+    assert code == 1 and rules == {"R9a.audio_binding"}, ("black A-roll", code, rules)
+    ov_m, ov_w, ov_a = ta.build("pap_otherv", paper=PAPER, mode="other_video")
+    code, rules = _verdict_with(ov_m, ov_w, ov_a)
+    assert code == 1 and rules == {"R9a.audio_binding"}, ("another picture, same voice", code, rules)
+    doc = _gate(ov_m, ov_w, ov_a)[1]
+    assert f"{dc.AROLL_FRAME_SAMPLES} of {dc.AROLL_FRAME_SAMPLES} master frames" in " ".join(f["detail"] for f in doc["findings"]), doc["findings"]
+    with _harness.patched("scripts/tools/delivery_checks.py::AROLL_SAMPLE_POOL", dc.AROLL_FRAME_SAMPLES):
+        assert _verdict_with(ov_m, ov_w, ov_a) == (0, set()), "no replacement pool: the other picture must pass (the pool is the layer)"
+    oa_m, oa_w, oa = ta.build("pap_othera", paper=PAPER, mode="other_audio", aroll_seed=99)
+    code, rules = _verdict_with(oa_m, oa_w, oa)
+    assert code == 1 and rules == {"R9a.audio_binding"}, ("same picture, another voice", code, rules)
+    am, aw, aa = ta.build("pap_all", paper=((0.1, 2.0),))
+    code, doc = _gate(am, aw, aa)
+    adv = [f for f in doc["findings"] if f["rule"] == "R9a.audio_binding" and f["severity"] == "advisory"]
+    assert code == 0 and len(adv) == 1 and "voice (NCC) alone" in adv[0]["detail"], (code, doc["findings"])
+    am2, aw2, aa2 = ta.build("pap_all_av", paper=((0.1, 2.0),), mode="other_audio", aroll_seed=99)
+    assert _verdict_with(am2, aw2, aa2) == (1, {"R9a.audio_binding"}), "paper everywhere does not excuse another voice"
+    print("[PASS] R9a: black clip / other picture / other voice still REJECT with white-card scenes; no pool -> the other picture "
+          "passes (mutation-kill); an all-paper master is voice-bound with an advisory finding")
+
+
+def test_aroll_paper_measure_not_loosened() -> None:
+    """The paper measure is a threshold: a frame is paper only when most of it is bright; an A-roll frame (dark studio, or a person
+    on a bright wall) is never paper, and a frame is not excused by a few bright pixels."""
+    import numpy as np
+    assert dc.AROLL_PAPER_LUMA >= 180 and dc.AROLL_PAPER_SHARE >= 0.6 and dc.AROLL_SAMPLE_POOL >= 3 * dc.AROLL_FRAME_SAMPLES, \
+        (dc.AROLL_PAPER_LUMA, dc.AROLL_PAPER_SHARE, dc.AROLL_SAMPLE_POOL)
+    card = ta.paper_card()[::20, ::20]
+    assert dc._is_paper(card), "the white-card scene of the compiler is paper"
+    wall = np.full((96, 54), 215, np.uint8)
+    wall[20:90, 10:44] = 60                                  # a person covering ~40 % of a bright wall
+    assert not dc._is_paper(wall) and not dc._is_paper(np.full((96, 54), 20, np.uint8)) and not dc._is_paper(ta.pattern(0, "a")[::20, ::20])
+    print("[PASS] R9a paper measure: the white card is paper; a person on a bright wall, a dark studio and a black frame are not")
+
+
 def test_aroll_arg_must_be_the_compile_input() -> None:
     """The A-roll the caller names must be what the compile used: its own post-roughcut A-roll or the raw input; a recompiled
     summary pointing at another file fails the sha256 chain."""

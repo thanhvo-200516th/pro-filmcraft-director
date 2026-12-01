@@ -1,218 +1,368 @@
 # Pro FilmCraft Director (`pro-filmcraft-director` · v10.0.0)
 
-Bộ Skill Đạo diễn & Biên dịch Hậu kỳ Video Dọc `9:16` (`1080×1920 @ 60fps`, hỗ trợ `16:9` opt-in khi có yêu cầu rõ) **Dual-Power Architecture** cho đa ngành phi-SaaS: hợp nhất trọn vẹn **Động cơ Composable 1-Lệnh (`v9.0`–`v9.5`)** và **Động cơ Universal Cinema Look S / Look D & TikTok L-Safe-Zone (`v8.0`–`v8.1`)** để xuất song song **MP4 master 60fps (`-14.0 LUFS`, `<= -1.2 dBTP`, xóa metadata)** và **Project FilmCraft gốc (`.fcproj`) chỉnh sửa trực tiếp trên timeline**.
+Skill dựng video dọc `9:16` (`1080×1920 @ 60 fps`) từ một video talking-head thô, một thư mục clip hoặc một `.fcproj` có sẵn. Skill cho ra **MP4 master** và **`.fcproj` chỉnh sửa được** trong FilmCraft, với chữ động tiếng Việt đúng nguyên văn, B-roll, SFX và âm thanh chuẩn `-14 LUFS`.
 
-- **Bàn giao kép Look S / v10.0 (Option A1 Full-Head Cards · Option A2 `squircle` PiP · Option B Bottom-Flush Cutout):** dựng **MP4 master** kèm **`.fcproj`** chuẩn profile âm thanh `studio_14` theo công thức [`references/24_studio_look_recipe.md`](references/24_studio_look_recipe.md) và bản lưu trữ toàn văn [`references/31_v81_universal_cinema_and_look_s_manual.md`](references/31_v81_universal_cinema_and_look_s_manual.md). Quy tắc bàn giao (Rule A1) nằm tại `SKILL.md` mục 3.8.1. Bàn giao master **chỉ** qua `scripts/tools/master_gate.py --publish <thư mục>` (compile VERIFIED một mình không phải là bàn giao); mọi luật, ngưỡng và cờ miễn trừ nằm trong [`presets/rules_ledger.json`](presets/rules_ledger.json), công thức Look S 13 bước trong [`presets/recipe_look_s.json`](presets/recipe_look_s.json) (sinh khối `SKILL.md` mục 3.5).
+Điểm khác biệt của bản này là **hệ luật "không mắc lại lần nào"**: mọi lỗi từng gặp đều là một luật trong sổ luật, được đo trên **video master đã dựng** (không đo kế hoạch hay bản nền) và có ca thử cố tình vi phạm trong bộ test.
 
----
+![Năm khung mẫu của master demo Look S: hook B-roll kèm PiP, thẻ trên giấy sáng, neon trên nền đen, số lớn trên đầu, B-roll PiP](docs/assets/demo_v11_look_s_frames.jpg)
 
-## 0. Điểm Nổi Bật Phiên Bản `v10.0.0` (Hợp Nhất Dual-Power `v9.5.0` + `v8.1.0`)
-
-### A. Động cơ Composable Cross-Industry 1-Lệnh (`run_director.sh` · `scene_graph_compiler.py`)
-1. **Chạy 1 lệnh duy nhất trên Antigravity & Claude Code (`scripts/run_director.sh`):**
-   - Tự động nhận diện `~/.venvs/video-skills/bin/python3`, khóa mặc định `9:16`, bật `--roughcut-mode strict_silence_only` (Zero-Voice-Loss: chỉ cắt khoảng lặng thuần `>= 0.45s`, `0` từ bị cắt, tự passthrough file đã rough-cut và khớp `--script-srt` chuẩn chính tả), bật `--subject-track` và `--export-fcproj`.
-2. **7 Hộp Style-DNA (`styles/*.dna.json`) + 10 Industry Packs Phi-SaaS (`packs/industries/*.pack.json`) + `6,720` Phong Cách 5 Trục:**
-   - 7 Style-DNA: `vuotaiai_kinetic_hud`, `xuanart_motion_glass`, `vinhomes_3d_spatial`, `dviet_signature`, `podcast_amber_orbit`, `fnb_asmr_macro`, `skincare_clinical_d65` + bộ học tự động từ video mẫu [`scripts/tools/learn_from_reference.py`](scripts/tools/learn_from_reference.py).
-   - 10 ngành chính phi-SaaS (`skincare_beauty`, `fnb_culinary`, `real_estate`, `dental_medical`, `fashion_apparel`, `ecom_tactile_review`, `finance_investing`, `education_coaching`, `storytelling_vlog`, `faceless_explainer`; `saas_tech` đánh dấu `opt_in_only: true`).
-   - [`scripts/composable_primitives_engine.py`](scripts/composable_primitives_engine.py) (`7×8×5×6×4 = 6,720` tổ hợp + 8 LUT/grade ngành + Claim/CRI-100 Guard), [`scripts/lane_d_sandbox_runner.py`](scripts/lane_d_sandbox_runner.py) (hộp cát HTML5 tùy biến + cổng thăng hạng), [`scripts/tools/style_match_critic.py`](scripts/tools/style_match_critic.py) (giám khảo `0–100` + `v95_continuity_audit`).
-3. **34 Khuôn Chữ Động (`kt01..kt34`), 3-Mode Bám Chủ Thể & 18 Icon 3D Ngoại Tuyến:**
-   - [`scripts/kinetic_motion_v95.py`](scripts/kinetic_motion_v95.py) (`kt29..kt34`: char/word/sentence reveals, vòng cung đỉnh đầu `<textPath>`, Liquid-Glass 5 lớp 45°, HUD tìm khung, shape-mask entrances) + [`scripts/subject_motion_tracker.py`](scripts/subject_motion_tracker.py) (OpenCV 5.0 `YuNet` 3 chế độ `bg_planar`, `head_spring`, `hand_flank_anchors` xuất `Vec2 Bezier` `.fcproj v17`).
-   - [`scripts/assets_3d_icon_library.py`](scripts/assets_3d_icon_library.py) (18 icon 3D ngoại tuyến `kt28_3d_icon_showcase_callout`), 8 shader kim loại 3D (`kt27_luxury_metallic_3d_hero`), gói BĐS 3D (`kt23..kt26`, gồm `kt26_3d_barchart_pill_shift`), di sản `@__dviet` / `podcast_amber_orbit` (`auto_dviet_director.py`, `dviet_style_discriminator.py`), và bộ kiểm tra `134/134` dấu Việt NFC (`scripts/font_vietnamese_guard.py`).
-
-### B. Động cơ Universal Multi-Industry Cinema & Look S / Look D (`v8.1.0`)
-1. **Vùng An Toàn chữ L chuẩn TikTok (`presets/platform_safe_zones.json`):** khóa `x: 120..840, y: 360..1216` và góc trên `x: 120..960, y: 252..360` + `clamp_to_l_safe_zone()` tránh hoàn toàn thanh icon phải & caption đáy TikTok.
-2. **Typography v8.1 (`presets/typography_v81_presets.json`, `verbatim_caption_rail.py`, `cinema_widgets_v8.py`):** 6 cặp font Việt NFC (`FP1..FP6`), 8 bảng màu Gradient + Optical Glow (`PAL_*`, 0px viền đen), 10 chế độ Text Phụ luân phiên (`sub_01..sub_10`, `max_consecutive = 1`, phủ 100% lời thoại).
-3. **46 Vật Thể 3D Theo 17 Ngành (`presets/assets_3d_catalog.json`):** 28 prop WebGL2 Cook-Torrance PBR ngoại tuyến (`scripts/tools/local_3d_props.py`) + 18 prop photoreal Google Flow (`scripts/tools/flow_3d_assets.py`) + hình khối vector động (`scripts/tools/vector_shape_plates.py`).
-4. **Look S Compositor, YuNet Tracking & Cầu Nối FilmCraft 8 Cổng:** `subject_tracker.py`, `look_s_render.py`, `fast_studio_compositor.py`, `v8_compositor_fx.py --export-fcproj`, `v8_to_craft_spec.py`, và `compile_and_verify.py` (8 cổng kiểm định `Gates 1–8` + vendored `scripts/vendor/ovs_core/`).
-
-### Chạy Nhanh `v10.0.0`
-```bash
-# 1. Luồng 1-Lệnh Composable Cross-Industry (mặc định 9:16, 0% cắt voice, bám chủ thể, xuất MP4 + .fcproj)
-bash ./scripts/run_director.sh \
-  --input <raw_or_roughcut.mp4> --out-dir <out_dir> \
-  --industry <storytelling_vlog|real_estate|skincare_beauty|fnb_culinary|dental_medical|fashion_apparel|ecom_tactile_review|finance_investing|education_coaching|faceless_explainer> \
-  --style-dna ./styles/vuotaiai_kinetic_hud.dna.json \
-  [--script-srt <clean.srt>] [--broll-dir <dir>] [--icons-dir <dir>] [--gear master]
-
-# 2. Luồng Modular Universal Cinema v8.1 / Look S (MP4 60fps + FilmCraft .fcproj)
-PY=~/.venvs/video-skills/bin/python3
-$PY scripts/tools/subject_tracker.py --input raw.mp4 --out work/subject_track.json --sample-fps 15 --out-fps 60
-$PY scripts/tools/verbatim_caption_rail.py --words work/words_tl.json --out work/caption_rail_v81.json --style-rotate
-$PY scripts/tools/local_3d_props.py render --manifest work/props_manifest.json --out-dir work/props3d
-$PY scripts/tools/v8_compositor_fx.py --plan work/v81_edit_plan.json --out out/master_60fps.mp4 --export-fcproj out/project.fcproj --aspect 9:16 --fps 60
-```
+*Năm khung lấy từ master demo đã qua `master_gate` (1,5 s · 7,5 s · 12 s · 28,2 s · 38,2 s). Các mốc 7,5 s, 28,2 s và 38,2 s là những chỗ từng bị lỗi tương phản, số đè chữ và chữ đè viền thẻ.*
 
 ---
 
-## 1. Lịch Sử Phiên Bản (Tóm Lược)
+## Mục lục
 
-- **`v9.5.0` → `v10.0.0`:** Hợp nhất nhánh Composable Cross-Industry (`v9.0`–`v9.5`: `run_director.sh`, 7 Style-DNA, 10 non-SaaS packs, 6,720 styles, `kt01..kt34`, 18 3D icons, OpenCV 5.0 YuNet 3-mode tracker, Zero-Voice-Loss `strict_silence_only`) với nhánh Universal Cinema (`v8.0`–`v8.1`: TikTok L-Safe-Zone, Typography `FP1..FP6`/`PAL_*`/`sub_01..sub_10`, 46 PBR/Flow 3D props, Look S/Look D 8-Gate Compiler); lưu trữ toàn văn đặc tả `v8.1.0` tại [`references/31_v81_universal_cinema_and_look_s_manual.md`](references/31_v81_universal_cinema_and_look_s_manual.md).
-- **`v8.0.0` → `v8.1.0`:** Hợp nhất 4 kênh mẫu (`@tng.vinhomes8`, `@vuotaiai`, `@__dviet`, `@xuanart.visual`), Vùng An Toàn chữ L TikTok, Typography v8.1, kho 46 vật thể 3D 17 ngành (`local_3d_props.py`, `flow_3d_assets.py`), cầu nối `v8_to_craft_spec.py` + `v8_compositor_fx.py --export-fcproj`.
-- **`v7.6.0` → `v7.9.4`:** Look S (`Option A1/A2/B`, `studio_14`, [`references/24_studio_look_recipe.md`](references/24_studio_look_recipe.md)), `look_s_render.py`, `studio_recipe.py`, `motion_gate.py`, hook `0–3.4 s` tự đẩy/lia/glint + product-safe text, ngưỡng chữ `64 px`, trần flash WCAG (`<= 220` luma, `<= 3/s`), một hợp đồng lint B-roll (`presets/broll_lint_contract.json`).
-
-## 1a. Phiên Bản `v7.5.0` & Nền Tảng Cốt Lõi (Giữ Nguyên)
-
-- **Độ to TikTok & NLE ([`references/25_loudness_tiktok_vs_nle.md`](references/25_loudness_tiktok_vs_nle.md)):** `--audio-profile platform | studio_14 | tiktok_loud` (`tiktok_loud` = `-12 LUFS`, `-1.0 dBTP`, BGM dưới giọng `14 dB`; `studio_14` = `-14.0 LUFS`, `-1.2 dBTP`).
-- **Keyframes Ducking & Flicker & Control Bridge:** [`scripts/tools/duck_keyframes.py`](scripts/tools/duck_keyframes.py) (4-point ducking + vacuum `-32 dB` cách nhau `>= 20 s`), [`scripts/tools/flicker_schedule.py`](scripts/tools/flicker_schedule.py), [`scripts/tools/filmcraft_cli.py`](scripts/tools/filmcraft_cli.py) ([`references/30_filmcraft_control_bridge.md`](references/30_filmcraft_control_bridge.md)).
-- **Chuỗi Font Việt & Bảng Trung Thực A/B/C:** [`references/26_dviet_fonts.md`](references/26_dviet_fonts.md) và [`references/27_premiere_recipes_to_filmcraft.md`](references/27_premiere_recipes_to_filmcraft.md) cùng [`references/23_dviet_profile_decisions_and_backlog.md`](references/23_dviet_profile_decisions_and_backlog.md) + [`references/dviet_19/INDEX.md`](references/dviet_19/INDEX.md).
+1. [Cấu trúc thư mục và vai trò](#1-cấu-trúc-thư-mục-và-vai-trò)
+2. [Các module chính](#2-các-module-chính)
+3. [Cấu trúc dữ liệu](#3-cấu-trúc-dữ-liệu)
+4. [Quy trình end-to-end](#4-quy-trình-end-to-end)
+5. [Hệ luật và cổng cuối `master_gate`](#5-hệ-luật-và-cổng-cuối-master_gate)
+6. [Cài đặt và chạy nhanh](#6-cài-đặt-và-chạy-nhanh)
+7. [Kiểm thử](#7-kiểm-thử)
+8. [Môi trường server (container)](#8-môi-trường-server-container)
+9. [Giới hạn đã biết](#9-giới-hạn-đã-biết)
 
 ---
 
-## 2. Cấu Trúc Thư Mục
+## 1. Cấu trúc thư mục và vai trò
 
 ```text
 pro-filmcraft-director/
-├── SKILL.md                                   # Hợp đồng Progressive Disclosure v10.0.0 (< 20 KB)
-├── README.md                                  # Tổng quan Dual-Power v10.0.0, hướng dẫn cài đặt & kiểm thử
-├── install.sh                                 # Symlink ~/.gemini & ~/.claude, preflight env_status, chạy test suite
-├── requirements.txt                           # Gói Python & ghi chú hệ thống (Node >=22, Chrome, FFmpeg, FilmCraft, Xvfb)
-├── data/                                      # text_vi.json (1199 cặp glue NFC), yunet.onnx (OpenCV 5.0), Haar Cascade
-├── styles/                                    # 7 hộp Style-DNA (*.dna.json)
-├── packs/industries/                          # 10 Industry Packs phi-SaaS chính + saas_tech (opt_in_only: true)
-├── presets/                                   # 20 catalog JSON (Typography v8.1, 46 3D Assets, TikTok L-Safe-Zone, Luxury 3D...)
-├── references/                                # Tài liệu 01..36 (31 = bản lưu v8.1, 32..36 = động cơ v10; chỉ mục SKILL.md mục 2.7) + dviet_19/
-├── scripts/
-│   ├── run_director.sh                        # Điểm chạy 1-Lệnh cho Antigravity & Claude Code
-│   ├── env_status.py                          # Preflight môi trường (Node >=22, Chrome, FFmpeg, FilmCraft, Xvfb, matte, fonts)
-│   ├── web_cinema_plate_engine.mjs            # Động cơ HTML5/CSS3/SVG/WebGL2 60fps @2x (Node >=22 + Chrome CDP)
-│   ├── composable_primitives_engine.py        # 5 trục trực giao (6,720 styles) + 8 color grades + claim/CRI-100 guard
-│   ├── kinetic_motion_v95.py                  # Khuôn chữ động bám chủ thể kt29..kt34
-│   ├── subject_motion_tracker.py              # OpenCV 5.0 YuNet 3-mode tracker (bg_planar, head_spring, hand_flank_anchors)
-│   ├── assets_3d_icon_library.py              # 18 icon 3D ngoại tuyến cho 10 ngành phi-SaaS
-│   ├── luxury_typo_3d_shaders.py              # 8 shader chữ kim loại/kính 3D (kt27)
-│   ├── font_vietnamese_guard.py               # Kiểm duyệt binary cmap 134/134 dấu tiếng Việt NFC
-│   ├── auto_roughcut_vi.py                    # Cắt khoảng lặng strict_silence_only (0% cắt voice) + khớp .srt
-│   ├── lane_d_sandbox_runner.py               # Hộp cát HTML5 tùy biến + Promotion Gate
-│   ├── studio_audio_sfx_engine.py             # 20 SFX 48kHz + BGM tổng hợp + mix -14.0 LUFS
-│   ├── dviet_smooth_camera_engine.py          # Camera Bezier mượt, zoom preset, C4, radial blur, LayeredFrameCompositor
-│   ├── vendor/                                # ovs_core/ (PROVENANCE.md, rules.json) + fc_build_fast.py nội bộ
-│   └── tools/                                 # Bộ CLI đầy đủ: scene_graph_compiler, learn_from_reference, style_match_critic,
-│                                              #   auto_dviet_director, dviet_style_discriminator, v8_compositor_fx, v8_to_craft_spec,
-│                                              #   local_3d_props, flow_3d_assets, cinema_widgets_v8, verbatim_caption_rail,
-│                                              #   vector_shape_plates, subject_tracker, probe_and_align, web_plate_builder,
-│                                              #   typography_composer, visual_blocks, fast_studio_compositor, compile_and_verify,
-│                                              #   look_s_render, studio_recipe, motion_gate, dviet_text, silence_cut, speed_media,
-│                                              #   sfx_auto, qa_sync, sfx_shift, spec_from_plan, broll_from_video, filmcraft_cli,
-│                                              #   flicker_schedule, duck_keyframes, fc_export
-├── templates/edit_plan_viewer.html            # Trình duyệt xem & duyệt Edit Plan
-└── tests/                                     # 30 bộ kiểm thử tests/test_*.py (bảng ở mục 4)
+├── SKILL.md                 # Hợp đồng của skill: quy trình, luật, lệnh chuẩn (nguồn sự thật, version nằm ở đây)
+├── README.md                # Tài liệu này
+├── install.sh               # Cài đặt + chạy env_status + gắn pre-push hook
+├── requirements.txt         # Gói Python của venv video-skills
+├── scripts/                 # Mã chạy
+│   ├── run_director.sh      # Track A: chạy 1 lệnh cho cả quy trình
+│   ├── env_status.py        # Kiểm tra môi trường (Node, Chrome, ffmpeg, RVM, Whisper, font...)
+│   ├── *.py                 # Động cơ chữ động, camera, motion, 3D, SFX (xem mục 2)
+│   ├── web_cinema_plate_engine.mjs   # Chrome headless dựng plate chữ động RGBA
+│   ├── tools/               # Công cụ không trạng thái, mỗi file một việc (xem mục 2)
+│   └── vendor/ovs_core/     # Mã kế thừa (cầu nối FilmCraft, kiểm âm thanh), có PROVENANCE.md ghi sha
+├── presets/                 # Cấu hình dạng JSON: luật, ngưỡng, profile âm thanh, font, SFX, mẫu cảnh
+├── styles/                  # 7 hộp Style-DNA (*.dna.json) cho Track A
+├── packs/industries/        # 10 gói ngành phi-SaaS (*.pack.json)
+├── data/                    # Tài nguyên nhỏ: text_vi.json, bộ dò mặt YuNet/Haar
+├── references/              # 36 tài liệu tham chiếu đánh số 01..36 + ảnh minh họa
+├── templates/               # edit_plan_viewer.html (xem trước kế hoạch dựng)
+├── docs/                    # Tiến độ skill và ảnh minh họa
+│   └── assets/              # Ảnh nhẹ nhúng trong README
+└── tests/                   # Bộ kiểm thử có harness riêng (không dùng pytest)
 ```
 
----
-
-## 3. Yêu Cầu Môi Trường, Cài Đặt & Kiểm Thử
-
-- **Yêu cầu:** Python 3.10+ (`~/.venvs/video-skills`), Node.js `>= 22`, Chrome/Chromium headless, FFmpeg/ffprobe `6.1+` (`libx264`, `prores_ks`, `qtrle`), FilmCraft `>= 0.13.0` + Xvfb, matte `u2netp` (`~/.rembg/models/u2netp/u2netp.onnx`), font Việt NFC (`Be Vietnam Pro`, `Playfair Display`). Kiểm bằng `python3 scripts/env_status.py [--json] [--strict]` (`--strict` thoát `1` khi thiếu mục bắt buộc). Biến môi trường: mục 3.1.
-
-```bash
-# Cài đặt symlink, preflight env_status, hook pre-push (core.hooksPath = .githooks) & chạy tests/run_all.py --release
-bash ./install.sh
-
-# Chạy nhanh: tests/run_all.py --fast (mọi bộ trừ legibility / perf / recipe dry-run)
-bash ./install.sh --fast
-
-# Chạy thủ công từng bộ test
-~/.venvs/video-skills/bin/python3 tests/test_dviet_docs.py
-~/.venvs/video-skills/bin/python3 tests/test_skill_v80.py
-~/.venvs/video-skills/bin/python3 tests/test_skill_v90.py
-~/.venvs/video-skills/bin/python3 tests/test_skill_v95.py
-```
-
-### 3.1 Biến môi trường
-
-Kiểm bằng grep `os.environ` / `os.getenv` / `process.env` trong `scripts/` và `install.sh` (cột "Đọc ở").
-
-| Biến | Tác dụng | Đọc ở |
-|---|---|---|
-| `PFD_FONT_DIR` | thư mục font ưu tiên | `web_plate_builder.py`, `fast_studio_compositor.py`, `typography_composer.py`, `visual_blocks.py`, `dviet_motion_canvas_engine.py` |
-| `PFD_CACHE_DIR` | gốc cache của skill (cache âm học SFX, bản sao lưu `.fcproj`), mặc định `~/.cache/pro-filmcraft-director` | `probe_and_align.py`, `compile_and_verify.py` |
-| `CHROME_BIN` | đường dẫn Chrome / Chromium | `web_cinema_plate_engine.mjs`, `install.sh` |
-| `NODE_BIN` | đường dẫn Node `>= 22` | `web_plate_builder.py` |
-| `FFMPEG_BIN` | đường dẫn ffmpeg | `web_cinema_plate_engine.mjs`, `web_plate_builder.py`, `studio_audio_sfx_engine.py`, `dviet_style_discriminator.py` |
-| `FFPROBE_BIN` | đường dẫn ffprobe | `dviet_style_discriminator.py` |
-| `PFD_MATTE_MODEL` | file `.onnx` của matte người | `env_status.py`, `fast_studio_compositor.py`, `v8_compositor_fx.py`, `install.sh` |
-| `U2NETP_ONNX_PATH` | đường dẫn `u2netp.onnx` | `fast_studio_compositor.py`, `v8_compositor_fx.py` |
-| `PFD_RVM_PYTHON`, `PFD_RVM_DIR`, `PFD_RVM_CHECKPOINT` | Python, thư mục `RobustVideoMatting` và checkpoint của một bản RVM cài ngoài (mặc định `~/.venvs/rvm/bin/python`, `~/.local/share/video-ai/RobustVideoMatting`, `rvm_mobilenetv3.pth`); thiếu thì lùi về `u2netp` / GrabCut. Skill **không** kèm RVM | `v8_compositor_fx.py` |
-| `PFD_LOOK_S_POPOUT` | `1` bật thẻ pop-out thay thẻ bo góc mặc định | `fast_studio_compositor.py` |
-| `PFD_GLOW_SCALE` | hệ số quầng sáng chữ của plate | `web_plate_builder.py` |
-| `PFD_CHROME_WORKERS` | số worker Chrome khi dựng plate | `web_plate_builder.py` |
-| `PFD_ENGINE_TIMEOUT_S` | timeout (giây, tối thiểu 10) của một lượt động cơ plate Node/Chrome | `web_plate_builder.py` |
-| `PFD_WHISPER_THREADS` | số luồng faster-whisper | `probe_and_align.py` |
-| `PFD_DECODE_TIMEOUT_S` | timeout một lần giải mã ffmpeg 16 kHz (mặc định `900`) | `probe_and_align.py` |
-| `PFD_PROBE_TIMEOUT_S` | timeout ASR video thô dài (mặc định `3600`) | `broll_from_video.py` |
-| `TRANSCRIPT_MS_JSON` | transcript theo ms cho lịch chữ | `typography_composer.py` |
-| `PFD_OVS_DIR` | thư mục `ovs_core` thay bản vendor | `compile_and_verify.py`, `fc_export.py`, `filmcraft_cli.py`, `env_status.py`, `scripts/vendor/fc_build_fast.py` |
-| `OPA_VIDEO_STUDIO_DIR` | tên cũ của `PFD_OVS_DIR` (thư mục skill `opa-video-studio`) | `compile_and_verify.py`, `scripts/vendor/fc_build_fast.py` |
-| `CRAFT_HANDOFF_TOOLS_DIR` | thư mục chứa `fc_build.py` thay bản vendor | `scripts/vendor/fc_build_fast.py` |
-| `CRAFT_BIN_DIR` | thư mục chứa binary `filmcraft` (mặc định `~/.local/bin`) | `env_status.py`, `compile_and_verify.py`, `filmcraft_cli.py`, `v8_compositor_fx.py`, `craftctl.py` / `fc_export.py` (vendor), `install.sh` |
-| `CRAFT_DISPLAY` | màn hình X cho FilmCraft (mặc định `:93`) | `env_status.py`, `filmcraft_cli.py`, `compile_and_verify.py`, `v8_compositor_fx.py`, `craftctl.py` / `fc_export.py` (vendor) |
-| `CRAFT_X_SERVER` | X server sẽ khởi động (`Xvfb` / `Xephyr`; mặc định Xephyr nếu có, không thì Xvfb) | `filmcraft_cli.py`, `craftctl.py` (vendor) |
-| `CRAFT_START_WAIT_S` | số giây chờ FilmCraft khởi động xong (mặc định `60`) | `craftctl.py` (vendor) |
-| `FILMCRAFT_VENV_PYTHON` | Python của venv FilmCraft / skill | `compile_and_verify.py`, `run_director.sh`, `install.sh` |
-| `PFD_VENV` | venv (hoặc file python) dự phòng khi không có `FILMCRAFT_VENV_PYTHON` | `compile_and_verify.py` |
-| `PFD_VENV_PYTHON` | Python cho subprocess của động cơ canvas / visual blocks | `dviet_motion_canvas_engine.py`, `visual_blocks.py` |
-| `PRO_FILMCRAFT_SFX_CACHE` | thư mục cache SFX thủ tục (mặc định `~/.cache/pro-filmcraft-director/sfx_v80`) | `studio_audio_sfx_engine.py` |
-| `PRO_FILMCRAFT_POLICY_PRIORS` | file `.jsonl` lưu policy prior của `@__dviet` (mặc định `~/.cache/pro-filmcraft-director/dviet_policy_priors.jsonl`) | `auto_dviet_director.py` |
-| `HF_HOME`, `HF_HUB_CACHE` | cache model Hugging Face (model whisper mặc định `small`; `HF_HUB_CACHE` được ưu tiên) | `env_status.py` (faster-whisper cũng đọc) |
-
-```bash
-# 1. Clone kho mã nguồn về thư mục skills của Antigravity / Claude
-git clone https://github.com/thanhvo-200516th/pro-filmcraft-director.git \
-  ~/.gemini/config/skills/pro-filmcraft-director
-
-# 2. Cài đặt môi trường Python
-python3 -m venv ~/.venvs/video-skills
-~/.venvs/video-skills/bin/pip install -r ~/.gemini/config/skills/pro-filmcraft-director/requirements.txt
-
-# 3. Chạy script liên kết, preflight (env_status) & kiểm tra tự động
-bash ~/.gemini/config/skills/pro-filmcraft-director/install.sh
-```
-
----
-
-## 4. Kiểm Thử Tự Động
-
-```bash
-~/.venvs/video-skills/bin/python3 tests/run_all.py --fast      # test_rules_ledger.py trước, rồi mọi tests/test_*.py (timeout từng file), ghi tests/.run_log.json
-~/.venvs/video-skills/bin/python3 tests/run_all.py --release   # thêm legibility / perf / recipe dry-run; thiếu FilmCraft, Chrome hoặc $PFD_RVM_MODEL là FAIL
-~/.venvs/video-skills/bin/python3 scripts/tools/web_plate_builder.py --self-test
-~/.venvs/video-skills/bin/python3 scripts/dviet_smooth_camera_engine.py --self-test
-```
-
-| Bộ test | Kiểm |
+| Thư mục | Vai trò |
 |---|---|
-| `test_rules_ledger.py` | (chạy đầu tiên) sổ luật `presets/rules_ledger.json`: schema, `report` / `verdict` / waiver, M1 mọi luật có cưỡng chế + đối chứng âm / dương, M3 cờ miễn trừ đã phân loại và không biến môi trường nào tắt luật, M4 điểm vào tới `master_gate`, M5 ngưỡng = hằng gốc, M6 không đối chứng nào bỏ qua, M7 runner / hook / `install.sh` |
-| `test_hygiene_ratchet.py` | R6: số lỗi vệ sinh (timeout, encoding, `except: pass`, `open()` không encoding) mỗi file chỉ được giảm so với `tests/hygiene_baseline.json`; file sửa sau mốc phải bằng 0 |
-| `test_doc_invariants.py` | R7a cấu trúc `SKILL.md` (đánh số, tham chiếu chéo, tài liệu `01..36`, link, mô tả `<= 1024`), R7b phiên bản = `metadata.version`, R7c mọi cờ trong lệnh tài liệu có trong `--help`, R7d khối 3.5 sinh từ `recipe_look_s.json`, M4 câu chữ bàn giao |
-| `test_recipe_dryrun.py` | (chỉ `--release`) mọi bước của `recipe_look_s.json` chạy được như đã viết |
-| `test_harness.py` | bộ chạy nội bộ `tests/_harness.py` (pytest không được cài) |
-| `test_skill_v73.py` | nền: cú pháp, đường dẫn di động, `>= 11` preset, tiền tố tài liệu duy nhất và đúng `01..36`, hàm lõi compositor, VoiceSyncGuard (không gắn phiên bản, `>= 7.6.0`) |
-| `test_dviet_docs.py` | chỉ mục 17 video, nhãn phiên bản (đọc từ `SKILL.md`), link của `SKILL.md`, cấu trúc mục 3.1 / 3.5 / 3.8.1 / 4.3, token, preset, `dviet_text`, layout, zoom |
-| `test_studio_recipe.py` | `studio_recipe` (+ hook 0-5 s, max hold, reset mỗi 5 s, nguồn B-roll, chữ-giọng, vùng an toàn, cỡ chữ, sàn chuyển động), preset, `studio_14` |
-| `test_skill_v76_fixes.py` | hồi quy v7.6: rò chữ demo kt05/kt06, tràn kt05, `--words` dạng probe doc |
-| `test_skill_v77.py` | gói S1: thẻ pop-out, bộ làm sạch tường có alpha, export, polling |
-| `test_skill_v78.py` | gói S1 v7.8.0: thẻ pop-out nét, sân khấu sản phẩm, glint, `motion_gate`, cổng chữ tối thiểu, nhãn phiên bản `install.sh` / `requirements.txt` khớp `SKILL.md` |
-| `test_skill_v79.py` | lỗi bản dựng v4 thành cổng: mép thẻ pop-out, đỉnh tóc, flash (kế hoạch + bản dựng), chữ đọc được |
-| `test_text_legibility_v79.py` | khoảng cách từ khi blur-in / scale-in trên plate Chrome và FilmCraft (**chạy lâu, > 5 phút; chạy cuối**) |
-| `test_audit_core_v791.py` | v7.9.1: Gate 3 FAIL / SKIPPED, video 0 byte / hỏng, không có tiếng, timeout giải mã, CLI `studio_recipe`, help `tiktok_loud`, `--display` |
-| `test_look_s_driver_v791.py` | v7.9.1: đường compositor Look S (dọn ffmpeg con, ghép plate, kiểm hình học, cache matte, font fallback, NFD) |
-| `test_hook_auto_v792.py` | v7.9.2: B-roll hook tĩnh tự có push + pan + glint (frame diff `>= 2.0`, trần `+25 %`), hộp sản phẩm u2netp / dự phòng luma, chữ hook dời khỏi sản phẩm, lùi về sân khấu sản phẩm khi không còn dải trống, bước zoom `snap_punch` khi dưới sàn `2.0`, cờ `--no-hook-motion` / `--no-product-safe-text` / `--no-stage-fallback` |
-| `test_rootcause_broll_v793.py` | v7.9.3: vệt lạ ngắn trong B-roll (`transient_spans`, `scan_broll_transients`), `plan_broll` không dùng lại giây nguồn, giữ `broll` / `broll_ss` tường minh, CLI dùng lại -> exit `2` (`--allow-broll-reuse`), cảnh báo sớm nguồn Look S độ phân giải / fps thấp |
-| `test_rootcause_compile_v793.py` | v7.9.3: limiter / đỉnh giọng `studio_14`, mực plate V2 theo alpha + motion, Gate 5 FACE_ROOM theo `--scenes`, tỉ lệ Gate 3B, cửa sổ cắt SFX |
-| `test_rootcause_typo_v793.py` | v7.9.3: `workspace_context` -> dải sọ thật, `scenes` cấm ray ngực khi thấy mặt, chữ `kt12` / `kt10` đọc được, `allow_drop_accent` |
-| `test_pipeline_v794.py` | v7.9.4: nguồn xoay `rotate 90` đọc theo kích thước hiển thị (A-roll điện thoại không bị từ chối, B-roll không vỡ khung), `--overlays-from-plan` / `overlays_from_plan`, `--emit-overlays` / `--emit-scenes`, `--alpha-fps` trong hash segment, ngân sách `plan_broll` mỗi lượt, cảnh báo hook vẫn dưới sàn `2.0` |
-| `test_contracts_v794.py` | v7.9.4: hợp đồng `workspace_context` (dạng phẳng và dạng bundle chọn đúng A-roll) và khoá cảnh `t0` / `t1` trên dữ liệu thật e2e_v791 (planner, `_scene_spans`, `face_visibility_at`) |
-| `test_portability_v791.py` | v7.9.1: chữ `G2` theo sàn `64 px`, trần flash và khoảng cách vacuum `20 s`, `tiktok_loud` `-1.0 dBTP` / `14 dB`, một hợp đồng lint B-roll, tìm Chrome, runner plate, xoá metadata, font, `rules.json` vendor |
-| `test_loudness_v75.py` | bảng độ to `tiktok_loud`, hồi quy `platform`, verdict trên clip tổng hợp `<= 3 s` |
-| `test_ducking.py` | `duck_keyframes`: đơn điệu, độ sâu, gộp khoảng nghỉ `< 1.5 s`, tất định |
-| `test_flicker_schedule.py` | `flicker_schedule` và khoá `opener` của `spec_from_plan` |
-| `test_filmcraft_cli.py` | shim `filmcraft_cli`: ticks, render flow, mã thoát |
-| `test_effect_presets.py` | preset hiệu ứng gốc thử nghiệm và macro vanish / clone-appear; tài liệu 23 / 27 |
-| `test_fonts_vi.py` | phủ glyph tiếng Việt của chuỗi font trong `dviet_style_tokens.json` |
-| `test_ports.py` | `silence_cut`, `speed_media`, `sfx_auto`, `qa_sync`, `sfx_shift` |
-| `test_stability.py` | lõi ổn định: banner và hằng phiên bản khớp `SKILL.md`, vendor, ví dụ tài liệu 21 |
-| `test_skill_v80.py` | v8.0–v8.3: không đường dẫn cá nhân, tài liệu 32 / 33, `kt01..kt28`, shader kim loại 3D + thư viện icon 3D, 20 SFX 48 kHz + mix `-14.0 LUFS`, planner `@__dviet` 6 trạng thái, rough-cut tiếng Việt, discriminator |
-| `test_skill_v90.py` | v9.0: tài liệu 34 + Progressive Disclosure (`SKILL.md` `<= 180` dòng), Style-DNA, 11 industry pack + HARD VETO, `6,720` tổ hợp 5 trục, sandbox Lane D, `learn_from_reference` / `style_match_critic` / `scene_graph_compiler` |
-| `test_skill_v95.py` | v9.5: tài liệu 35, `run_director.sh`, `yunet.onnx` + `fc_build_fast.py` vendor, 7 Style-DNA + 10 pack phi-SaaS, guard font `134/134` NFC, 18 icon 3D, `kt01..kt34`, tracker YuNet + rough-cut Zero-Voice-Loss, khoá `9:16` |
-| `test_pipeline_v10.py` | v10.0.0: `spec_from_plan` tìm media (không lấy plate / master làm A-roll, `--aroll` thắng), lỗi ffprobe / ffmpeg là `PlanError` exit `2`, `beats_from_words` khớp mốc bỏ dấu / mờ, `look_s_glue` (V1 = bản dựng gốc, plate theo `overlays_final`, SFX theo điểm cắt, một BGM, qua validator `fc_build`), `fc-list` timeout chỉ cảnh báo |
-| `test_v10_regressions.py` | v10.0.1: master thiếu WAV giọng / mix báo `FileNotFoundError` (`allow_silent=True` mới cho master câm), `silence_cut` min-keep `0.10 s`, `v8_compositor_fx` xoá metadata bằng helper của skill, `fc_build_fast.py` không tìm trong thư mục home |
+| `scripts/tools/` | Các bước của dây chuyền: probe, lập cảnh, dựng, gate, giao hàng. Mỗi file là một CLI độc lập. |
+| `presets/` | Mọi con số và danh mục chạy được. `rules_ledger.json` là sổ luật, `profile_overrides.json` là profile âm thanh. |
+| `tests/` | Mỗi luật có ca đạt và ca vi phạm. `run_all.py` chạy tất cả. `fixtures_render_gate/` giữ vài ảnh cắt nhỏ từ video thật. |
+| `references/` | Giải thích "vì sao" cho từng quyết định (typography, loudness, Look S, RVM...). |
+
+> Mô hình nặng, venv, video tạm và `.fcproj` **không** nằm trong repo (xem `.gitignore`). Mô hình RVM được trỏ bằng biến môi trường `PFD_RVM_MODEL`.
+
+---
+
+## 2. Các module chính
+
+### 2.1 Chuẩn bị và lập kế hoạch
+
+| Module | Việc |
+|---|---|
+| `scripts/env_status.py` | Preflight: Node ≥ 22, Chrome, ffmpeg, FilmCraft, venv, Whisper `small`, font, mô hình RVM. Thoát `1` khi `--strict` mà thiếu mục bắt buộc. |
+| `tools/probe_and_align.py` | Phiên âm (Whisper), căn từ, đo xung nhịp, kiểm tra nguồn (R11b) → `words_tl.json`, `media_probe.json`, `workspace_context.json`. |
+| `tools/silence_cut.py`, `speed_media.py` | Cắt lặng và đổi tốc độ **trước** probe. Sau khi có spec thì không được chạy lại vì mốc thời gian sẽ lệch. |
+| `tools/studio_recipe.py` | Xếp các cảnh Look S (A1, A2, B, P, N, S, H) lên timeline lời nói → `scenes.json`. |
+| `tools/beats_from_words.py` | Chia lời thành các nhịp chữ (`beats.json`). |
+| `tools/asr_fixes.py` + `presets/asr_fixes_vi.json` | Sửa lỗi nhận dạng giọng nói đã biết trước khi dàn chữ. |
+| `tools/typography_composer.py` | Lập lịch chữ động `kt01..kt34`, chống lặp bố cục, chọn phân cực nền. |
+
+### 2.2 Dựng hình
+
+| Module | Việc |
+|---|---|
+| `tools/web_plate_builder.py` + `web_cinema_plate_engine.mjs` | Dựng plate chữ động `kt*` bằng Chrome headless, xuất `.mov` có alpha (ProRes 4444 hoặc `qtrle`). |
+| `tools/matte_rvm.py` | Tách người bằng RVM → `alpha.npy` + `matte_report.json` (có sha256 mô hình). Cảnh B, S, N, pop-out **bắt buộc** RVM. |
+| `tools/look_s_render.py` | Bộ dựng Look S: nền, thẻ đầu, PiP, cutout, B-roll, rồi ghép master. Chế độ `--master` gọi cổng cuối. |
+| `tools/fast_studio_compositor.py` | Compositor C/AVX2 một luồng; giữ biên sáng hợp lệ khi dựng. |
+| `tools/text_layout.py`, `occupancy.py` | Bản đồ chiếm chỗ dùng chung (mặt, vật phẩm, PiP, số, viền thẻ) để đặt chữ không đè. |
+| `tools/flash_presets.py` | Mọi hiệu ứng flash bị chặn ở độ sáng trung bình ≤ 215. |
+| `tools/motion_gate.py` | Đo chuyển động hook và nháy sáng. |
+
+### 2.3 Âm thanh, spec, biên dịch
+
+| Module | Việc |
+|---|---|
+| `tools/voice_prep.py` | Lọc, nén, chỉnh gain vòng kín để giọng vào cửa sổ R3a. |
+| `tools/spec_from_plan.py`, `look_s_glue.py` | Plan → spec `.craft.json`, rồi gắn overlay, nền, SFX, nhạc nền. |
+| `tools/sfx_auto.py`, `duck_keyframes.py`, `qa_sync.py`, `sfx_shift.py` | Lập SFX, hạ nhạc nền, đo lệch SFX so với hình, dời SFX một lần. |
+| `tools/compile_and_verify.py` | Biên dịch `.fcproj` và 8 cổng kiểm. Biên dịch đạt **chưa phải** giao hàng. |
+
+### 2.4 Hệ luật và giao hàng
+
+| Module | Việc |
+|---|---|
+| `tools/rules_ledger.py` + `presets/rules_ledger.json` | Sổ 41 luật: ngưỡng, nơi thực thi, ca thử. Kiểm tra sổ chính nó (M1..M8). |
+| `tools/master_gate.py` | Cổng cuối đo trên master; xuất `master_gate.json`; `--publish` là đường giao hàng duy nhất. |
+| `tools/render_checks.py` | Các check đo trên khung hình master (R1, R2, R4, R5, R9b, R10, R11a, G0.fidelity). |
+| `tools/plate_checks.py`, `delivery_checks.py` | Check plate (font, độ đọc được) và check giao hàng (âm lượng R3c, ràng buộc A-roll R9a, `.fcproj` ↔ spec). |
+| `tools/render_manifest.py` | Sidecar `<video>.render.json` buộc master với đầu vào đã tạo ra nó. |
+| `tools/meta_checks.py`, `hygiene_scan.py`, `skill_structure.py`, `sync_version.py`, `pfd_recipe.py` | Kiểm tra cờ/biến môi trường, vệ sinh mã, cấu trúc tài liệu, đồng bộ version, khối công thức sinh tự động. |
+
+### 2.5 Track A (1 lệnh)
+
+`scripts/run_director.sh` → `tools/scene_graph_compiler.py` và `tools/auto_dviet_director.py`: bộ dựng tự động theo Style-DNA và gói ngành, cắt lặng thuần `strict_silence_only` (không mất giọng). Track A **kết thúc bằng `master_gate --track A`**.
+
+---
+
+## 3. Cấu trúc dữ liệu
+
+### 3.1 Đầu vào
+
+| Đầu vào | Mô tả |
+|---|---|
+| A-roll | Video talking-head (`.mp4`), tốt nhất ≥ 1080p và ≥ 59,94 fps. Nguồn thấp hơn bị R11b từ chối, trừ khi người dùng duyệt ngoại lệ. |
+| B-roll | Thư mục clip sạch (không nhiễu, không dùng lại cùng giây nguồn). Thiếu thì R5a từ chối ở bản master. |
+| SFX, nhạc nền | Thư mục SFX và `bgm.wav` (tùy chọn). |
+| `beats.json` | Danh sách nhịp chữ: `{"anchor": ["trên","đây","là"], "text": "trên\|đây là", "role": "lead"}`. |
+
+### 3.2 Dữ liệu trung gian (thư mục `work/`)
+
+| File | Nội dung chính |
+|---|---|
+| `words_tl.json` | `version, tier, fps, duration_sec, word_count, words, words_tl, pauses, rms_pauses_20ms, face_metrics, cadence_and_jcut_plan`. Mỗi từ là `[chữ, bắt_đầu, kết_thúc]`. |
+| `workspace_context.json` | Kết quả probe: chế độ, tier, `industry_skin`, `format_mode`, fps, độ phân giải. |
+| `scenes.json` / `scenes_final.json` | Mỗi cảnh: `id, start, end, mode, kind, chapter, act, family, hue, jewel, render, template, text, broll, broll_ss, broll_y_shift, top_scrim, popout`. |
+| `plan.json` | `version, format_mode, industry_skin, color_policy, fps, stats, beats, batch_jobs, craft_clips`. |
+| `overlays_final.json` | `{"overlays": [{"src", "at", "dur", "cx", "cy", "orig_w", "orig_h", "scale"}]}`: mỗi plate `kt*.mov` đặt lúc nào, ở đâu. |
+| `alpha.npy`, `matte_report.json` | Matte người (uint8 N×h×w) và báo cáo: `backend` (phải là `rvm`), `model_sha256`, `frames`, `aroll_sha256`. |
+| `voice_prep.wav`, `voice_prep.json` | Giọng đã chuẩn hóa và nhật ký các vòng lặp (LUFS, đỉnh mẫu, clip). |
+| `spec.craft.json` | Spec dựng tối thiểu để biên dịch ra `.fcproj` (xem `references/21_craft_json_minimal_spec.md`). |
+
+### 3.3 Đầu ra
+
+| File | Vai trò |
+|---|---|
+| `<tên>_master.mp4` | MP4 master `1080×1920 @ 60 fps`. |
+| `<tên>_master.mp4.render.json` | Manifest dựng: `track, gear, kind, fps, width, height, video_sha256, aroll_sha256, audio_input_sha256, audio_src, scenes_sha256, overlays_sha256, overlays_count, plates, matte, waivers, version`. |
+| `<tên>.fcproj` | Dự án FilmCraft chỉnh sửa được (bản phản chiếu của master). |
+| `master_gate.json` | Báo cáo cổng cuối (xem 3.4). |
+| `<tên>_master.mp4.verdict.json` | Chỉ có sau `--publish`, buộc sha256 của file đã giao với phán quyết. |
+| `EDITOR-REPORT.md` | Tóm tắt các cổng và ngoại lệ đã dùng (Track B). |
+
+### 3.4 Báo cáo `master_gate.json`
+
+```json
+{
+  "verdict": "VERIFIED | DONE_WITH_CONCERNS | REJECTED | WAIVED",
+  "exit": 0,
+  "track": "A | B",
+  "rules_run": ["G0.binding", "R11a.luma_legal", "..."],
+  "rules_expected": ["..."],
+  "findings": [{"rule": "R4b.flash_master", "severity": "error", "t": 18.38, "detail": "..."}],
+  "waivers_used": [], "waivers_approved": [],
+  "timings_s": {}, "metrics": {}, "detectors": {},
+  "ledger_sha256": "...", "master_sha256": "...", "scripts_sha256": {}
+}
+```
+
+Mã thoát thống nhất: **0** đạt hoặc đạt kèm lưu ý · **1** bị từ chối · **2** lỗi đầu vào hoặc ràng buộc · **3** có ngoại lệ chưa được duyệt.
+
+### 3.5 Một luật trong sổ luật
+
+```json
+{
+  "id": "R5a.broll_plan_preflight",
+  "statement": "...",
+  "severity": "error",
+  "measured_on": "plan | rendered_frames | rendered_audio | static_code | docs",
+  "applies_to": ["A", "B"],
+  "gate": ["look_s_render.py"],
+  "thresholds": [],
+  "enforced_by": ["scripts/tools/look_s_render.py::_assign_broll"],
+  "negative_controls": ["tests/test_render_checks.py::test_r5a_preflight_shortfall_exit2"],
+  "positive_controls": ["tests/test_render_checks.py::test_r5a_clean_pool_positive"],
+  "waiver_flags": ["look_s_render.py:--allow-broll-reuse"]
+}
+```
+
+### 3.6 Ngoại lệ `work/waivers.json` (chỉ do người dùng tạo)
+
+```json
+[{"rule": "R11b.source_spec", "flag": "...", "approved_by": "user", "date": "YYYY-MM-DD", "quote": "<nguyên văn lời người dùng>"}]
+```
+
+Agent **không bao giờ** ghi file này. Có ngoại lệ thì bản giao tối đa là `DONE_WITH_CONCERNS`, không bao giờ `VERIFIED`. Riêng R5a (B-roll) **không có ngoại lệ ở bản master**.
+
+### 3.7 Cấu hình (`presets/`)
+
+| File | Nội dung |
+|---|---|
+| `rules_ledger.json` | Sổ luật, danh sách cờ đã phân loại, điểm vào được gate. |
+| `profile_overrides.json` | Profile âm thanh: `platform` (-16 LUFS), `studio_14` (-14 LUFS, TP ≤ -1,2 dBTP, mặc định Look S), `tiktok_loud`. |
+| `studio_scene_recipe.json`, `recipe_look_s.json` | Mẫu 12 cảnh Look S và các bước công thức (khối sinh tự động trong `SKILL.md`). |
+| `fonts_manifest.json` | Vai trò font, chuỗi thay thế, font độc quyền dùng bản thay. |
+| `platform_safe_zones.json` | Vùng an toàn chữ kiểu chữ L của TikTok. |
+| `asr_fixes_vi.json`, `pain_keywords.json`, `sfx_catalog.json` | Từ điển sửa ASR, từ khóa, danh mục SFX. |
+| `threshold_changelog.md`, `version_pins.json`, `m3_registry.json` | Nhật ký đổi ngưỡng, ghim version, đăng ký cờ/biến môi trường. |
+
+---
+
+## 4. Quy trình end-to-end
+
+### 4.1 Toàn cảnh
+
+```mermaid
+flowchart TD
+    IN["Video thô / thư mục clip / .fcproj"] --> ENV["env_status.py<br/>kiểm tra môi trường"]
+    ENV --> CHOOSE{"Chọn đường chạy"}
+    CHOOSE -->|"1 lệnh, theo Style-DNA"| TA["Track A<br/>run_director.sh"]
+    CHOOSE -->|"Look S nhiều bước"| TB["Track B<br/>Look S / Look D"]
+    TA --> MA["Master 60 fps + .fcproj"]
+    TB --> MB["Master 60 fps + .fcproj<br/>kèm render manifest"]
+    MA --> GATE["master_gate.py<br/>đo trên master đã dựng"]
+    MB --> GATE
+    GATE --> V{"Phán quyết"}
+    V -->|"0 đạt"| PUB["--publish<br/>giao hàng + verdict.json"]
+    V -->|"1 từ chối"| FIX["Sửa nguyên nhân gốc<br/>không nới ngưỡng"]
+    V -->|"2 đầu vào / ràng buộc"| FIX
+    V -->|"3 ngoại lệ chưa duyệt"| USER["Chờ người dùng tạo waivers.json"]
+    FIX --> TB
+    USER --> GATE
+```
+
+### 4.2 Track B (Look S) từng bước
+
+```mermaid
+flowchart TD
+    A["1. probe_and_align<br/>words_tl.json"] --> B["2. studio_recipe<br/>scenes.json"]
+    B --> C["3. beats_from_words<br/>beats.json"]
+    C --> D["4. plan + render plates kt*<br/>plan.json, plates/*.mov"]
+    D --> E["5. look_s_render --dry-run<br/>overlays_final.json, scenes_final.json"]
+    E --> F{"Có cảnh B / S / N / pop-out?"}
+    F -->|"có"| G["6. matte_rvm<br/>alpha.npy, matte_report.json"]
+    F -->|"không"| H
+    G --> H["7. look_s_render<br/>base.mp4, chưa gắn plate"]
+    H --> I["8. voice_prep<br/>voice_prep.wav"]
+    I --> J["9. spec_from_plan<br/>spec.craft.json"]
+    J --> K["10. look_s_glue<br/>spec + overlay + SFX + nhạc"]
+    K --> L["11. compile_and_verify<br/>.fcproj + mix.wav"]
+    L --> M["12. look_s_render --master<br/>ghép master + render manifest"]
+    M --> N["13. master_gate<br/>master_gate.json"]
+```
+
+Các bước này được sinh từ `presets/recipe_look_s.json` vào `SKILL.md` mục 3.5 bằng `pfd_recipe.py --write`; chỉnh tay khối đó sẽ bị test từ chối.
+
+### 4.3 Track A (1 lệnh)
+
+```mermaid
+flowchart LR
+    I["--input A-roll"] --> R["run_director.sh"]
+    R --> S["scene_graph_compiler.py<br/>hoặc auto_dviet_director.py"]
+    D["styles/*.dna.json<br/>packs/industries/*.pack.json"] --> S
+    S --> M["Master_60fps.mp4 + .fcproj"]
+    M --> F["master_gate.finalize_track_a<br/>ghi provenance, buộc sha256"]
+    F --> G["master_gate --track A<br/>G0.binding, R3c, R4b, R11a, R9a"]
+    G -->|"exit khác 0"| X["Không được giao"]
+    G -->|"exit 0"| P["Giao hàng"]
+```
+
+### 4.4 Bên trong `master_gate`
+
+```mermaid
+flowchart TD
+    S["Bắt đầu: master + work"] --> T["Suy ra track từ manifest<br/>--track chỉ là khẳng định"]
+    T --> B{"Manifest hợp lệ,<br/>sha khớp?"}
+    B -->|"không"| E2["exit 2: G0.binding"]
+    B -->|"có"| W{"Bản nháp dùng cờ ngoại lệ<br/>chưa được duyệt?"}
+    W -->|"có"| E3["exit 3: WAIVED"]
+    W -->|"không"| C["Chạy toàn bộ check của track<br/>trong ngân sách thời gian"]
+    C --> M8{"Thiếu check hoặc check lỗi?"}
+    M8 -->|"có"| E1["exit 1: M8 fail-closed"]
+    M8 -->|"không"| R{"Có lỗi mức error?"}
+    R -->|"có"| E1b["exit 1: REJECTED"]
+    R -->|"không"| OK["exit 0: VERIFIED / DONE_WITH_CONCERNS"]
+```
+
+---
+
+## 5. Hệ luật và cổng cuối `master_gate`
+
+41 luật chia theo nhóm lỗi. Mỗi luật có **ngưỡng khai báo một chỗ**, **nơi thực thi** và **ít nhất một ca thử cố tình vi phạm**.
+
+| Nhóm | Ví dụ lỗi đã chặn |
+|---|---|
+| **R1** vị trí chữ | Chữ đè mặt, vật phẩm, PiP, số, hoặc viền thẻ. |
+| **R2** tương phản | Chữ trắng trên nền giấy sáng; tỉ lệ tương phản thấp. |
+| **R3** âm thanh | Giọng chưa nén; không đạt `-14 LUFS` hoặc true peak; giọng không khớp A-roll. |
+| **R4** chuyển động và nháy | Hook đứng yên; nháy sáng trên ngưỡng. |
+| **R5** B-roll | Dùng lại giây nguồn; vết nhiễu trong clip. |
+| **R6** vệ sinh mã | Gọi tiến trình không timeout, mở file không khai báo mã hóa, `except` nuốt lỗi (chỉ được giảm, không được tăng). |
+| **R7** tài liệu | Đánh số lệch, version lệch, cờ không có trong tài liệu. |
+| **R8** font | Thiếu font; font thay thế không khai báo. |
+| **R9** trung thực | Spec và `.fcproj` lệch nhau; plate không có chữ thật. |
+| **R10** matte | Dùng `u2netp` thay RVM cho cảnh tách người; đảo nhỏ, nhấp nháy viền. |
+| **R11** nguồn | Sáng ngoài dải hợp lệ (Y > 235); nguồn dưới 1080p hoặc 59,94 fps. |
+| **M1..M8** meta | Luật không có gate; ngưỡng bị sửa lén; cờ tắt gate; test bị bỏ qua. |
+
+**Cách thêm một luật mới (bắt buộc cho mọi lỗi mới):**
+
+1. Thêm mục vào `presets/rules_ledger.json` với ngưỡng và `enforced_by`.
+2. Viết check đo trên **master**, đăng ký trong module `*_checks.py`.
+3. Viết ca đạt và ca vi phạm trong `tests/`, kết thúc file bằng `raise SystemExit(_harness.main(globals()))`.
+4. Nếu thêm hằng số ngưỡng: cập nhật `tests/threshold_baseline.json` và thêm một dòng vào `presets/threshold_changelog.md`.
+5. `python tests/run_all.py --fast` phải xanh.
+
+**Nguyên tắc:** không nới ngưỡng để qua gate; không tự ghi `waivers.json`; không dùng `u2netp` cho cảnh tách người.
+
+---
+
+## 6. Cài đặt và chạy nhanh
+
+```bash
+# 1. Cài và kiểm tra môi trường
+bash install.sh
+export PFD_RVM_MODEL=/duong/dan/toi/rvm_mobilenetv3_fp32.onnx   # RobustVideoMatting, GPL-3.0, không nằm trong repo
+PY=~/.venvs/video-skills/bin/python3
+$PY scripts/env_status.py --strict
+
+# 2a. Track A: 1 lệnh
+bash scripts/run_director.sh --input <a_roll.mp4> --out-dir <out_dir> \
+  --industry storytelling_vlog --style-dna ./styles/dviet_signature.dna.json --gear master
+
+# 2b. Track B: Look S, xem 13 bước trong SKILL.md mục 3.5
+$PY scripts/tools/probe_and_align.py --input <a_roll.mp4> --work <work> --tier auto
+
+# 3. Cổng cuối và giao hàng (đường duy nhất)
+$PY scripts/tools/master_gate.py --master <out>/master.mp4 --work <work> --publish <deliver_dir>
+```
+
+Yêu cầu: Python 3 (venv `video-skills`), Node ≥ 22, Chrome/Chromium headless, ffmpeg có `libx264`, `prores_ks`, `qtrle`, FilmCraft ≥ 0.13.0 kèm Xvfb, Whisper `small`, OpenCV 4.x.
+
+---
+
+## 7. Kiểm thử
+
+```bash
+$PY tests/run_all.py --fast      # nhanh: toàn bộ luật, ca vi phạm, mẫu thật (khoảng 30 phút)
+$PY tests/run_all.py --release   # thêm bộ cần Chrome/FilmCraft/RVM thật
+```
+
+- Luôn dùng Python của venv `video-skills` (Python hệ thống thiếu numpy/OpenCV đúng bản và báo đỏ giả).
+- Harness riêng (`tests/_harness.py`), không dùng pytest. Mỗi file test phải báo từng nút; file chỉ in `[PASS]` bị từ chối.
+- `tests/fixtures_render_gate/` giữ vài ảnh cắt nhỏ từ video thật để bắt hồi quy trên cảnh thật.
+- Hook `pre-push` chạy `run_all.py --fast`; hook từ chối interpreter không import được numpy/cv2.
+
+---
+
+## 8. Môi trường server (container)
+
+Container `video-agent` gắn thư mục `skills/` từ máy chủ. Cần có: Node 22, Chromium, OpenCV 4.x, venv `~/.venvs/video-skills`, trọng số Whisper `small`, mô hình RVM tại `PFD_RVM_MODEL`, và `u2netp.onnx` ở `~/.rembg/models/u2netp/` (chỉ dùng cho mặt nạ vật phẩm của R1b/R1c, **không** dùng tách người). Chạy `python3 scripts/env_status.py` trong container: phải báo `READY`.
+
+---
+
+## 9. Giới hạn đã biết
+
+- Hệ luật chặn **hồi quy vô tình**. Nó không chống được người có quyền sửa cả mã lẫn test cùng lúc. Các check hình có thể bị làm yếu từng phần (bỏ mẫu, nới dung sai); bộ test có ca "giết đột biến" cho phần lớn nhưng không có cam kết tuyệt đối.
+- Nguồn dưới 1080p/59,94 fps và thiếu B-roll sạch chỉ qua được khi người dùng duyệt ngoại lệ (và R5a không có ngoại lệ ở bản master).
+- SF Mono và DFVN là font độc quyền: dùng font thay thế đã khai báo.
+- Mô hình RVM giữ giấy phép GPL-3.0; skill chỉ tham chiếu bằng đường dẫn, không sao chép vào repo.
+- **Lỗi đã biết (chưa sửa), video mẫu Track A `podcast_amber_orbit`:** `master_gate --track A` từ chối master ở **18,43 s** (luật `R4b.flash_master`, 3 khung, độ sáng trung bình 245,6 so với trần 220). Chuỗi độ sáng quanh cú cắt sang cảnh thẻ trắng kép `PO05` là 157, 176 (hai khung flash, dưới trần), 197 (nền trắng), **227**, rồi tắt dần về 197. Đỉnh 227 không phải `white_flash_2f` và không phải lớp leak; nghi do lớp plate `kt21` cộng độ sáng lúc vào cảnh nhưng chưa đo. Các lỗi R9a (SSIM nền trắng), chữ tràn `kt22` và chính tả ASR của cùng video đã được sửa. Cổng giữ nguyên ngưỡng: master có lỗi này **không được giao** cho tới khi sửa nguồn.

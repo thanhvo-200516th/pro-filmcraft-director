@@ -10,7 +10,10 @@ the delivered file itself; a missing input is a finding (fail closed), never a s
                         (mono 16 kHz, lag +-50 ms), render.json audio_input_sha256 == sha256(mix.wav); Track A only: the A-roll
                         is bound by CONTENT (breach 6): NCC of the master's audio with the A-roll's audio >= AROLL_VOICE_NCC_MIN
                         and the master / A-roll thumbnails at AROLL_FRAME_SAMPLES times agree (SSIM >= AROLL_FRAME_SSIM_MIN on all
-                        but one), so an unrelated clip of the same length fails
+                        but one), so an unrelated clip of the same length fails. A white-card scene (white polarity flip: AROLL_PAPER_SHARE
+                        of the frame at or above AROLL_PAPER_LUMA) shows no A-roll, so it is not a sample: the next informative
+                        time of the AROLL_SAMPLE_POOL replaces it; with fewer than AROLL_FRAME_SAMPLES informative frames the
+                        voice NCC alone binds the A-roll and an advisory finding says so
   Track A profile       (R3c, breach 5) a Track A master is always measured against TRACK_A_PROFILE (the SKILL's -14 LUFS broadcast
                         master); the profile the spec's own audio plan derives (`profile_for_target`, recomputed from the hashed spec
                         file, never from a field the producer wrote) and the compile summary's declared one must both equal it
@@ -57,6 +60,9 @@ MIRROR_FRAME_TOL = 1
 AROLL_VOICE_NCC_MIN = 0.85        # Track A: master audio vs the A-roll's own audio (BGM / SFX / loudnorm are mixed in)
 AROLL_FRAME_SSIM_MIN = 0.5        # Track A: master vs A-roll thumbnails (graded, with overlays), all but one sample
 AROLL_FRAME_SAMPLES = 5           # Track A: thumbnails compared, evenly spaced inside 10..90 % of the master
+AROLL_PAPER_LUMA = 190            # Track A: a master pixel at or above this gray level (0..255) is paper (a white-card scene)
+AROLL_PAPER_SHARE = 0.65          # Track A: a master frame with at least this share of paper pixels shows no A-roll (white polarity flip)
+AROLL_SAMPLE_POOL = 25            # Track A: evenly spaced times in 10..90 % that replace the paper frames among the samples
 MIRROR_SIZE = (270, 480)          # w, h (gray)
 MASTER_FPS = 60
 TICKS_PER_SECOND = 254_016_000_000
@@ -300,27 +306,65 @@ def aroll_content_findings(ctx: Any, aroll: Path) -> list[Finding]:
                     f"master audio vs A-roll {aroll.name} NCC {ncc:.4f} < {AROLL_VOICE_NCC_MIN}: the A-roll voice is not the master's voice",
                     value=ncc, limit=AROLL_VOICE_NCC_MIN)
     dur = float(ctx.duration) if getattr(ctx, "duration", None) else probe_duration(Path(ctx.master))
-    times = [dur * (0.1 + 0.8 * k / (AROLL_FRAME_SAMPLES - 1)) for k in range(AROLL_FRAME_SAMPLES)]
-    got = ctx.sample_frames([int(round(t * MASTER_FPS)) for t in times], half=True) if hasattr(ctx, "sample_frames") else {}
-    misses = 0
-    w, h = MIRROR_SIZE[0] // 5, MIRROR_SIZE[1] // 5
+    out += _frame_findings(ctx, aroll, dur)
+    return out
+
+
+def _is_paper(gray: np.ndarray) -> bool:
+    """A white-card frame: AROLL_PAPER_SHARE of its pixels at or above AROLL_PAPER_LUMA (a bright wall with a person does not reach it)."""
+    return float((gray >= AROLL_PAPER_LUMA).mean()) >= AROLL_PAPER_SHARE
+
+
+def _informative_samples(ctx: Any, dur: float) -> list[tuple[float, np.ndarray]]:
+    """Up to AROLL_FRAME_SAMPLES (time, gray master frame) pairs, evenly spaced in 10..90 %; a white-card frame is replaced by the
+    nearest unused time of the AROLL_SAMPLE_POOL grid that is not one. Fewer pairs come back when the master has no more."""
     import cv2  # noqa: PLC0415
-    scores = []
-    for t in times:
-        mf = got.get(int(round(t * MASTER_FPS)))
+    n = AROLL_FRAME_SAMPLES
+    nominal = [dur * (0.1 + 0.8 * k / (n - 1)) for k in range(n)]
+    pool = [dur * (0.1 + 0.8 * k / (AROLL_SAMPLE_POOL - 1)) for k in range(AROLL_SAMPLE_POOL)]
+
+    def grab(times: list[float]) -> dict[float, np.ndarray]:
+        idx = {t: int(round(t * MASTER_FPS)) for t in times}
+        got = ctx.sample_frames(sorted(set(idx.values())), half=True) if hasattr(ctx, "sample_frames") else {}
+        return {t: (cv2.cvtColor(got[i], cv2.COLOR_BGR2GRAY) if got[i].ndim == 3 else got[i]) for t, i in idx.items() if got.get(i) is not None}
+
+    frames = grab(nominal)
+    kept = [t for t in nominal if t not in frames or not _is_paper(frames[t])]
+    need = [t for t in nominal if t not in kept]
+    if need:
+        extra = grab([t for t in pool if t not in frames])
+        frames.update(extra)
+        used = set(kept)
+        for t in need:
+            near = sorted((c for c in frames if c not in used and not _is_paper(frames[c])), key=lambda c: abs(c - t))
+            if near:
+                used.add(near[0])
+        kept = sorted(used)
+    return [(t, frames[t]) for t in kept if t in frames] + [(t, np.empty(0, np.uint8)) for t in kept if t not in frames]
+
+
+def _frame_findings(ctx: Any, aroll: Path, dur: float) -> list[Finding]:
+    """The picture half of the A-roll binding on the informative master frames (see aroll_content_findings)."""
+    import cv2  # noqa: PLC0415
+    rule = "R9a.audio_binding"
+    samples = _informative_samples(ctx, dur)
+    if len(samples) < AROLL_FRAME_SAMPLES:
+        return _rep(rule, False, f"only {len(samples)} of {AROLL_FRAME_SAMPLES} informative master frames (the rest are white-card "
+                    f"scenes): the A-roll is bound by its voice (NCC) alone; no picture comparison", severity="advisory")
+    w, h = MIRROR_SIZE[0] // 5, MIRROR_SIZE[1] // 5
+    misses, scores = 0, []
+    for t, mg in samples:
         af = _thumb_at(aroll, t)
-        if mf is None or af is None:
+        if mg.size == 0 or af is None:
             misses += 1
             continue
-        mg = cv2.cvtColor(mf, cv2.COLOR_BGR2GRAY) if mf.ndim == 3 else mf
         s = ssim_gray(cv2.resize(mg, (w, h), interpolation=cv2.INTER_AREA), af)
         scores.append(s)
         misses += 0 if s >= AROLL_FRAME_SSIM_MIN else 1
-    out += _rep(rule, misses <= 1,
+    return _rep(rule, misses <= 1,
                 f"{misses} of {AROLL_FRAME_SAMPLES} master frames do not look like A-roll {aroll.name} (SSIM < {AROLL_FRAME_SSIM_MIN}; "
                 f"scores {[round(x, 2) for x in scores]}): the master was not made from this A-roll",
                 value=float(np.median(scores)) if scores else None, limit=AROLL_FRAME_SSIM_MIN)
-    return out
 
 
 def check_audio_binding(ctx: Any) -> list[Finding]:

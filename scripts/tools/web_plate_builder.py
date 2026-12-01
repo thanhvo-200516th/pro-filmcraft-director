@@ -532,6 +532,10 @@ _V80_PLUS_KT_TEMPLATES: frozenset[str] = frozenset(
     ))
 )
 
+# v10.0.3: v80+ templates whose copy length is open-ended: the plate height is a MINIMUM, grown to the glass card (+ KT_PLATE_MARGIN_PX)
+# by fit_kt_plate_heights even when the caller names a height (the director passes the catalog's 560).
+KT_FIT_HEIGHT_TEMPLATES: frozenset[str] = frozenset({"kt22_dark_glass_highlight_box"})
+
 TEMPLATE_DEFAULTS: dict[str, dict[str, Any]] = {
     "dviet_overlapping_feather_cluster": {
         "width": 1080,
@@ -9543,6 +9547,11 @@ def _build_kt22_dark_glass_highlight_box(props: dict[str, Any], width: int, heig
         sx,
     )
     body_px = _legible_px(props.get("body_size") or 36, sx)
+    # v10.0.3: a title wider than the card's inner width wraps on measured width (font px never below the legibility floor) instead
+    # of running over the card edge; the plate then grows to the card (KT_FIT_HEIGHT_TEMPLATES)
+    hero_px, hero_lines = ws_fit_lines(hero_text, hero_px, [(0.0, 1.0, -0.02)], inner_w - 2 * 0.16 * hero_px, weight=700, italic=True,
+                                       guarded=False, one_line_min_px=MIN_OVERLAY_FONT_PX, max_lines=3)
+    hero_html = kt_lines_html(hero_lines)
 
     body_words = body_text.split() if body_text else []
     raw_body_onsets = props.get("body_onsets") or props.get("syllable_onsets")
@@ -9582,7 +9591,7 @@ def _build_kt22_dark_glass_highlight_box(props: dict[str, Any], width: int, heig
       background: linear-gradient(180deg, rgba(16, 17, 22, 0.90) 0%, rgba(12, 13, 18, 0.87) 100%);
       border: 1.5px solid rgba(255, 255, 255, 0.14);
       box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 16px 40px rgba(0, 0, 0, 0.60),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
       display: flex;
       flex-direction: column;
@@ -9668,10 +9677,10 @@ def _build_kt22_dark_glass_highlight_box(props: dict[str, Any], width: int, heig
 
     body = f"""
     <div class="kt22-stage" id="ktRig">
-      <div class="kt22-card" id="kt22Card">
+      <div class="kt22-card kt-fit-box" id="kt22Card" data-fit-pad="16">
         <div class="kt22-title-wrap">
-          <span class="kt22-title-base">{esc(hero_text)}</span>
-          <span class="kt22-title-amber" id="kt22TitleAmber">{esc(hero_text)}</span>
+          <span class="kt22-title-base">{hero_html}</span>
+          <span class="kt22-title-amber" id="kt22TitleAmber">{hero_html}</span>
         </div>
         <div class="kt22-divider" id="kt22Divider"></div>
         <div class="kt22-body">{body_spans}</div>
@@ -12505,7 +12514,8 @@ def render_web_plates_batch(
                 height=job.get("height"),
             )
             explicit_h = job.get("height") or props.get("height")
-            sized.append((tpl, props, w, resolved_h, bool(explicit_h) or (tpl in _V80_PLUS_KT_TEMPLATES)))
+            explicit = bool(explicit_h) or (tpl in _V80_PLUS_KT_TEMPLATES)
+            sized.append((tpl, props, w, resolved_h, explicit and tpl not in KT_FIT_HEIGHT_TEMPLATES))
 
         for idx, job in enumerate(jobs):
             tpl, props, w, h, _explicit = sized[idx]

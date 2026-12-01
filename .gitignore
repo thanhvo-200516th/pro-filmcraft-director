@@ -39,3 +39,17 @@ tests/fixtures_ports/*
 tests/.run_log.json
 tests/.run_log.m1_input.json
 tests/.help_cache.json
+
+# Weights, venvs and large media never go in the repo (RVM model is referenced by PFD_RVM_MODEL)
+.venv/
+venv/
+*.onnx
+!data/*.onnx
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.gguf
+*.avi
+*.mkv
+*.webm

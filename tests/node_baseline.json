@@ -1,6 +1,7 @@
 {
  "_doc": "M6 floors (tests/run_all.py). files: per test file, the number of top-level test_* functions it must define and report (every file runs through the harness launcher, so there is no plain-script exception any more: a file that is not listed has a floor of 1). A floor only goes down in the same change that removes the test, with the reason. runtime_skip_lines: ceiling of [SKIP] lines the tests print at run time (--fast).",
  "files": {
+  "tests/test_asr_fixes.py": 5,
   "tests/test_audit_core_v791.py": 14,
   "tests/test_compile_verdict.py": 15,
   "tests/test_concerns_routing.py": 3,
@@ -11,6 +12,7 @@
   "tests/test_dviet_docs.py": 12,
   "tests/test_effect_presets.py": 6,
   "tests/test_filmcraft_cli.py": 13,
+  "tests/test_flash_presets.py": 4,
   "tests/test_flicker_schedule.py": 9,
   "tests/test_fonts_rule.py": 4,
   "tests/test_fonts_vi.py": 4,
@@ -18,6 +20,7 @@
   "tests/test_hook_auto_v792.py": 7,
   "tests/test_hygiene_ratchet.py": 7,
   "tests/test_interfaces.py": 8,
+  "tests/test_kt22_fit.py": 4,
   "tests/test_kt_legibility_fast.py": 3,
   "tests/test_look_s_driver_v791.py": 9,
   "tests/test_loudness_v75.py": 7,
@@ -53,7 +56,7 @@
   "tests/test_studio_recipe.py": 17,
   "tests/test_text_layout.py": 5,
   "tests/test_text_legibility_v79.py": 17,
-  "tests/test_track_a_provenance.py": 12,
+  "tests/test_track_a_provenance.py": 15,
   "tests/test_v10_regressions.py": 5,
   "tests/test_v8_modules_smoke.py": 9,
   "tests/test_voice_prep.py": 6

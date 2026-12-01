@@ -68,11 +68,13 @@ for _p in (str(SCRIPTS_DIR), str(TOOLS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import asr_fixes as _asr  # noqa: E402
 import auto_roughcut_vi as _arc  # noqa: E402
 import dviet_smooth_camera_engine as _cam  # noqa: E402
 import dviet_state_machine_planner as _pln  # noqa: E402
 import dviet_style_discriminator as _dsc  # noqa: E402
 import fast_studio_compositor as _fsc  # noqa: E402
+import flash_presets as _flash  # noqa: E402
 import probe_and_align as _paa  # noqa: E402
 import studio_audio_sfx_engine as _aud  # noqa: E402
 import web_plate_builder as _wpb  # noqa: E402
@@ -1063,7 +1065,7 @@ def render_stage3_plates_cached(
             podcast_media=podcast_media,
         )
         spec_sig = json.dumps(
-            {"v": "810_podcast_orbit", "tpl": tpl, "props": props, "fps": fps_render, "frames": n_frames, "codec": alpha_codec, "dpr": dpr_scale},
+            {"v": "811_podcast_orbit_fit", "tpl": tpl, "props": props, "fps": fps_render, "frames": n_frames, "codec": alpha_codec, "dpr": dpr_scale},
             sort_keys=True,
             ensure_ascii=False,
         )
@@ -1122,6 +1124,11 @@ def render_stage3_plates_cached(
             strip_meta=False,
             quiet=True,
         )
+
+    # v10.0.3: a plate that grew to its content (kt22 glass card) is placed at its real height
+    for clip in overlay_clips:
+        if clip["template"] in _wpb.KT_FIT_HEIGHT_TEMPLATES:
+            clip["orig_h"] = _plate_height_from_meta(Path(clip["path"]), int(clip["orig_h"]))
 
     # 2. Full-Canvas 3D Studio Web Plates (`ST03`, ZERO speaker box!)
     broll_uris = _extract_broll_thumb_data_uris(broll_clips)
@@ -1587,6 +1594,15 @@ def _apply_chest_scrim_inplace(bgr: np.ndarray, strength: float = 0.34) -> None:
     bgr[y0:H] = np.clip(sub * (1.0 - w) + np.array([[[10.0, 10.0, 8.0]]], dtype=np.float32) * w + 0.5, 0.0, 255.0).astype(np.uint8)
 
 
+def _plate_height_from_meta(mov: Path, default: int) -> int:
+    """Rendered plate height from the `.typo_meta.json` sidecar of a kinetic `.mov` (the plate may have grown to its content)."""
+    try:
+        meta = json.loads(Path(f"{mov}.typo_meta.json").read_text(encoding="utf-8"))
+        return int(meta.get("height") or default)
+    except (OSError, ValueError, TypeError):
+        return int(default)
+
+
 def _build_light_studio_paper_canvas(bg_hex: str, width: int = 1080, height: int = 1920) -> np.ndarray:
     """Create a full-canvas `#EEF4EA` / `#FAFAFA` architectural studio paper plate (`0` speaker box!)."""
     b0, g0, r0 = hex_to_bgr(bg_hex, (234, 244, 238))
@@ -1760,9 +1776,9 @@ def render_stage5_segments_and_master(
             track = _build_shot_camera_track(sh, fps=fps)
             samples = track.bake_frames(nf_shot)
 
-            if st in ("PO03_WHITE_CARD_ORANGE_BEHIND", "PO05_WHITE_DUAL_CARD_RIBBON"):
+            if st in _flash.WHITE_CARD_STATES:
                 _skip_aroll(nf_shot)
-                white_frame = np.full((1920, 1080, 3), 255, dtype=np.uint8)
+                white_frame = _flash.white_card_frame()
                 mp4_writer = _StreamingMp4Writer(seg_mp4, 1080, 1920, gear)
                 for _ in range(nf_shot):
                     mp4_writer.write_frame(white_frame)
@@ -1881,9 +1897,12 @@ def render_stage5_segments_and_master(
                 cam_f = _cam.render_camera_plate_60fps(clean_f, track, samples[idx_local].t_sec, sample=samples[idx_local])
                 if is_podcast_orbit:
                     vfx_s = sh.get("vfx") or {}
-                    if vfx_s.get("white_flash_2f_exit") and idx_local >= max(0, nf_shot - max(1, int(round(2.0 * (fps / 60.0))))):
-                        return np.full((1920, 1080, 3), 255, dtype=np.uint8)
-                    return _fsc.apply_podcast_amber_studio_grade(cam_f, warmth=0.22, chest_vignette=0.28)
+                    graded_f = _fsc.apply_podcast_amber_studio_grade(cam_f, warmth=0.22, chest_vignette=0.28)
+                    n_flash = _flash.flash_frame_count("white_flash_2f", fps)
+                    if vfx_s.get("white_flash_2f_exit") and idx_local >= max(0, nf_shot - n_flash):
+                        curve = _flash.flash_alpha_curve("white_flash_2f", fps)
+                        return _flash.apply_white_flash(graded_f, curve[min(len(curve) - 1, idx_local - (nf_shot - n_flash))])
+                    return graded_f
                 grd_f = _fsc.apply_dviet_kodak2383_film_grade(
                     cam_f, preset=kodak_preset, halation_strength=hal_str, grain_sigma=0.35
                 )
@@ -2034,11 +2053,12 @@ def render_stage5_segments_and_master(
             _fsc.generate_warm_amber_light_leak_mp4(
                 amber_leak_mp4, duration_s=0.35, fps=fps, width=gear.width, height=gear.height
             )
-        for sh in shots:
-            if (sh.get("vfx") or {}).get("warm_amber_light_leak_exit"):
+        for i_sh, sh in enumerate(shots):
+            if (sh.get("vfx") or {}).get("warm_amber_light_leak_exit") and _flash.leak_allowed(shots, i_sh):
                 leak_at = max(0.0, round(float(sh["end_s"]) - 0.14, 4))
                 screen_vfx_clips.append(
-                    {"path": str(amber_leak_mp4.resolve()), "at": leak_at, "dur": 0.35, "opacity": 0.92}
+                    {"path": str(amber_leak_mp4.resolve()), "at": leak_at, "dur": 0.35,
+                     "opacity": _flash.FLASH_PRESETS["warm_amber_light_leak"]["opacity"]}
                 )
     else:
         burn_right = vfx_dir / f"edge_film_burn_right_{fps}fps.mp4"
@@ -2689,6 +2709,10 @@ def run_autonomous_dviet_director(
         min_speech_density=0.25,
         max_internal_silence_sec=4.5,
     )
+    # v10.0.3: the ONE place the word timeline gets its ASR spelling fixes (presets/asr_fixes_vi.json), before the plan, the
+    # typography and the aligned words file read it
+    fixed_words, asr_applied = _asr.apply_asr_fixes(rc_manifest["words_tl_cut"])
+    rc_manifest = {**rc_manifest, "words_tl_cut": fixed_words, "asr_fixes_applied": asr_applied}
     words_aligned_json = write_cut_words_aligned_json(
         rc_manifest["words_tl_cut"], work_dir / "words_tl_cut_aligned.json"
     )

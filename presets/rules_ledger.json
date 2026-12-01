@@ -1506,7 +1506,7 @@
   },
   {
    "id": "R9a.audio_binding",
-   "statement": "Master duration within 0.15 s of the A-roll (zero voice loss); audio duration within 0.1 s of video; normalized cross-correlation with work/mix.wav >= 0.98 (mono 16 kHz, lag +-50 ms); render.json.audio_input_sha256 == sha256(work/mix.wav).",
+   "statement": "Master duration within 0.15 s of the A-roll (zero voice loss); audio duration within 0.1 s of video; normalized cross-correlation with work/mix.wav >= 0.98 (mono 16 kHz, lag +-50 ms); render.json.audio_input_sha256 == sha256(work/mix.wav). Track A also binds the A-roll by content: voice NCC >= 0.85 and picture SSIM >= 0.5 on all but one of 5 informative master frames; a white-card scene (>= 65 % of the frame at gray >= 190) shows no A-roll, so it is replaced by another time of the 25-time pool, and with fewer than 5 informative frames the voice NCC alone binds the A-roll (advisory finding).",
    "severity": "error",
    "measured_on": "rendered_audio",
    "applies_to": [
@@ -1558,6 +1558,21 @@
      "name": "AROLL_FRAME_SAMPLES",
      "value": 5,
      "mirror": "scripts/tools/delivery_checks.py::AROLL_FRAME_SAMPLES"
+    },
+    {
+     "name": "AROLL_PAPER_LUMA",
+     "value": 190,
+     "mirror": "scripts/tools/delivery_checks.py::AROLL_PAPER_LUMA"
+    },
+    {
+     "name": "AROLL_PAPER_SHARE",
+     "value": 0.65,
+     "mirror": "scripts/tools/delivery_checks.py::AROLL_PAPER_SHARE"
+    },
+    {
+     "name": "AROLL_SAMPLE_POOL",
+     "value": 25,
+     "mirror": "scripts/tools/delivery_checks.py::AROLL_SAMPLE_POOL"
     }
    ],
    "enforced_by": [
@@ -1565,14 +1580,17 @@
    ],
    "negative_controls": [
     "tests/test_delivery_checks.py::test_r9a_binding_violations_rejected",
-    "tests/test_master_gate.py::test_track_a_gate_positive_and_negatives"
+    "tests/test_master_gate.py::test_track_a_gate_positive_and_negatives",
+    "tests/test_track_a_provenance.py::test_aroll_paper_frames_do_not_hide_another_picture"
    ],
    "positive_controls": [
-    "tests/test_delivery_checks.py::test_r9a_correct_binding_passes"
+    "tests/test_delivery_checks.py::test_r9a_correct_binding_passes",
+    "tests/test_track_a_provenance.py::test_aroll_binding_survives_white_card_scenes"
    ],
    "waiver_flags": [
     "look_s_render.py:--no-voice-guard"
-   ]
+   ],
+   "advisory_when": "Track A only: fewer than 5 informative master frames (the rest are white-card scenes, no A-roll picture), so the frame comparison is skipped and the voice NCC binds the A-roll alone"
   },
   {
    "id": "R9b.ink_reconciliation",

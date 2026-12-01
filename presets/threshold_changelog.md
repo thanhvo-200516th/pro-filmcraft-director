@@ -10,9 +10,11 @@ baseline file. `origin_sha256` never changes: `meta_checks.threshold_record_prob
 baseline and must land on it, so a baseline value changed without its line fails `tests/test_rules_ledger.py`.
 
 origin_sha256 517bb5aa23dc269b9ffda9b72c6ab8531bebac021c9bbcb30386b77d7d0a9d6f
-baseline_sha256 09036d4fc19d4f6766455999b4af435f89c0fdef9e48d5057b5b2bbbd3edb5b1
+baseline_sha256 6003d6fa06ac48cc9cea62997d8183b74a4efadf7ff9a6f7df8763530ecd9c45
 
 ## Changes
 
 threshold COMPOSE_LUMA_LIMIT [16,232] -> [20,228] 2026-12-01 x264 yuv420p DCT ringing headroom above Y=16 and below Y=235 with psy-rd=0 (demo_v11 master)
-
+threshold AROLL_PAPER_LUMA null -> 190 2026-12-01 R9a: a white-card scene (white polarity flip) shows no A-roll, so it is not an A-roll picture sample; a master pixel at or above this gray level is paper (demo: master frames at 12.2 s and 20.4 s scored SSIM 0.10 / 0.09 against the A-roll it was made from)
+threshold AROLL_PAPER_SHARE null -> 0.65 2026-12-01 R9a: share of paper pixels from which a master frame is a white-card scene (demo white cards 0.74-0.77; a person on a bright wall stays below)
+threshold AROLL_SAMPLE_POOL null -> 25 2026-12-01 R9a: evenly spaced times in 10..90 % from which informative frames replace the white-card samples (5 informative samples are kept; fewer = voice NCC alone + advisory)

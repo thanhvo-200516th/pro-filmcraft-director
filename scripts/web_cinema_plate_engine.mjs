@@ -856,7 +856,7 @@ const TEXT_PATH_PROBE_JS = `(() => {
 })()`;
 
 // Union screen box [left, top, right, bottom] of everything a kinetic plate draws that must stay inside it: every visible text run
-// (range boxes, after transforms) and every optional pill. Used to grow a default-height kt plate to its content.
+// (range boxes, after transforms), every optional pill and every .kt-fit-box. Used to grow a default-height kt plate to its content.
 const CONTENT_BOX_PROBE_JS = `(() => {
   ${TEXT_PATH_COMMON_JS}
   const vis = (el) => { let o = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n);
@@ -874,6 +874,10 @@ const CONTENT_BOX_PROBE_JS = `(() => {
   document.querySelectorAll("textPath").forEach((tp) => { if (vis(tp) < 0.02) return;
     for (const b of __pfdTextPathInfo(tp).glyphBoxes) add({ left: b[0], top: b[1], right: b[2], bottom: b[3], width: b[2] - b[0], height: b[3] - b[1] }); });
   document.querySelectorAll(".kt-opt-pill").forEach((el) => { if (vis(el) >= 0.02) add(el.getBoundingClientRect()); });
+  // v10.0.3: a glass card (.kt-fit-box) must stay whole inside the plate: its box, grown by data-fit-pad px (its drop shadow), counts too
+  document.querySelectorAll(".kt-fit-box").forEach((el) => { if (vis(el) < 0.02) return; const r = el.getBoundingClientRect(),
+    p = parseFloat(el.dataset.fitPad || "0"); add({ left: r.left - p, top: r.top - p, right: r.right + p, bottom: r.bottom + p,
+    width: r.width + 2 * p, height: r.height + 2 * p }); });
   return box;
 })()`;
 

@@ -1,0 +1,9 @@
+{
+ "_doc": "ASR spelling fixes applied to the word timeline (words_tl_cut) once, by auto_dviet_director, before the plan and the typography. Each entry is wrong phrase -> right phrase: matched on whole words, ignoring case and surrounding punctuation; the replaced span keeps its start / end time (words are re-timed inside it when the word counts differ); the right phrase is written as in this file (UPPER only when the words it replaces are all upper case). Add an entry only for a mishearing seen in a real transcript.",
+ "fixes": {
+  "bóng bệnh nhựa không thật": "bóng bẩy nhựa không thật",
+  "mắc một cách mận": "mắc một căn bệnh",
+  "ông quyên điên ảnh": "ống kính điện ảnh",
+  "moco pro": "bộ prompt"
+ }
+}

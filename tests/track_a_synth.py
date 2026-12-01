@@ -10,6 +10,8 @@ build(name, ...) -> (master, work, aroll). `aroll` is the clip the compile used;
   cut_<s>     the master's picture for the first <s> seconds, black afterwards (cut_0.4: a first-sample-only check would pass it;
               cut_1.1: exactly two of the five sampled frames are black, a doubled tolerance would pass it)
   half_audio  the master's voice for the first half, another voice for the second half (a whole-length NCC check rejects it)
+`paper=((t0, t1), ...)` replaces the MASTER's picture inside each window by a white-card scene (the compiler's white polarity flip:
+paper at gray 212 with ink bands over 12.5 % of the rows), so those frames carry no A-roll picture; the A-roll clip is unchanged.
 """
 
 from __future__ import annotations
@@ -50,23 +52,34 @@ def pattern(i: int, kind: str = "a", grade: int = 0) -> np.ndarray:
 _SHARED: dict[float, tuple[Path, Path]] = {}
 
 
+def paper_card() -> np.ndarray:
+    """A white-card scene frame: paper (gray 212) with 12.5 % of its rows covered by ink bands (gray 70; darker ink rings below Y 16 after x264), as flash_presets.WHITE_CARD_BASE_LEVEL."""
+    if "paper" not in _IMG:
+        f = np.full((H, W), 212, np.uint8)
+        f[((np.arange(H) // 64) % 8 == 3)[:, None].repeat(W, 1)] = 70      # ink bands: 12.5 % of the rows
+        _IMG["paper"] = f
+    return _IMG["paper"]
+
+
 def build(name: str = "ok", lufs: float = -14.0, level_fn=None, spec_lufs: float | None = -14.0, mode: str = "same",
-          aroll_seed: int = 7, input_is_aroll: bool = True) -> tuple[Path, Path, Path]:
+          aroll_seed: int = 7, input_is_aroll: bool = True, paper: tuple = ()) -> tuple[Path, Path, Path]:
     """level_fn(i) -> flat luma for frame i (flash / legal-range controls) or None for the textured picture."""
     d = Path(tempfile.mkdtemp(prefix=f"pfd_ta_{name}_"))
-    if level_fn is None:
+    if level_fn is None and paper:
+        mframes = lambda i, t: paper_card() if any(a <= i / FPS < b for a, b in paper) else pattern(i, "a", grade=8)   # noqa: E731
+    elif level_fn is None:
         mframes = lambda i, t: pattern(i, "a", grade=8)   # noqa: E731  (graded like the compile's V1)
     else:
         mframes = lambda i, t: np.full((H, W), int(level_fn(i)), np.uint8)   # noqa: E731
     master, wav = d / "Master_v95_60fps.mp4", d / "mix_src.wav"
-    if level_fn is None and lufs in _SHARED:    # the textured master is the same for every A-roll variant: encode it once
+    if level_fn is None and not paper and lufs in _SHARED:    # the textured master is the same for every A-roll variant: encode it once
         shutil.copy2(_SHARED[lufs][0], master)
         shutil.copy2(_SHARED[lufs][1], wav)
     else:
         v = sm.video(d / "v.mp4", DUR, W, H, FPS, mframes)
         sm.audio(wav, "pink", lufs=lufs, dur=DUR, seed=7)
         sm.mux(v, wav, master)
-        if level_fn is None:
+        if level_fn is None and not paper:
             _SHARED[lufs] = (d / "Master_shared.mp4", d / "mix_shared.wav")
             shutil.copy2(master, _SHARED[lufs][0])
             shutil.copy2(wav, _SHARED[lufs][1])
