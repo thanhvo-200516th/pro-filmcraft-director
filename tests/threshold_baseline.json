@@ -1,0 +1,200 @@
+{
+ "_doc": "M5 (breach 7): the value of every ledger threshold, pinned outside the ledger. Code constant == ledger value == this value (meta_checks.threshold_record_problems). Changing a value: edit the code constant, the ledger threshold and this file together, add a 'threshold <name> <old> -> <new> <date> <reason>' line to presets/threshold_changelog.md and update its baseline_sha256 line.",
+ "thresholds": {
+  "AROLL_DUR_TOL_S": 0.15,
+  "AROLL_FRAME_SAMPLES": 5,
+  "AROLL_FRAME_SSIM_MIN": 0.5,
+  "AROLL_VOICE_NCC_MIN": 0.85,
+  "AUDIO_CHANNELS": 2,
+  "AUDIO_RATE_HZ": 48000,
+  "AV_DUR_TOL_S": 0.1,
+  "BROLL_REUSE_TOL_S": 0,
+  "BROLL_SCAN_FPS": 30,
+  "BROLL_SCAN_LONG_SIDE": 480,
+  "BUDGET_S": 60,
+  "CARD_EDGE_BAND_PX": 16,
+  "CARD_EDGE_SAMPLE_S": 0.2,
+  "CARD_RECTS": {
+   "dark": [
+    96,
+    800,
+    984,
+    1810
+   ],
+   "light": [
+    86,
+    790,
+    994,
+    1810
+   ],
+   "popout": [
+    70,
+    1065,
+    1010,
+    1705
+   ]
+  },
+  "CARD_SPECK_MAX": 0,
+  "COMPOSE_LUMA_LIMIT": [
+   16,
+   232
+  ],
+  "CONTRAST_CUT_GUARD_S": 0.1,
+  "CONTRAST_RING_PX": [
+   3,
+   9
+  ],
+  "CONTRAST_SETTLE_S": 0.3,
+  "CORE_ALPHA_MIN": 230,
+  "CROWN_JAG_GATE_PX": 1.2,
+  "CROWN_JITTER_P95_PX": 12,
+  "CROWN_RISE_GATE_PX": 4.0,
+  "DESCRIPTION_MAX_CHARS": 1024,
+  "DOUBLE_BAKE_NCC_MAX": 0.35,
+  "EDGE_GATE_PX": 6.0,
+  "EXACT_OVERLAP_MAX_PX": 0,
+  "FACE_DETECT_MIN_FRAC": 0.8,
+  "FACE_EXPAND": {
+   "side": 0.15,
+   "up": 0.45,
+   "down": 0.1
+  },
+  "FG_MATTE_MIN": 128,
+  "FIDELITY_BLOCK_PX": 16,
+  "FIDELITY_BLUR_PX": 5,
+  "FIDELITY_DILATE_PX": 12,
+  "FIDELITY_INK_P95_MAX": 10.0,
+  "FIDELITY_OUTSIDE_MAX": 6.0,
+  "FLASH_DIFF": 18.0,
+  "FLASH_HELD_MIN_S": 1.0,
+  "FLASH_LUMA_CAP": 220,
+  "FLASH_PLAN_BASE_LUMA": 80.0,
+  "FLASH_PULSE_S": 0.5,
+  "FLASH_SWING": 20,
+  "FRAME_COUNT_TOL": 1,
+  "GAP_EXTRA_PX": 8,
+  "GLINT_EXCLUDE_WEIGHT": 0.05,
+  "HOOK_MASK_MAX_FRAC": 0.3,
+  "HOOK_MASK_PAD_PX": 12,
+  "HOOK_PROXY_FPS": 30,
+  "HOOK_PROXY_SIZE": [
+   270,
+   480
+  ],
+  "HOOK_S": 3.4,
+  "HOOK_WINDOW_S": 3.4,
+  "INK_ALPHA_MIN": 24,
+  "INNER_STRIP_DARK": 0.75,
+  "INNER_STRIP_GATE_PX": 4.0,
+  "ISLAND_LUMA_DIFF": 18,
+  "ISLAND_MIN_AREA_PX": 150,
+  "ISLAND_SCAN_HZ": 30,
+  "LAPLACIAN_RATIO_GATE": 1.8,
+  "LUMA_MAX": 235,
+  "LUMA_MIN": 16,
+  "LUMA_TOL_FRAC": 0.0,
+  "MASTER_FPS": 60,
+  "MASTER_SIZE": [
+   1080,
+   1920
+  ],
+  "MASTER_VS_COMPILE_LU": 0.3,
+  "MAX_FLASHES_PER_S": 3,
+  "MEASURED_TOL_HALFRES_PX": 24,
+  "MIN_CONTRAST_RATIO": 3.0,
+  "MIN_MEAN_DIFF": 2.0,
+  "MIN_TEXT_PX": 64,
+  "MIRROR_FRAME_TOL": 1,
+  "MIRROR_SIZE": [
+   270,
+   480
+  ],
+  "MIRROR_SSIM_MEDIAN_MIN": 0.95,
+  "MIRROR_SSIM_MIN": 0.7,
+  "MIX_XCORR_MIN": 0.98,
+  "NUMERAL_GLYPH_DIFF": 8,
+  "NUMERAL_MARGIN_PX": 16,
+  "OCCLUSION_MAX_FRAC": 0.2,
+  "PIP_MARGIN_PX": 24,
+  "PIP_RECTS": {
+   "br": [
+    700,
+    1446,
+    1012,
+    1836
+   ],
+   "bl": [
+    68,
+    1446,
+    380,
+    1836
+   ]
+  },
+  "PLAN_FACE_BOX": {
+   "card": [
+    300,
+    860,
+    780,
+    1300
+   ],
+   "cutout": [
+    300,
+    760,
+    780,
+    1240
+   ]
+  },
+  "POLARITY_LIGHT_LUMA": 150,
+  "PRESENCE_MIN_FRAC": 0.6,
+  "PRESENCE_MIN_LEVELS": 8,
+  "PRODUCT_ALPHA_MIN": 128,
+  "PRODUCT_DILATE_PX": 24,
+  "PRODUCT_NONE_AREA_FRAC_MAX": 0.02,
+  "PRODUCT_TOP_DILATE_PX": 40,
+  "PRODUCT_TOP_FRAC": 0.2,
+  "REFERENCES_COUNT": 36,
+  "SAFE_ZONE": [
+   50,
+   140,
+   1030,
+   1760
+  ],
+  "SMALL_TEXT_PX": 96,
+  "SOURCE_MIN_FPS": 59.94,
+  "SOURCE_MIN_SHORT_SIDE": 1080,
+  "SPECK_AREA": [
+   12,
+   2500
+  ],
+  "SPECK_DARK": 28.0,
+  "STATIC_DIFF": 1.0,
+  "STATIC_MAX_S": 0.6,
+  "STUDIO14_TARGET_LUFS": -14.0,
+  "STUDIO14_TOL_LU": 0.5,
+  "STUDIO14_TP_DBTP": -1.2,
+  "TRANSIENT": {
+   "offset_f": 5,
+   "spike_luma": 60,
+   "hit_area": 0.00025,
+   "peak_area": 0.0005,
+   "max_area": 0.02,
+   "gap_f": 2,
+   "max_s": 0.5
+  },
+  "VFX_MIN_CHECKED_SAMPLES": 2,
+  "VOICE_PEAK_INNER_MARGIN_DB": 0.08,
+  "VOICE_PEAK_MAX_DBFS": -3.0,
+  "VOICE_PEAK_MIN_DBFS": -5.0,
+  "VOICE_PREP_CLIPPED_MAX": 0,
+  "VOICE_PREP_GR_P99_MAX_DB": 6.0,
+  "VOICE_PREP_HPF_HZ": 70,
+  "VOICE_PREP_LUFS_OFFSET": -0.2,
+  "VOICE_PREP_LUFS_TOL": 0.4,
+  "VOICE_PREP_MAX_ITERS": 6,
+  "WARN_CONTRAST_RATIO": 4.5,
+  "WORD_GAP_MIN_EM": 0.25,
+  "WORD_SPLIT_GAP_LH": 0.18,
+  "XCORR_LAG_MS": 50,
+  "XCORR_RATE_HZ": 16000
+ }
+}

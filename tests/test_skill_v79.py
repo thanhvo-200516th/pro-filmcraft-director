@@ -247,7 +247,8 @@ def test_08_batch_render_audits_plate_text() -> None:
     def fake_run(cmd, **kw):
         jobs = json.loads(Path(cmd[cmd.index("--batch-json") + 1]).read_text(encoding="utf-8"))["jobs"]
         calls.append(jobs)
-        return subprocess.CompletedProcess(cmd, 0, json.dumps({"ok": True, "results": [{"out": j["out"]} for j in jobs]}) + "\n", "")
+        return subprocess.CompletedProcess(cmd, 0, json.dumps({"ok": True, "results": [{"out": j["out"], "fontsUsed": []}   # R8b
+                                                                                         for j in jobs]}) + "\n", "")
 
     real_run, real_node = wpb.subprocess.run, wpb.resolve_node_binary
     wpb.subprocess.run, wpb.resolve_node_binary = fake_run, (lambda: "node")

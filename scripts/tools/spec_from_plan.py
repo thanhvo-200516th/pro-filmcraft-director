@@ -4,10 +4,15 @@ spec_from_plan.py (v10.0.0) — turn a `plan_dviet_kinetic_beat_schedule` plan i
 
     spec_from_plan.py --plan plan.json --words words_tl.json --media-dir DIR --out X.craft.json
                       [--aroll FILE] [--fps 30] [--width 1080] [--height 1920] [--name NAME]
-                      [--auto-sfx KEYWORD] [--no-voice-track]
+                      [--auto-sfx KEYWORD] (--voice work/voice_prep.wav [--voice-report work/voice_prep.json] | --no-voice-track)
 
 The A-roll is `--aroll FILE` when given; otherwise the first video found under --media-dir that is not a render by-product
 (`plates/` and `segs/` folders, `*_master*`, `base.mp4`, alpha `.mov` plates are skipped), preferring an `a-roll` name.
+
+R3a.voice_prep (v10.0.2): the VOICE clip is `--voice FILE`, the WAV that `voice_prep.py` prepared and verified (its report,
+default `<FILE dir>/voice_prep.json`, must be ok and hash the same file); there is no filename discovery and no raw A-roll
+extraction any more. Without `--voice` the tool exits 2 unless `--no-voice-track` is given: that is a ledger waiver flag
+(R3a, R3b) and is written to `meta.waivers` so compile / master_gate see it (WAIVED unless the user approved it).
 
 Applies the conventions that are otherwise undocumented (see `references/21_craft_json_minimal_spec.md`):
   * the V1 clip with embedded audio gets `"audio": false` whenever a VOICE track exists
@@ -33,13 +38,19 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+_TOOLS = Path(__file__).resolve().parent
+if str(_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_TOOLS))
+
+import rules_ledger  # noqa: E402
+from gate_api import InputError  # noqa: E402
+
 VERSION = "10.0.0"
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm"}
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"}
 AROLL_RE = re.compile(r"a[-_ ]?roll", re.I)
 BROLL_RE = re.compile(r"b[-_ ]?roll", re.I)
 MUSIC_RE = re.compile(r"bgm|music|nhac|nhạc|beat", re.I)
-VOICE_RE = re.compile(r"voice|giong|giọng|narrat|\bvo\b", re.I)
 VOICE_TRACK = unicodedata.normalize("NFC", "A1 · Giọng (VOICE)")
 BGM_TRACK = unicodedata.normalize("NFC", "A3 · Nhạc nền (BGM)")
 SFX_TRACK = "A2 · SFX"
@@ -48,7 +59,6 @@ DERIVED_DIRS = {"plates", "segs"}  # render by-products of the work dir: never t
 DERIVED_NAMES = {"base.mp4"}       # the Look S base render
 ALPHA_PIX_PREFIXES = ("yuva", "gbrap", "argb", "rgba", "bgra", "abgr", "ya")
 PROBE_TIMEOUT_S = 120
-EXTRACT_TIMEOUT_S = 1800
 
 
 class PlanError(ValueError):
@@ -124,15 +134,6 @@ def pick_aroll(videos: list[Path]) -> Path:
     return cands[0]
 
 
-def _extract_voice(src: Path, out_wav: Path) -> Path:
-    out_wav.parent.mkdir(parents=True, exist_ok=True)
-    r = _run_tool(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vn", "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(out_wav)],
-                  EXTRACT_TIMEOUT_S, str(src))
-    if r.returncode != 0 or not out_wav.is_file():
-        raise PlanError(f"could not extract voice from {src}: {r.stderr.strip()[-200:]}")
-    return out_wav
-
-
 def _resolve_plate(src: str, plan_dir: Path, media_dir: Path) -> Path | None:
     p = Path(src)
     # relative plate paths may be relative to the planner's cwd (out_dir="work/plates"), the plan folder or the media folder;
@@ -148,6 +149,7 @@ def _trim_overlaps(clips: list[dict[str, Any]], warnings: list[str], label: str)
     for a, b in zip(out, out[1:]):
         if a["at"] + a["dur"] > b["at"] + 1e-6:
             new_dur = round(max(0.05, b["at"] - a["at"]), 6)
+            # M2: diagnostic: build note (overlap trimmed); plate placement is measured on the master by R9b
             warnings.append(f"{label}: '{a['name']}' trimmed {a['dur']:.2f}s -> {new_dur:.2f}s to avoid overlapping '{b['name']}'")
             a["dur"] = new_dur
     return out
@@ -205,7 +207,8 @@ def _opener_clips(
 def build_spec(
     plan: Any, words_doc: Any, media_dir: Path, out_path: Path, *, plan_dir: Path, fps: float = 30.0,
     width: int = 1080, height: int = 1920, name: str | None = None, auto_sfx: str | None = None,
-    voice_track: bool = True, aroll: Path | None = None,
+    voice_track: bool = True, aroll: Path | None = None, voice: Path | None = None,
+    waivers: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     warnings: list[str] = []
     craft_clips = plan.get("craft_clips") if isinstance(plan, dict) else plan
@@ -222,13 +225,12 @@ def build_spec(
 
     voice_src: Path | None = None
     if voice_track:
-        voices = [p for p in media["audio"] if VOICE_RE.search(p.stem)]
-        if voices:
-            voice_src = voices[0].resolve()
-        elif ainfo["has_audio"]:
-            voice_src = _extract_voice(aroll, out_path.parent / f"{out_path.name.replace('.craft.json', '')}_voice.wav").resolve()
-        else:
-            warnings.append("A-roll has no audio and no voice file in --media-dir: no VOICE track written")
+        if voice is None:
+            raise PlanError("R3a.voice_prep: pass --voice work/voice_prep.wav (prepared by voice_prep.py); "
+                            "--no-voice-track is a waiver (R3a / R3b) that needs the user's approval")
+        if not voice.is_file():
+            raise PlanError(f"--voice file not found: {voice}")
+        voice_src = voice.resolve()
 
     v1_clip: dict[str, Any] = {"name": f"A-roll · {aroll.stem}", "src": str(aroll), "in": 0.0, "at": 0.0, "dur": vdur}
     if voice_src is not None:
@@ -242,6 +244,7 @@ def build_spec(
             raise PlanError(f"craft_clips[{i - 1}] needs at least `at` (got {cc!r})")
         at = round(float(cc["at"]), 6)
         if at >= vdur:
+            # M2: diagnostic: build note; a dropped plan beat is a missing plate caught on the master by R9b.ink_reconciliation
             warnings.append(f"craft_clips[{i - 1}] starts at {at:.2f}s >= video length {vdur:.2f}s: dropped")
             continue
         dur = round(min(float(cc.get("dur") or 1.0), vdur - at), 6)
@@ -254,6 +257,7 @@ def build_spec(
             meta = cc.get("typo_kinetic_meta") or {}
             txt = unicodedata.normalize("NFC", " ".join(str(meta.get(k) or "").strip() for k in ("main_text", "accent_text")).strip())
             if not txt:
+                # M2: diagnostic: build note; a dropped plan beat is a missing plate caught on the master by R9b.ink_reconciliation
                 warnings.append(f"craft_clips[{i - 1}]: plate missing and no main_text; dropped")
                 continue
             pos = (cc.get("motion") or {}).get("position") or [meta.get("pos_x", width / 2), meta.get("pos_y", height * 0.2)]
@@ -262,6 +266,7 @@ def build_spec(
                 "color": str(meta.get("base_hex") or "#FAFAFA"), "position": [float(pos[0]), float(pos[1])],
                 "at": at, "dur": dur,
             })
+            # M2: diagnostic: build note (native text fallback); its ink is measured on the master by R1a / R9b
             warnings.append(f"craft_clips[{i - 1}]: plate {cc.get('src')!r} not found, native text clip used")
     if plates:
         tracks.append({"type": "video", "name": "V2 · Kinetic", "clips": _trim_overlaps(plates, warnings, "V2")})
@@ -297,6 +302,8 @@ def build_spec(
     }
     if isinstance(plan, dict) and plan.get("opener"):
         spec["meta"]["opener"] = "flicker"
+    if waivers:
+        spec["meta"]["waivers"] = list(waivers)
     return spec, warnings
 
 
@@ -312,17 +319,38 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--height", type=int, default=1920)
     ap.add_argument("--name")
     ap.add_argument("--auto-sfx", metavar="KEYWORD", help="add one `AUTO:<KEYWORD>` SFX clip per beat")
-    ap.add_argument("--no-voice-track", action="store_true", help="keep the A-roll's embedded audio on V1 (no VOICE track)")
+    ap.add_argument("--voice", type=Path, help="R3a: the prepared voice WAV (voice_prep.py --out), the VOICE clip")
+    ap.add_argument("--voice-report", type=Path,
+                    help="voice_prep.py --report of --voice (default: voice_prep.json next to --voice)")
+    ap.add_argument("--no-voice-track", action="store_true",
+                    help="WAIVER (R3a / R3b): keep the A-roll's embedded audio on V1 (no VOICE track); needs a user-approved "
+                         "work/waivers.json entry or master_gate returns WAIVED (exit 3)")
     args = ap.parse_args(argv)
 
     plan_path, out = Path(args.plan), Path(args.out)
     try:
+        if args.voice is not None and args.no_voice_track:
+            raise PlanError("--voice and --no-voice-track are mutually exclusive")
+        voice_meta = None
+        if args.voice is not None:
+            import voice_prep  # noqa: PLC0415  (only with --voice)
+
+            report = args.voice_report or args.voice.with_name("voice_prep.json")
+            try:
+                doc = voice_prep.verify_prepared(args.voice, report)
+            except InputError as exc:
+                raise PlanError(str(exc)) from exc
+            voice_meta = {"src": str(args.voice.resolve()), "report": str(Path(report).resolve()),
+                          "audio_profile": doc.get("audio_profile"), "sha256": doc.get("out_sha256")}
+        waivers = rules_ledger.collect_waivers("spec_from_plan.py", args)
         spec, warns = build_spec(
             _load_json(plan_path), _load_json(Path(args.words)), Path(args.media_dir).resolve(), out.resolve(),
             plan_dir=plan_path.resolve().parent, fps=args.fps, width=args.width, height=args.height,
             name=args.name, auto_sfx=args.auto_sfx, voice_track=not args.no_voice_track,
-            aroll=Path(args.aroll) if args.aroll else None,
+            aroll=Path(args.aroll) if args.aroll else None, voice=args.voice, waivers=waivers,
         )
+        if voice_meta:
+            spec["meta"]["voice_prep"] = voice_meta
     except PlanError as exc:
         print(f"spec_from_plan: {exc}", file=sys.stderr)
         return 2

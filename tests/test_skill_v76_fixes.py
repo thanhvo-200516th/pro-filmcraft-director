@@ -117,7 +117,8 @@ def test_03_missing_required_prop_raises_with_demo_escape() -> None:
 
 
 def test_04_kt05_wall_hop_pos_x_and_clamp() -> None:
-    beats = [{"kicker": "mắc bệnh", "main_text": "sử dụng AI khá dài dòng", "accent_text": "không thật", "role": "wall"}]
+    beats = [{"kicker": "mắc bệnh", "main_text": "sử dụng AI khá dài dòng", "accent_text": "không thật", "role": "wall",
+              "polarity": "dark"}]   # v10.0.2 R2b: no scenes= -> the beat carries its polarity
     for cam in ("center", "left_third", "right_third"):
         plan = tc.plan_dviet_kinetic_beat_schedule(
             [{**beats[0], "cam_mode": cam}], None, cranial_zone={"hair_top_y": 862.0, "chin_y": 1365.0}

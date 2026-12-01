@@ -23,6 +23,8 @@ and `hook_motion_floor` (a BACKGROUND reset in every 1.0 s of 0-3.4 s; PiP pops 
 v8.1.0 (v4 review): `check_text_legibility` (every overlay text / card label at font x plate scale), `text_coverage` (no text-free gap > 150 ms in 0-3 s), `flash_luma_cap` / `flash_rate` and `word_gap_collision` (motion_gate), `first_text_late` (`strict_first_text=True`, the default: text at or before the first word).
 
 CLI: studio_recipe.py --words W.json --duration D --out scenes.json [--look S|D]   (exit 0 ok, 2 bad input, 3 rule violated)
+v10.0.2 (R2b): `check_plan(plan, scenes)` and `studio_recipe.py --check-plan plan.json --scenes scenes.json` (exit 0 ok, 2 when a
+beat's polarity differs from text_layout.polarity_for(its scene) or cannot be checked); contrast limits come from the preset only.
 """
 
 from __future__ import annotations
@@ -244,7 +246,7 @@ def check_text_legibility(items: list[dict], preset: dict | None = None, H: int 
             bad.append(_f("text_min_size", f"text '{e.get('id')}' font {px:.0f} px (font x plate scale) < {mo['min_font_px']} px", sev, t0, value=round(px, 1), limit=mo["min_font_px"], id=e.get("id")))
         if fr is not None and fr < mo["min_text_box_frac"]:
             bad.append(_f("text_min_size", f"text '{e.get('id')}' glyph box {fr:.4f} < {mo['min_text_box_frac']} of frame height", sev, t0, value=round(fr, 4), limit=mo["min_text_box_frac"], id=e.get("id")))
-        bad += [_f("text_contrast", f"text '{e.get('id')}' contrast {cr:.2f}:1 against its background < {lim}:1: heavier weight, stronger shadow / halo or a scrim", "error" if cr < mr else "warn", t0, value=round(cr, 2), limit=lim, id=e.get("id")) for mr, wr in [(mo.get("min_contrast_ratio", 3.0), mo.get("warn_contrast_ratio", 4.5))] if cr < wr for lim in [mr if cr < mr else wr]] if cr is not None else []
+        bad += [_f("text_contrast", f"text '{e.get('id')}' contrast {cr:.2f}:1 against its background < {lim}:1: heavier weight, stronger shadow / halo or a scrim", "error" if cr < mr else "warn", t0, value=round(cr, 2), limit=lim, id=e.get("id")) for mr, wr in [(mo["min_contrast_ratio"], mo["warn_contrast_ratio"])] if cr < wr for lim in [mr if cr < mr else wr]] if cr is not None else []
     return bad
 
 
@@ -455,13 +457,74 @@ def check_source_reuse(shots: list[dict], preset: dict | None = None) -> list[di
     return bad
 
 
+def _tools_on_path() -> None:
+    if str(Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+
+def check_plan(plan: dict, scenes) -> list:
+    """v10.0.2 R2b: every beat of a plan_dviet_kinetic_beat_schedule plan carries `polarity` == text_layout.polarity_for(the scene
+    its `at` lands in). Returns gate_api.Finding errors (via rules_ledger.report; empty = ok). A beat with no time, outside every
+    scene or with no polarity is a finding too; a bad plan / scenes document raises gate_api.InputError."""
+    _tools_on_path()
+    import rules_ledger as rl  # noqa: PLC0415
+    import text_layout as tl  # noqa: PLC0415
+    from gate_api import InputError  # noqa: PLC0415
+
+    beats = plan.get("beats") if isinstance(plan, dict) else None
+    if not isinstance(beats, list):
+        raise InputError("plan must be a plan_dviet_kinetic_beat_schedule document with a `beats` list")
+    rows, out = tl.scene_rows(scenes), []
+    for i, b in enumerate(beats):
+        t = b.get("at") if isinstance(b, dict) else None
+        if t is None:
+            out.append(rl.report("R2b.polarity_derived", False, f"beat {i} has no `at` time: its scene (and polarity) cannot be checked"))
+            continue
+        sc = tl.scene_at(rows, float(t))
+        if sc is None:
+            out.append(rl.report("R2b.polarity_derived", False, f"beat {i} at {float(t):.2f} s lies outside every scene", t=float(t)))
+            continue
+        want, got = tl.scene_polarity(sc), b.get("polarity")
+        out.append(rl.report("R2b.polarity_derived", got == want, f"beat {i} at {float(t):.2f} s has polarity {got!r}, scene "
+                             f"{sc.get('id')!r} (mode {sc.get('mode')}{', pop-out' if sc.get('popout') else ''}) derives {want!r}",
+                             t=float(t), scene=str(sc.get("id"))))
+    return [f for f in out if f is not None]
+
+
+def _check_plan_cli(plan_path: str, scenes_path: str) -> int:
+    """--check-plan: exit 0 when every beat's polarity matches its scene, 2 on any finding or bad input (R2b control)."""
+    _tools_on_path()
+    from gate_api import EXIT_INPUT, EXIT_OK, InputError  # noqa: PLC0415
+
+    try:
+        findings = check_plan(json.loads(Path(plan_path).read_text(encoding="utf-8")),
+                              json.loads(Path(scenes_path).read_text(encoding="utf-8")))
+    except (OSError, ValueError, InputError) as exc:
+        print(f"studio_recipe --check-plan: {exc}", file=sys.stderr)
+        return EXIT_INPUT
+    for f in findings:
+        print(f"  {f.severity}: {f.rule}: {f.detail}", file=sys.stderr)
+    print(f"[STUDIO RECIPE v{VERSION}] check-plan {plan_path}: {len(findings)} finding(s)")
+    return EXIT_INPUT if any(f.severity != "advisory" for f in findings) else EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Look S scene planner (V21 pattern): words json + duration -> scenes.json")
-    ap.add_argument("--words", required=True, help="words_tl json: probe dict doc ({'words': ...}) or bare list; a word is [word, t0, t1] or whisper {word, start, end}")
-    ap.add_argument("--duration", required=True, type=float, help="timeline duration in seconds")
-    ap.add_argument("--out", required=True, help="scenes.json to write")
+    ap = argparse.ArgumentParser(description="Look S scene planner (V21 pattern): words json + duration -> scenes.json; "
+                                             "--check-plan PLAN --scenes SCENES checks beat polarity (R2b)")
+    ap.add_argument("--words", help="words_tl json: probe dict doc ({'words': ...}) or bare list; a word is [word, t0, t1] or whisper {word, start, end}")
+    ap.add_argument("--duration", type=float, help="timeline duration in seconds")
+    ap.add_argument("--out", help="scenes.json to write")
     ap.add_argument("--look", default="S", choices=("S", "D"), help="S studio (default) or D plain screen-strip")
+    ap.add_argument("--check-plan", default=None, help="plan.json (plan_dviet_kinetic_beat_schedule) to check against --scenes")
+    ap.add_argument("--scenes", default=None, help="scenes.json for --check-plan")
     args = ap.parse_args(argv)
+    if args.check_plan is not None:
+        if not args.scenes:
+            ap.error("--check-plan needs --scenes")
+        return _check_plan_cli(args.check_plan, args.scenes)
+    missing = [f"--{k}" for k in ("words", "duration", "out") if getattr(args, k) is None]
+    if missing:
+        ap.error(f"the following arguments are required: {', '.join(missing)}")
     try:
         plan = plan_scenes(json.loads(Path(args.words).read_text(encoding="utf-8")), args.duration, args.look, strict=True)
     except (OSError, ValueError, TypeError, IndexError, KeyError) as exc:

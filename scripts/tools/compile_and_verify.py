@@ -93,7 +93,14 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.signal import correlate
 
+_TOOLS_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+import rules_ledger  # noqa: E402  (v10.0.2 rules system: every compile finding goes through rules_ledger.report)
+from gate_api import EXIT_INPUT, Finding, InputError  # noqa: E402
+
 COMPILER_VERSION = "10.0.0"
+VOICE_PEAK_INNER_MARGIN_DB = 0.08  # ledger R3a mirror: voice gain is kept this far inside rules.json voice_peak_dbfs
 TICKS_PER_SECOND = 254_016_000_000
 SR = 48000
 ENV5_WIN = 240  # 5.0 ms boxcar window at 48 kHz (matches thlib/sfxlib.py::_ENV5_WIN)
@@ -177,7 +184,7 @@ def _load_sidecar_typo_meta(src_str: str | None, spec_dir: Path | None = None) -
                     if isinstance(doc, dict):
                         return doc
                 except (OSError, json.JSONDecodeError):
-                    pass
+                    continue  # unreadable sidecar: try the next candidate name
     return None
 
 V70_MICRO_BRIDGE_ALIASES: dict[str, str] = {
@@ -402,7 +409,7 @@ def _load_disk_sfx_cache() -> dict[str, dict[str, Any]]:
                 _DISK_SFX_CACHE = data
                 return _DISK_SFX_CACHE
         except (OSError, json.JSONDecodeError):
-            pass
+            continue  # corrupt / unreadable cache file: try the legacy path, else start empty
     _DISK_SFX_CACHE = {}
     return _DISK_SFX_CACHE
 
@@ -420,8 +427,8 @@ def _flush_disk_sfx_cache() -> None:
         )
         os.replace(tmp_path, SFX_ACOUSTIC_CACHE_PATH)  # atomic: parallel compiles never read a half-written cache
         _DISK_SFX_CACHE_DIRTY = False
-    except OSError:
-        pass
+    except OSError as exc:
+        print(f"WARNING: SFX acoustic cache not saved ({SFX_ACOUSTIC_CACHE_PATH}): {exc}", file=sys.stderr)
 
 
 @lru_cache(maxsize=None)
@@ -458,7 +465,7 @@ def probe_media_duration(path_str: str) -> float | None:
             if math.isfinite(fd) and fd > 0:
                 candidates.append(fd)
         except ValueError:
-            pass
+            fd = None  # unparsable container duration: the stream durations decide
 
     for st in data.get("streams") or []:
         if st.get("codec_type") in ("video", "audio") and st.get("duration") is not None:
@@ -467,7 +474,7 @@ def probe_media_duration(path_str: str) -> float | None:
                 if math.isfinite(sd) and sd > 0:
                     candidates.append(sd)
             except ValueError:
-                pass
+                continue  # unparsable stream duration: skip this stream
 
     return min(candidates) if candidates else None
 
@@ -735,6 +742,7 @@ def audit_sfx_sync_r217(
             }
             cue_reports.append(rec)
             muted_cues.append(rec)
+            # M2: diagnostic: legacy R217 SFX audit note; R3b / R9a decide the verdict
             warnings.append(
                 f"R217 MUTED_SFX: Cue '{cue_label}' (peak={pk_s:.2f}s) has zero energy in mix.wav "
                 f"— Fix: unmute track or raise clip '{cue_label}' gain_db at {pk_s:.2f}s"
@@ -761,6 +769,7 @@ def audit_sfx_sync_r217(
         cue_reports.append(rec)
         if abs(offset_f) > 3.0:
             shifted_cues.append(rec)
+            # M2: diagnostic: legacy R217 SFX audit note; R3b / R9a decide the verdict
             warnings.append(
                 f"R217 SFX_SHIFT: Cue '{cue_label}' (peak={pk_s:.2f}s) shifted by {offset_f:+.2f} frames (> 3f) in mix.wav "
                 f"— Fix: shift clip '{cue_label}' at by {-offset_f / fps:+.3f}s ({-offset_f:+.1f} frames)"
@@ -2352,7 +2361,7 @@ def voice_delta_window(rules_path: Path, init_vb_trim: float) -> tuple[float, fl
     With the default rules (-5..-3, target -4) this is exactly `(-0.92 - init, +0.92 - init)`."""
     vp = json.loads(Path(rules_path).read_text(encoding="utf-8"))["params"]["audio"]["voice_peak_dbfs"]
     base = float(vp["target"]) + float(init_vb_trim)
-    return float(vp["min"]) + 0.08 - base, float(vp["max"]) - 0.08 - base
+    return float(vp["min"]) + VOICE_PEAK_INNER_MARGIN_DB - base, float(vp["max"]) - VOICE_PEAK_INNER_MARGIN_DB - base
 
 
 def voice_pretrim_db(rules_path: Path, init_vb_trim: float) -> float:
@@ -2377,9 +2386,9 @@ def voice_peak_retrim_delta(
     vp = json.loads(Path(rules_path).read_text(encoding="utf-8"))["params"]["audio"]["voice_peak_dbfs"]
     peak = float(item["value"])
     if peak > float(vp["max"]):
-        want = float(vp["max"]) - 0.08 - peak
+        want = float(vp["max"]) - VOICE_PEAK_INNER_MARGIN_DB - peak
     elif peak < float(vp["min"]):
-        want = float(vp["min"]) + 0.08 - peak
+        want = float(vp["min"]) + VOICE_PEAK_INNER_MARGIN_DB - peak
     else:
         return 0.0
     lo = float(target_lufs) - tol_lu - float(lufs)
@@ -2699,7 +2708,7 @@ def _load_pil_font(font_path: str | None, size_px: int) -> ImageFont.FreeTypeFon
         try:
             return ImageFont.truetype(font_path, max(8, size_px))
         except OSError:
-            pass
+            return ImageFont.load_default()  # unreadable font file: PIL default font for the QA label
     return ImageFont.load_default()
 
 
@@ -3107,6 +3116,7 @@ def run_full_visual_rigor_gate5(
             fix_parts.append(f"move pos_y to {round(cur_py + dy, 1)}")
             out_sides.append(f"y={iy0:.0f}..{iy1:.0f}")
         if out_sides:
+            # M2: diagnostic: row feeds visual_rigor_findings -> R1a.text_clear_exact via rules_ledger.report
             safe_zone_warnings.append(
                 {
                     "track": tname,
@@ -3159,6 +3169,7 @@ def run_full_visual_rigor_gate5(
                     target_top = bands["mouth_band"][3] + 18.0
                     safe_y = min(SAFE_ZONE_BOX["y_max"] - 20.0, round(cur_py + (target_top - iy0), 1))
 
+                # M2: diagnostic: row feeds visual_rigor_findings -> R1b.text_clear_measured via rules_ledger.report
                 face_room_warnings.append(
                     {
                         "track": tname,
@@ -3831,6 +3842,7 @@ def audit_chromatic_diversity(
                 + ", use #FAFAFA/#111111 neutrals & #EEF4EA/#FAFAFA polarity flips; or set meta.color_policy='multi_hue_6')"
             )
             warning_codes.append("RAINBOW_HUE_SOUP")
+            # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
             warnings.append(
                 {
                     "code": "RAINBOW_HUE_SOUP",
@@ -3852,6 +3864,7 @@ def audit_chromatic_diversity(
                 f"'{keep_pair[1]}' (<= 45%)"
             )
             warning_codes.append("COLOR_WORLD_FRAGMENTED")
+            # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
             warnings.append(
                 {
                     "code": "COLOR_WORLD_FRAGMENTED",
@@ -3872,6 +3885,7 @@ def audit_chromatic_diversity(
             )
             fix_soup = "consolidate accents into SEMANTIC_4ACT_JEWEL_PALETTES (#F5C451, #FF4D5E, #34D399, #7DD3FC on #FAFAFA)"
             warning_codes.append("RAINBOW_HUE_SOUP")
+            # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
             warnings.append(
                 {
                     "code": "RAINBOW_HUE_SOUP",
@@ -3904,6 +3918,7 @@ def audit_chromatic_diversity(
                     f"Hero clips to {', '.join(alt_buckets[:2])} so each hue stays <= 35%)"
                 )
                 warning_codes.append("MONO_HUE_OVERUSE")
+                # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
                 warnings.append(
                     {
                         "code": "MONO_HUE_OVERUSE",
@@ -3948,6 +3963,7 @@ def audit_chromatic_diversity(
                 )
                 if "CONSECUTIVE_HERO_HUE_REPEAT" not in warning_codes:
                     warning_codes.append("CONSECUTIVE_HERO_HUE_REPEAT")
+                # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
                 warnings.append(
                     {
                         "code": "CONSECUTIVE_HERO_HUE_REPEAT",
@@ -4629,6 +4645,7 @@ def audit_transition_and_rhythm_continuity(
         )
         if "DEAD_POSTCUT_CAMERA_HOLD" not in warning_codes:
             warning_codes.append("DEAD_POSTCUT_CAMERA_HOLD")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "DEAD_POSTCUT_CAMERA_HOLD",
@@ -4655,6 +4672,7 @@ def audit_transition_and_rhythm_continuity(
             "carry wgpu transitions and 55%–75% breathe as clean 0-frame hard cuts or vocal J-cuts"
         )
         warning_codes.append("OVER_TRANSITIONED_SPAM")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "OVER_TRANSITIONED_SPAM",
@@ -4678,6 +4696,7 @@ def audit_transition_and_rhythm_continuity(
             f"or pre-lead incoming voice to [-650ms..-140ms] for a True Vocal J-Cut"
         )
         warning_codes.append("SLOPPY_MID_SYLLABLE_CUT")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "SLOPPY_MID_SYLLABLE_CUT",
@@ -4700,6 +4719,7 @@ def audit_transition_and_rhythm_continuity(
             "(<= 5/min) strictly for major act/polarity turns or Music Stop drops"
         )
         warning_codes.append("WHOOSH_OVERLOAD")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "WHOOSH_OVERLOAD",
@@ -5247,6 +5267,7 @@ def audit_secondary_text_groups(
             f"[{c0['overlap_start_s']:.2f}s..{c0['overlap_end_s']:.2f}s] so strictly 1 focal point is active"
         )
         warning_codes.append("HERO_BOTTOM_CAPTION_COLLISION")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "HERO_BOTTOM_CAPTION_COLLISION",
@@ -5269,6 +5290,7 @@ def audit_secondary_text_groups(
             f"[{ct0['overlap_start_s']:.2f}s..{ct0['overlap_end_s']:.2f}s] to enforce Card <-> Text mutex"
         )
         warning_codes.append("CARD_TEXT_COLLISION")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "CARD_TEXT_COLLISION",
@@ -5289,6 +5311,7 @@ def audit_secondary_text_groups(
             "or shrink G2 bottom caption to <= 26–30pt whisper size and suppress G1/G3 during graphic cards)"
         )
         warning_codes.append("FRAME_CLUTTER_OVERLOAD")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "FRAME_CLUTTER_OVERLOAD",
@@ -5310,6 +5333,7 @@ def audit_secondary_text_groups(
             "(0.78–0.92), reserving ALL-CAPS strictly for <= 30% shock punch words"
         )
         warning_codes.append("ALL_CAPS_HERO_OVERUSE")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "ALL_CAPS_HERO_OVERUSE",
@@ -5987,6 +6011,7 @@ def audit_cranial_exclusion(
                 violations.append(rec_v)
                 if "CRANIAL_EXCLUSION_VIOLATION" not in warning_codes:
                     warning_codes.append("CRANIAL_EXCLUSION_VIOLATION")
+                # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
                 warnings.append(
                     {
                         "code": "CRANIAL_EXCLUSION_VIOLATION",
@@ -6000,6 +6025,7 @@ def audit_cranial_exclusion(
 
     if unaudited_no_data:
         warning_codes.append("CRANIAL_NO_DATA")
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": "CRANIAL_NO_DATA",
@@ -6234,6 +6260,7 @@ def audit_industry_cri100_veto(
         violations.append(rec)
         if code not in warning_codes:
             warning_codes.append(code)
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": code,
@@ -6594,6 +6621,7 @@ def audit_kinetic_typography_choreography(
         violations.append(rec)
         if code not in warning_codes:
             warning_codes.append(code)
+        # M2: diagnostic: legacy aesthetic audit NOTE (never in compile_verdict); rendered rules run in master_gate
         warnings.append(
             {
                 "code": code,
@@ -7260,7 +7288,7 @@ def build_4x4_contact_sheet(
                 font = ImageFont.truetype(fp, 15)
                 break
             except OSError:
-                pass
+                continue  # unreadable font file: try the next candidate
 
     png_fallbacks = sorted(qa_frames_dir.glob("*.png"))
     for idx in range(min(16, len(planned_frames))):
@@ -7468,7 +7496,7 @@ def write_editor_report_md(report_path: Path, summary: dict[str, Any]) -> Path:
       - Ruling `R200` `claim_gate` notice (when active)
       - Concrete `— Fix:` recommendations
     """
-    verdict = summary.get("verdict", "REJECTED")
+    verdict = summary.get("compile_verdict", "REJECTED")
     tier_used = summary.get("tier_used", "fast")
     owner_stage = summary.get("owner_stage")
     gates = summary.get("gates", {})
@@ -7505,7 +7533,8 @@ def write_editor_report_md(report_path: Path, summary: dict[str, Any]) -> Path:
     lines: list[str] = [
         f"# EDITOR-REPORT — `{Path(str(inputs.get('out') or 'project.fcproj')).name}` (Compiler v{COMPILER_VERSION})",
         "",
-        f"- **Phán quyết (Verdict):** `{verdict}`" + (f" · **Owner Stage:** `{owner_stage}`" if owner_stage else ""),
+        f"- **Phán quyết (Verdict):** `{verdict}` (compile; chưa phải giao hàng: chỉ `master_gate.py --publish` mới giao master)"
+        + (f" · **Owner Stage:** `{owner_stage}`" if owner_stage else ""),
         f"- **Chế độ kiểm định (Tier):** `{tier_used}` (yêu cầu: `{inputs.get('tier_requested', 'auto')}`)",
         f"- **Tổng thời gian thực thi:** `{summary.get('total_elapsed_sec', 0.0):.2f}s`",
         f"- **File `.fcproj` xuất ra:** `{outputs.get('fcproj') or inputs.get('out')}`",
@@ -8202,15 +8231,15 @@ def _run_self_tests() -> int:
 
         clean_plan = _tc.plan_dviet_kinetic_beat_schedule(
             [
-                {"main_text": "video sản phẩm", "badge_text": "AI STUDIO", "role": "hook"},
-                {"main_text": "mình là thành", "role": "quiet"},
-                {"main_text": "sử dụng ai", "role": "wall", "cam_mode": "left_third"},
-                {"main_text": "giả trân", "accent_text": "nhựa không thật", "is_pain": True},
-                {"main_text": "3 bước", "accent_text": "khóa ảnh", "badge_text": "3 STEPS", "role": "step"},
-                {"main_text": "kết cấu", "accent_text": "không biến dạng", "role": "solution"},
-                {"main_text": "ánh sáng studio", "role": "quiet"},
-                {"main_text": "đổ bóng", "accent_text": "chân thật", "has_arc": True},
-                {"main_text": "camera", "accent_text": "điện ảnh", "swap_words": ["camera", "điện ảnh"], "role": "swap"},
+                {"polarity": "dark", "main_text": "video sản phẩm", "badge_text": "AI STUDIO", "role": "hook"},
+                {"polarity": "dark", "main_text": "mình là thành", "role": "quiet"},
+                {"polarity": "dark", "main_text": "sử dụng ai", "role": "wall", "cam_mode": "left_third"},
+                {"polarity": "dark", "main_text": "giả trân", "accent_text": "nhựa không thật", "is_pain": True},
+                {"polarity": "dark", "main_text": "3 bước", "accent_text": "khóa ảnh", "badge_text": "3 STEPS", "role": "step"},
+                {"polarity": "dark", "main_text": "kết cấu", "accent_text": "không biến dạng", "role": "solution"},
+                {"polarity": "dark", "main_text": "ánh sáng studio", "role": "quiet"},
+                {"polarity": "dark", "main_text": "đổ bóng", "accent_text": "chân thật", "has_arc": True},
+                {"polarity": "dark", "main_text": "camera", "accent_text": "điện ảnh", "swap_words": ["camera", "điện ảnh"], "role": "swap"},
             ],
             [
                 ["video", 0.40, 0.72], ["sản", 0.72, 0.96], ["phẩm", 0.96, 1.28],
@@ -8287,7 +8316,136 @@ def _run_self_tests() -> int:
     return 0
 
 
-def parse_args() -> argparse.Namespace:
+# ==============================================================================
+# v10.0.2 rules system (SPEC 1.0 M2, 1.3 R3b / R3d, 1.8 R9b): every compile finding goes through rules_ledger.report,
+# rules_ledger.verdict is the only verdict; exit 0 VERIFIED / DONE_WITH_CONCERNS, 1 REJECTED, 2 input, 3 WAIVED
+# ==============================================================================
+STEM_ITEM_ROLES: dict[str, tuple[str, ...]] = {
+    "master_lufs": (), "true_peak": (), "voice_peak": ("voice",), "sfx_peak": ("sfx",),
+    "bgm_below_voice": ("voice", "bgm"), "speech_floor": ("voice", "bgm"),
+}
+STRICT_AUDIO_PROFILES = ("studio_14", "tiktok_loud")   # R3b stem items are errors here (and under --strict-rules)
+GATE6_LUFS_MAX_DEV_LU = 0.55                            # closed-loop integrated loudness bound of Gate 6 (unchanged)
+VOICE_PREP_FIX = ("prepare the voice with scripts/tools/voice_prep.py (--audio-profile studio_14) and rebuild the spec with "
+                  "spec_from_plan.py --voice work/voice_prep.wav")
+LOOK_S_AUDIO_PROFILE = "studio_14"
+
+
+def evaluate_audio_gate(
+    stems_check_res: list[dict[str, Any]] | None,
+    ebur_metrics: dict[str, Any],
+    post_aac_tp: float | None,
+    profile: str,
+    strict: bool,
+    *,
+    target_lufs: float | None = None,
+    tp_ceiling: float | None = None,
+    audio_roles: set[str] | None = None,
+    audio_track_present: bool = True,
+) -> list[Finding]:
+    """R3b.stem_gate_blocking: Gate 6 audio findings (extracted from the v10.0.1 concerns at the end of Gate 6).
+
+    Errors: every stems_check FAIL (advisory only under `platform` without --strict-rules), an audio_levels SKIP of a rule whose
+    role(s) are in the spec (a rule whose role is absent from the spec is not applicable), no verdicts at all, a non-finite
+    LUFS, a PCM or post-AAC true peak above the profile ceiling, |LUFS - target| > 0.55 LU, and an audio track that has no
+    classified role. A missing post-AAC measurement with audio present is an error too (fail closed)."""
+    prof = resolve_audio_profile(profile)
+    target = float(prof["target_lufs"] if target_lufs is None else target_lufs)
+    ceiling = float(prof["true_peak_dbtp"] if tp_ceiling is None else tp_ceiling)
+    roles = set(audio_roles or ())
+    out: list[Finding | None] = []
+    stem_sev = "advisory" if (profile not in STRICT_AUDIO_PROFILES and not strict) else "error"
+    items = list(stems_check_res or [])
+    for it in items:
+        sid = str(it.get("id", "audio_check"))
+        status = it.get("status")
+        if status == "FAIL":
+            out.append(rules_ledger.report(
+                "R3b.stem_gate_blocking", False, f"stems_check {sid}={it.get('value')} outside {it.get('rule')} — Fix: {VOICE_PREP_FIX}",
+                value=it.get("value") if _is_num(it.get("value")) else None, severity=stem_sev))
+        elif status == "SKIP" and set(STEM_ITEM_ROLES.get(sid, ())) <= roles:
+            out.append(rules_ledger.report(
+                "R3b.stem_gate_blocking", False, f"audio_levels did not measure {sid} (SKIP) although its stem role(s) "
+                f"{list(STEM_ITEM_ROLES.get(sid, ()))} are in the spec — Fix: {VOICE_PREP_FIX}"))
+    if roles and not items:
+        out.append(rules_ledger.report("R3b.stem_gate_blocking", False,
+                                       "audio_levels check returned no verdicts for a spec with audio roles (fail closed)"))
+    if audio_track_present and not roles:
+        out.append(rules_ledger.report("R3b.stem_gate_blocking", False,
+                                       "the spec has an audio track but no clip was classified as voice / bgm / sfx (empty audio_roles)"))
+    lufs = ebur_metrics.get("lufs")
+    tp = ebur_metrics.get("true_peak_dbtp")
+    if not _is_num(lufs) or not math.isfinite(float(lufs)):
+        out.append(rules_ledger.report("R3b.stem_gate_blocking", False,
+                                       f"master integrated loudness is not finite ({lufs}) — Fix: {VOICE_PREP_FIX}", value=None))
+    elif roles and abs(float(lufs) - target) > GATE6_LUFS_MAX_DEV_LU:
+        out.append(rules_ledger.report(
+            "R3b.stem_gate_blocking", False, f"master I={float(lufs):.2f} LUFS is {abs(float(lufs) - target):.2f} LU from the "
+            f"target {target:g} (> {GATE6_LUFS_MAX_DEV_LU}) — Fix: {VOICE_PREP_FIX}", value=float(lufs), limit=target))
+    if _is_num(tp) and math.isfinite(float(tp)) and float(tp) > ceiling + 1e-6:
+        out.append(rules_ledger.report("R3b.stem_gate_blocking", False,
+                                       f"PCM true peak {float(tp):.2f} dBTP > {ceiling:g} dBTP", value=float(tp), limit=ceiling))
+    if roles and post_aac_tp is None:
+        out.append(rules_ledger.report("R3b.stem_gate_blocking", False, "R35 post-AAC true peak was not measured (fail closed)"))
+    elif post_aac_tp is not None and math.isfinite(float(post_aac_tp)) and float(post_aac_tp) > ceiling + 1e-6:
+        out.append(rules_ledger.report(
+            "R3b.stem_gate_blocking", False, f"R35 post-AAC true peak {float(post_aac_tp):.2f} dBTP > {ceiling:g} dBTP — Fix: lower "
+            f"--limiter and {VOICE_PREP_FIX}", value=float(post_aac_tp), limit=ceiling))
+    return [f for f in out if f is not None]
+
+
+def check_profile_lock(spec_meta: dict[str, Any] | None, audio_profile: str | None) -> list[Finding]:
+    """R3d.look_s_profile_lock: a Look S spec (meta.look == "S", written by look_s_glue with meta.audio_profile_required) must be
+    compiled with that audio profile (studio_14). compile maps a finding to exit 2 (input error)."""
+    meta = spec_meta if isinstance(spec_meta, dict) else {}
+    required = meta.get("audio_profile_required") or (LOOK_S_AUDIO_PROFILE if meta.get("look") == "S" else None)
+    used = audio_profile or "platform"
+    f = rules_ledger.report(
+        "R3d.look_s_profile_lock", required is None or used == required,
+        f"spec meta.look={meta.get('look')!r} requires --audio-profile {required} but compile ran with --audio-profile {used}")
+    return [f] if f is not None else []
+
+
+# Gate 5 text findings the fast tier does not run: master_gate measures the same rules on the delivered master (R9b / R1a / R1b).
+VISUAL_RIGOR_DEFERRED_RULES = ("R1a.text_clear_exact", "R1b.text_clear_measured", "R9b.ink_reconciliation")
+
+
+def visual_rigor_findings(vis_rigor: dict[str, Any]) -> list[tuple[Finding, str, str]]:
+    """Gate 5 (tier full) text findings as errors: SAFE_ZONE -> R1a, FACE_ROOM -> R1b, PLATE_TEXT_PROXY -> R9b.
+    Returns (finding, diagnostic code, fix). The authoritative rendered checks run in master_gate on the master."""
+    out: list[tuple[Finding, str, str]] = []
+    for it in vis_rigor.get("safe_zone_warnings") or []:
+        msg = f"SAFE_ZONE: '{it['clip']}' (at={it['at']:.2f}s) ink [{it['violation']}] outside [50..1030, 140..1760]"
+        f = rules_ledger.report("R1a.text_clear_exact", False, msg, t=float(it["at"]))
+        out.append((f, "SAFE_ZONE", str(it.get("fix", ""))))
+    for it in vis_rigor.get("face_room_warnings") or []:
+        msg = f"FACE_ROOM: '{it['clip']}' (at={it['at']:.2f}s) overlaps {it['band']} by {it['overlap_px']}px"
+        f = rules_ledger.report("R1b.text_clear_measured", False, msg, t=float(it["at"]))
+        out.append((f, "FACE_ROOM", str(it.get("fix", ""))))
+    for it in vis_rigor.get("plate_text_proxies") or []:
+        msg = (f"PLATE_TEXT_PROXY: '{it['clip']}' (at={it['at']:.2f}s) is a text proxy of V2 plate "
+               f"{Path(it['plate']).name} (audited with the plate's alpha ink)")
+        fix = f"put {Path(it['plate']).name} back on V2 so the .fcproj shows the same plate as the master"
+        f = rules_ledger.report("R9b.ink_reconciliation", False, msg, t=float(it["at"]))
+        out.append((f, "PLATE_TEXT_PROXY", fix))
+    return [x for x in out if x[0] is not None]
+
+
+def _finding_row(f: Finding) -> dict[str, Any]:
+    return {k: v for k, v in (("rule", f.rule), ("severity", f.severity), ("detail", f.detail), ("t", f.t), ("value", f.value),
+                              ("limit", f.limit)) if v is not None}
+
+
+def compile_verdict(findings: list[Finding], waivers_used: list[dict[str, Any]], work_dir: Path | None = None) -> tuple[str, int]:
+    """rules_ledger.verdict with the user-approved waivers of `<work>/waivers.json` (never written by the agent)."""
+    approved = rules_ledger.load_approved_waivers(Path(work_dir) / "waivers.json") if work_dir is not None else []
+    return rules_ledger.verdict(findings, waivers_used, approved)
+
+
+REMOVED_FLAGS = ("--hook-gates", "--preview", "--hook-mask")
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         prog="compile_and_verify.py",
         description=(
@@ -8400,22 +8558,17 @@ def parse_args() -> argparse.Namespace:
     )
     ap.add_argument("--limiter", type=float, default=None, help="Master hard_limiter ceiling in dB (default: the --audio-profile ceiling, limiter_db_v793 when present: platform -2.2, studio_14 -1.3, tiktok_loud -1.2)")
     ap.add_argument("--strict-rules", action="store_true", help="Fail build if edit_rules.py or v7.0 Cranial/CRI-100 audits report errors")
-    ap.add_argument(
-        "--hook-gates", action="store_true",
-        help="v7.8.0 (default OFF): run motion_gate.check_motion on --preview (frame diff over 0..3.4 s; failures become concerns)",
-    )
-    ap.add_argument("--preview", help="Rendered preview MP4 that --hook-gates measures")
-    ap.add_argument("--hook-mask", action="append", default=[], metavar="X0,Y0,X1,Y1",
-                    help="Normalised rect (0..1) ignored by --hook-gates (PiP / text box); repeatable")
     ap.add_argument("--open-app", action="store_true", help="Launch FilmCraft desktop GUI (--no-recover) on completion")
     ap.add_argument(
         "--display", default=os.environ.get("CRAFT_DISPLAY") or ":93",
         help="X11 DISPLAY for --open-app (default: $CRAFT_DISPLAY or :93, the isolated craftctl display; pass :0 to open on your desktop)",
     )
     ap.add_argument("--self-test", action="store_true", help="Run v7.0 Stateless Gatekeeper unit & FilmCraft AdjustmentLayer smoke tests")
-    args = ap.parse_args()
-    if args.hook_gates and not args.preview:
-        ap.error("--hook-gates needs --preview <rendered preview .mp4>")
+    raw_argv = sys.argv[1:] if argv is None else list(argv)
+    for flag in REMOVED_FLAGS:
+        if any(a == flag or a.startswith(flag + "=") for a in raw_argv):
+            ap.error(f"{flag} moved to master_gate (R4a): the hook motion gate runs on the delivered master only")
+    args = ap.parse_args(raw_argv)
     if not args.self_test and (not args.spec or not args.out or not args.work):
         ap.error("the following arguments are required unless --self-test is passed: --spec, --out, --work")
     audio_prof = resolve_audio_profile(args.audio_profile)
@@ -8428,22 +8581,8 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def run_hook_gates(preview: str, mask_args: list[str] | None = None, t0: float = 0.0, t1: float = 3.4) -> dict[str, Any]:
-    """v7.8.0 opt-in (`--hook-gates`): `motion_gate.check_motion` on a rendered preview. Pure measurement, never raises on a bad
-    clip (the verdict is in the returned dict); a missing / unreadable preview is reported as ok=False with the reason."""
-    tools = str(Path(__file__).resolve().parent)
-    if tools not in sys.path:
-        sys.path.insert(0, tools)
-    import motion_gate  # noqa: PLC0415 (lazy: the default path never imports it)
-    masks = [tuple(float(x) for x in m.split(",")) for m in (mask_args or [])]
-    try:
-        return motion_gate.check_motion(preview, masks, t0, t1)
-    except (FileNotFoundError, ValueError) as exc:
-        return {"ok": False, "errors": [str(exc)], "mean": 0.0, "max_static_run_s": 0.0, "share_below_1": 0.0}
-
-
-def main() -> int:
-    args = parse_args()
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
     if args.self_test:
         return _run_self_tests()
     t_start_all = time.perf_counter()
@@ -8482,7 +8621,9 @@ def main() -> int:
     }
 
     diagnostics: list[dict[str, str]] = []
-    concerns: list[str] = []
+    findings: list[Finding] = []      # ledger findings (rules_ledger.report); the verdict comes from rules_ledger.verdict
+    notes: list[str] = []             # legacy audits that are not ledger rules: reported, never a verdict input
+    waivers_used: list[dict[str, Any]] = rules_ledger.collect_waivers("compile_and_verify.py", args)
     failure_owner_stage: str | None = None
 
     def _add_diag(gate: str, severity: str, code: str, message: str, fix: str) -> None:
@@ -8496,12 +8637,27 @@ def main() -> int:
             }
         )
 
+    def _record(f: Finding | None, gate: str, code: str, fix: str) -> None:
+        """A ledger finding (from rules_ledger.report): kept for the verdict and shown as an ERROR / ADVISORY diagnostic."""
+        if f is None:
+            return
+        findings.append(f)
+        diagnostics.append({"gate": gate, "severity": f.severity.upper(), "code": code, "rule": f.rule, "message": f.detail,
+                            "fix": fix})
+
+    def _note(gate: str, code: str, message: str, fix: str) -> None:
+        """A legacy audit item with no ledger rule: reported in EDITOR-REPORT, never changes the verdict."""
+        _add_diag(gate, "NOTE", code, message, fix)
+        notes.append(f"{message} — Fix: {fix}" if fix else message)
+
     summary: dict[str, Any] = {
         "ok": False,
         "compiler": "pro-filmcraft-director/scripts/tools/compile_and_verify.py",
         "version": COMPILER_VERSION,
         "tier_used": args.tier if args.tier != "auto" else "fast",
-        "verdict": "REJECTED",
+        "compile_verdict": "REJECTED",
+        "pending_master_gate": True,
+        "waivers_used": waivers_used,
         "owner_stage": None,
         "editor_report": str(editor_report_path),
         "started_at": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -8539,7 +8695,9 @@ def main() -> int:
             "compile_summary": str(summary_path),
         },
         "diagnostics": diagnostics,
-        "concerns": concerns,
+        "concerns": [],
+        "notes": notes,
+        "findings": [],
     }
 
     try:
@@ -8575,6 +8733,16 @@ def main() -> int:
             or ctx_dict.get("selected_archetype")
         )
 
+        lock_findings = check_profile_lock(spec_meta, args.audio_profile)
+        if lock_findings:
+            raise InputError(f"{lock_findings[0].rule}: {lock_findings[0].detail}")
+        for w in spec_meta.get("waivers") or []:   # M3: waiver flags used upstream (spec_from_plan, look_s_glue)
+            if not (isinstance(w, dict) and all(isinstance(w.get(k), str) and w.get(k) for k in ("rule", "flag", "tool"))):
+                raise InputError(f"spec meta.waivers entry {w!r} needs rule / flag / tool")
+            row = {k: w[k] for k in ("rule", "flag", "tool")}
+            if row not in waivers_used:
+                waivers_used.append(row)
+
         tier_used, claim_gate_active = resolve_execution_tier(
             requested_tier=args.tier,
             context_doc=context_doc,
@@ -8602,9 +8770,8 @@ def main() -> int:
                 if isinstance(a, dict) and a.get("owner") == "user" and not a.get("provided")
             ]
             if missing_user_assets:
-                concerns.append(
-                    f"R200 (broll_class=heavy): cảnh thật từ user còn thiếu ({', '.join(missing_user_assets)}) — AI chỉ minh hoạ"
-                )
+                _note("gate8_claim_gate", "R200_USER_FOOTAGE_MISSING",
+                      f"R200 (broll_class=heavy): cảnh thật từ user còn thiếu ({', '.join(missing_user_assets)}) — AI chỉ minh hoạ", "")
 
         sync_sidecar_metadata(spec_in, work_dir, portable_root)
         print(
@@ -8705,13 +8872,12 @@ def main() -> int:
             if item["status"] in ("HARD", "SOFT"):
                 fix_action = build_lint_fix_diagnostic(item, levels_spec_doc)
                 item["actionable_fix"] = fix_action
-                _add_diag(
-                    "gate2_spec_lint",
-                    "ERROR" if item["status"] == "HARD" else "WARN",
-                    item["id"],
-                    f"{item['id']}={item['value']} (target: {item.get('target')})",
-                    fix_action,
-                )
+                if item["status"] == "HARD":  # Gate 2 raises below: a hard stop, exit 1
+                    _add_diag("gate2_spec_lint", "FATAL", item["id"], f"{item['id']}={item['value']} (target: {item.get('target')})",
+                              fix_action)
+                else:
+                    _note("gate2_spec_lint", item["id"], f"Spec Lint SOFT {item['id']}={item['value']} (target: {item.get('target')})",
+                          fix_action)
                 print(f"   [LINT {item['status']:<4}] {item['id']:<26} {item['value']} — Fix: {fix_action}")
             else:
                 print(f"   [LINT {item['status']:<4}] {item['id']:<26} {item['value']}")
@@ -8719,8 +8885,6 @@ def main() -> int:
         hard_items = [x for x in lint_items if x["status"] == "HARD"]
         soft_items = [x for x in lint_items if x["status"] == "SOFT"]
         ok_items = [x for x in lint_items if x["status"] == "OK"]
-        for s_it in soft_items:
-            concerns.append(f"Spec Lint SOFT `{s_it['id']}`: {s_it['value']} — Fix: {s_it.get('actionable_fix', s_it.get('fix', ''))}")
 
         timings["gate2_spec_lint"] = round(time.perf_counter() - t0, 3)
         summary["lint"] = {
@@ -8778,14 +8942,11 @@ def main() -> int:
                 if st_r in ("LỖI", "CẢNH BÁO"):
                     fix_r = build_edit_rule_fix_diagnostic(r_it, levels_spec_doc)
                     r_it["actionable_fix"] = fix_r
-                    _add_diag(
-                        "gate3_edit_rules",
-                        "ERROR" if st_r == "LỖI" else "WARN",
-                        r_it.get("rule", "edit_rule"),
-                        str(r_it.get("detail", "")),
-                        fix_r,
-                    )
-                    concerns.append(f"Edit Rules {st_r} `{r_it.get('rule')}`: {r_it.get('detail')} — Fix: {fix_r}")
+                    if st_r == "LỖI" and args.strict_rules:  # Gate 3 raises below: a hard stop, exit 1
+                        _add_diag("gate3_edit_rules", "FATAL", r_it.get("rule", "edit_rule"), str(r_it.get("detail", "")), fix_r)
+                    else:
+                        _note("gate3_edit_rules", str(r_it.get("rule", "edit_rule")),
+                              f"Edit Rules {st_r} `{r_it.get('rule')}`: {r_it.get('detail')}", fix_r)
                     print(f"   [{st_r:<9}] {r_it['rule']:<56} {r_it['detail']} — Fix: {fix_r}")
                 else:
                     print(f"   [{st_r:<9}] {r_it['rule']:<56} {r_it['detail']}")
@@ -8912,27 +9073,10 @@ def main() -> int:
             for w_item in audit_res.get("warnings") or []:
                 v60_warn_count += 1
                 w_code = str(w_item.get("code", "V70_WARN"))
-                w_sev = str(w_item.get("severity", "WARN"))
                 w_msg = str(w_item.get("message", ""))
                 w_fix = str(w_item.get("fix", ""))
-                _add_diag(audit_name, w_sev, w_code, w_msg, w_fix)
-                if (tier_used == "full" and w_item.get("elevate_concern_in_full")) or w_code in (
-                    "HERO_BOTTOM_CAPTION_COLLISION",
-                    "CARD_TEXT_COLLISION",
-                    "FRAME_CLUTTER_OVERLOAD",
-                    "RAINBOW_HUE_SOUP",
-                    "CRANIAL_EXCLUSION_VIOLATION",
-                    "CRI100_FORBIDDEN_WARM_FILM_BURN",
-                    "CRI100_FORBIDDEN_YELLOW_WARM_LUT",
-                    "DENTAL_FORBIDDEN_HARSH_SFX",
-                    "ENAMEL_GUM_TEXT_OCCLUSION",
-                    "MACRO_SUBJECT_TEXT_OCCLUSION",
-                    "STATIC_HERO_PNG_STAMP",
-                    "LAYOUT_SILHOUETTE_MONOTONY",
-                    "PILL_BADGE_OVERUSE",
-                    "ENTRANCE_STYLE_MONOTONY",
-                ):
-                    concerns.append(f"{w_msg} — Fix: {w_fix}")
+                # legacy v7.x aesthetic audits are not ledger rules (their FAIL / strict paths raise below)
+                _note(audit_name, w_code, w_msg, w_fix)
                 print(f"   ⚠️  [v7.1 {w_code}] {w_msg} — Fix: {w_fix}")
 
         if kinetic_typo_res.get("status") == "FAIL":
@@ -9095,7 +9239,7 @@ def main() -> int:
             # Gate 6: Closed-Loop Loudness + Optional Ruling R35 Post-AAC True Peak Check
             t_l = time.perf_counter()
             ebur_metrics = measure_ebur128(mix_wav_path)
-            if tier_used == "full" and audio_roles:
+            if audio_roles:  # R3b: measured at every tier
                 post_aac_tp_dbtp = measure_post_aac_true_peak_dbtp(mix_wav_path)
 
             if audio_roles:
@@ -9120,7 +9264,6 @@ def main() -> int:
                     str(AUDIO_LEVELS_PY),
                     "check",
                     str(mix_wav_path),
-                    "--allow-skip",
                     "--rules",
                     str(effective_rules),
                 ]
@@ -9130,8 +9273,7 @@ def main() -> int:
 
                 r_chk = subprocess.run(chk_cmd, capture_output=True, text=True, check=False, timeout=_RUN_TIMEOUT_S, encoding="utf-8", errors="replace")
                 m_json = re.search(r"(\[\s*\{.*\}\s*\])\s*$", r_chk.stdout, re.S)
-                if m_json:
-                    stems_check_res = json.loads(m_json.group(1))
+                stems_check_res = json.loads(m_json.group(1)) if m_json else []  # none -> R3b error (fail closed)
                 for line in r_chk.stdout.splitlines():
                     if line.startswith("[") and len(line.strip()) > 2:
                         print(f"   {line}")
@@ -9143,8 +9285,7 @@ def main() -> int:
             lufs_dev = abs(ebur_metrics["lufs"] - float(args.target_lufs)) if math.isfinite(ebur_metrics["lufs"]) else 0.0
             need_lufs_retrim = bool(audio_roles and math.isfinite(ebur_metrics["lufs"]) and lufs_dev > 0.45)
             need_r35_limiter_step = bool(
-                tier_used == "full"
-                and post_aac_tp_dbtp is not None
+                post_aac_tp_dbtp is not None
                 and math.isfinite(post_aac_tp_dbtp)
                 and post_aac_tp_dbtp > args.tp_ceiling + 1e-6
             )
@@ -9218,7 +9359,7 @@ def main() -> int:
                 gates["gate5_postfx_and_contact_sheet"] = "FAIL"
                 bf = vis_rigor["blank_frames"][0]
                 fix_bf = f"inspect corrupt/black V1 source or GPU effect at {bf['time_s']:.2f}s ({bf['png']}, std={bf['grayscale_std']})"
-                _add_diag("gate5_visual_rigor", "ERROR", "BLANK_RENDER", f"Blank QA frame {bf['png']} (std={bf['grayscale_std']} < 10.0)", fix_bf)
+                _add_diag("gate5_visual_rigor", "FATAL", "BLANK_RENDER", f"Blank QA frame {bf['png']} (std={bf['grayscale_std']} < 10.0)", fix_bf)
                 raise RuntimeError(f"Gate 5 BLANK_RENDER at {bf['time_s']:.2f}s ({bf['png']}, grayscale_std={bf['grayscale_std']}) — Fix: {fix_bf}")
 
             for fb_item in vis_rigor["frozen_broll"]:
@@ -9227,29 +9368,13 @@ def main() -> int:
                     f"with moving B-roll video or add `\"still_plate\": true` + Ken Burns `motion.scale`"
                 )
                 msg_fb = f"FROZEN_BROLL: '{fb_item['name']}' at {fb_item['at']:.2f}s has mean(|f2-f1|)={fb_item['mean_abs_diff']} < 0.8"
-                _add_diag("gate5_visual_rigor", "WARN", "FROZEN_BROLL", msg_fb, fix_fb)
-                concerns.append(f"{msg_fb} — Fix: {fix_fb}")
+                _note("gate5_visual_rigor", "FROZEN_BROLL", msg_fb, fix_fb)
                 print(f"   ⚠️  [Gate 5 FROZEN_BROLL] {msg_fb} — Fix: {fix_fb}")
 
-            for sz_item in vis_rigor["safe_zone_warnings"]:
-                msg_sz = f"SAFE_ZONE: '{sz_item['clip']}' (at={sz_item['at']:.2f}s) ink [{sz_item['violation']}] outside [50..1030, 140..1760]"
-                _add_diag("gate5_visual_rigor", "WARN", "SAFE_ZONE", msg_sz, sz_item["fix"])
-                concerns.append(f"{msg_sz} — Fix: {sz_item['fix']}")
-                print(f"   ⚠️  [Gate 5 SAFE_ZONE] {msg_sz} — Fix: {sz_item['fix']}")
-
-            for fr_item in vis_rigor["face_room_warnings"]:
-                msg_fr = f"FACE_ROOM: '{fr_item['clip']}' (at={fr_item['at']:.2f}s) overlaps {fr_item['band']} by {fr_item['overlap_px']}px"
-                _add_diag("gate5_visual_rigor", "WARN", "FACE_ROOM", msg_fr, fr_item["fix"])
-                concerns.append(f"{msg_fr} — Fix: {fr_item['fix']}")
-                print(f"   ⚠️  [Gate 5 FACE_ROOM] {msg_fr} — Fix: {fr_item['fix']}")
-
-            for px_item in vis_rigor["plate_text_proxies"]:
-                msg_px = (f"PLATE_TEXT_PROXY: '{px_item['clip']}' (at={px_item['at']:.2f}s) is a text proxy of V2 plate "
-                          f"{Path(px_item['plate']).name} (audited with the plate's alpha ink)")
-                fix_px = f"put {Path(px_item['plate']).name} back on V2 so the .fcproj shows the same plate as the master"
-                _add_diag("gate5_visual_rigor", "WARN", "PLATE_TEXT_PROXY", msg_px, fix_px)
-                concerns.append(f"{msg_px} — Fix: {fix_px}")
-                print(f"   ⚠️  [Gate 5 PLATE_TEXT_PROXY] {msg_px} — Fix: {fix_px}")
+            vis_findings = visual_rigor_findings(vis_rigor)
+            for vf, v_code, v_fix in vis_findings:
+                _record(vf, "gate5_visual_rigor", v_code, v_fix)
+                print(f"   ❌ [Gate 5 {v_code} · {vf.rule}] {vf.detail} — Fix: {v_fix}")
 
             print(
                 f"👁️  [Gate 5 Deep Pixel Rigor] ({timings['gate5_full_visual_rigor']:.2f}s): "
@@ -9259,53 +9384,48 @@ def main() -> int:
                 f"face_scope={vis_rigor['face_scope']} (face_warns={len(vis_rigor['face_room_warnings'])}, safe_warns={len(vis_rigor['safe_zone_warnings'])})"
             )
         else:
-            summary["visual_rigor"] = {"executed": False, "reason": "tier=fast"}
+            summary["visual_rigor"] = {"executed": False, "reason": "tier=fast",
+                                     "deferred_to_master_gate": list(VISUAL_RIGOR_DEFERRED_RULES)}
 
-        gates["gate5_postfx_and_contact_sheet"] = "PASS"
+        gates["gate5_postfx_and_contact_sheet"] = (
+            "FAIL" if any(d.get("gate") == "gate5_visual_rigor" and d.get("severity") == "ERROR" for d in diagnostics) else "PASS")
 
-        # Validate final loudness, stems_check diagnostics & True Peak
+        # Validate final loudness, stems_check diagnostics & True Peak (R3b: every item is a ledger finding)
+        fix_by_id: dict[str, str] = {}
         for sc_item in stems_check_res:
-            if sc_item.get("status") == "FAIL":
-                sid = str(sc_item.get("id", "audio_check"))
-                sval = sc_item.get("value")
-                srule = sc_item.get("rule")
-                if sid == "bgm_below_voice":
-                    fix_sc = f"shift BGM clip `gain_db` to keep BGM within {srule} (measured {sval} LU)"
-                elif sid == "speech_floor" and args.audio_no_ducking:
-                    fix_sc = f"lower the static BGM `gain_db` (profile `{args.audio_profile}` forbids ducking; measured floor {sval} LU < {srule})"
-                elif sid == "speech_floor":
-                    fix_sc = f"duck BGM `gain_db` by -3.0 dB during speech windows (measured floor {sval} LU < {srule})"
-                else:
-                    fix_sc = f"adjust `{sid}` gain_db/limiter so {sval} satisfies {srule}"
-                _add_diag("gate6_audio_mastering", "WARN", sid, f"{sid}={sval} ({srule})", fix_sc)
-                concerns.append(f"Audio stem check `{sid}`: {sval} vs {srule} — Fix: {fix_sc}")
-                print(f"   ⚠️  [Gate 6 Audio Stem] {sid}={sval} ({srule}) — Fix: {fix_sc}")
+            sid = str(sc_item.get("id", "audio_check"))
+            sval = sc_item.get("value")
+            srule = sc_item.get("rule")
+            if sid == "bgm_below_voice":
+                fix_by_id[sid] = f"shift BGM clip `gain_db` to keep BGM within {srule} (measured {sval} LU)"
+            elif sid == "speech_floor" and args.audio_no_ducking:
+                fix_by_id[sid] = f"lower the static BGM `gain_db` (profile `{args.audio_profile}` forbids ducking; measured floor {sval} LU < {srule})"
+            elif sid == "speech_floor":
+                fix_by_id[sid] = f"duck BGM `gain_db` by -3.0 dB during speech windows (measured floor {sval} LU < {srule})"
+            else:
+                fix_by_id[sid] = f"adjust `{sid}` gain_db/limiter so {sval} satisfies {srule}"
+        lufs_final_dev = abs(ebur_metrics["lufs"] - float(args.target_lufs)) if math.isfinite(ebur_metrics["lufs"]) else math.inf
+        audio_findings = evaluate_audio_gate(
+            stems_check_res, ebur_metrics, post_aac_tp_dbtp, args.audio_profile, bool(args.strict_rules),
+            target_lufs=float(args.target_lufs), tp_ceiling=float(args.tp_ceiling), audio_roles=audio_roles,
+            audio_track_present=any(t.get("type") == "audio" and t.get("clips") for t in levels_spec_doc.get("tracks", [])),
+        )
+        for af in audio_findings:
+            sid = next((k for k in fix_by_id if af.detail.startswith(f"stems_check {k}=")), "")
+            fix_a = fix_by_id.get(sid) or (
+                f"lower `--limiter` to {round(effective_limiter_db - 0.3, 2):.2f} dB" if "true peak" in af.detail else VOICE_PREP_FIX)
+            _record(af, "gate6_audio_mastering", sid or "R3b", fix_a)
+            mark = "❌" if af.severity == "error" else "⚠️ "
+            print(f"   {mark} [Gate 6 Audio · {af.rule} · {af.severity}] {af.detail}")
+        gate6_errors = [f for f in audio_findings if f.severity == "error"]
+        if gate6_errors:
+            gates["gate6_closed_loop_loudness"] = f"FAIL ({len(gate6_errors)} R3b error(s))"
 
-        tp_ok = ebur_metrics["true_peak_dbtp"] <= args.tp_ceiling + 1e-6
-        aac_tp_ok = (post_aac_tp_dbtp is None) or (post_aac_tp_dbtp <= args.tp_ceiling + 1e-6)
-        lufs_final_dev = abs(ebur_metrics["lufs"] - float(args.target_lufs)) if math.isfinite(ebur_metrics["lufs"]) else 0.0
-        lufs_ok = (not audio_roles) or (lufs_final_dev <= 0.55 and tp_ok)
-        if not lufs_ok:
-            gates["gate6_closed_loop_loudness"] = "FAIL"
-            fix_loud = (
-                f"shift audio track `gain_db` by {float(args.target_lufs) - ebur_metrics['lufs']:+.2f} dB "
-                f"and set `--limiter {min(effective_limiter_db, args.tp_ceiling - 1.0):.2f}`"
-            )
-            _add_diag("gate6_audio_mastering", "ERROR", "master_loudness", f"I={ebur_metrics['lufs']} LUFS, TP={ebur_metrics['true_peak_dbtp']} dBTP", fix_loud)
-            raise RuntimeError(
-                f"Gate 6 loudness check failed after {attempts_used} pass(es): "
-                f"measured={ebur_metrics['lufs']} LUFS (target={args.target_lufs}), "
-                f"TP={ebur_metrics['true_peak_dbtp']} dBTP (limit <= {args.tp_ceiling:g} dBTP) — Fix: {fix_loud}"
-            )
-        if not aac_tp_ok and post_aac_tp_dbtp is not None:
-            fix_aac = f"lower `--limiter` ceiling to {round(effective_limiter_db - (post_aac_tp_dbtp - (args.tp_ceiling - 0.1)), 2):.2f} dB (R35 post-AAC TP={post_aac_tp_dbtp:.2f} dBTP)"
-            _add_diag("gate6_audio_mastering", "WARN", "r35_post_aac_tp", f"Post-AAC TP={post_aac_tp_dbtp:.2f} dBTP > {args.tp_ceiling:g} dBTP", fix_aac)
-            concerns.append(f"R35 Post-AAC True Peak {post_aac_tp_dbtp:.2f} dBTP > {args.tp_ceiling:g} dBTP — Fix: {fix_aac}")
-
-        gates["gate6_closed_loop_loudness"] = "PASS"
+        if not gate6_errors:
+            gates["gate6_closed_loop_loudness"] = "PASS"
         aac_log = f", AAC_TP={post_aac_tp_dbtp:.2f} dBTP" if post_aac_tp_dbtp is not None else ""
         print(
-            f"✅ [Gate 5 & 6/8] Contact Sheet (1440x2560) + Closed-Loop Audio: "
+            f"{'❌' if gate6_errors else '✅'} [Gate 5 & 6/8] Contact Sheet (1440x2560) + Closed-Loop Audio: "
             f"I={ebur_metrics['lufs']:.2f} LUFS (target {args.target_lufs:.1f}), "
             f"PCM_TP={ebur_metrics['true_peak_dbtp']:.2f} dBTP{aac_log}, passes={attempts_used}"
         )
@@ -9324,7 +9444,7 @@ def main() -> int:
             "measured_lra_lu": ebur_metrics["lra"],
             "measured_true_peak_dbtp": ebur_metrics["true_peak_dbtp"],
             "post_aac_true_peak_dbtp": post_aac_tp_dbtp,
-            "lufs_deviation_lu": round(lufs_final_dev, 2),
+            "lufs_deviation_lu": round(lufs_final_dev, 2) if math.isfinite(lufs_final_dev) else None,
             "closed_loop_attempts": attempts_used,
             "closed_loop_delta_db": closed_loop_delta,
             "limiter_max_db": effective_limiter_db,
@@ -9375,16 +9495,14 @@ def main() -> int:
         summary["sfx_sync_r217"] = r217_res
         for w_r217 in r217_res.get("warnings") or []:
             msg_part, _, fix_part = w_r217.partition(" — Fix: ")
-            _add_diag("gate7_sfx_sync_r217", "WARN", "R217_SFX_SYNC", msg_part, fix_part or "align SFX clip `at`")
-            concerns.append(w_r217)
+            _note("gate7_sfx_sync_r217", "R217_SFX_SYNC", msg_part, fix_part or "align SFX clip `at`")
             print(f"   ⚠️  [Gate 7 {w_r217}]")
 
         if clipping_sfx:
             worst_after = max((float(f.get("peak_dbfs_after_gain") or 0.0) for f in clipping_rows), default=0.0)
             fix_clip = (f"lower the clip `gain_db` until the post-gain peak is <= -1.0 dBFS (worst now {worst_after:+.1f} dBFS after gain) "
                         f"on {[Path(p).name for p in clipping_sfx[:3]]}")
-            _add_diag("gate7_sfx_audit", "WARN", "SFX_SOURCE_CLIPPING", f"{len(clipping_sfx)} SFX clip(s) reach 0 dBFS after their clip gain", fix_clip)
-            concerns.append(f"SFX source clipping ({len(clipping_sfx)} file(s)) — Fix: {fix_clip}")
+            _note("gate7_sfx_audit", "SFX_SOURCE_CLIPPING", f"{len(clipping_sfx)} SFX clip(s) reach 0 dBFS after their clip gain", fix_clip)
 
         summary["sfx_audit"] = {
             "events": sfx_rep.get("events", 0),
@@ -9400,7 +9518,7 @@ def main() -> int:
         if repeated_takes or missing_sfx > 0:
             gates["gate7_sfx_and_portable_bundle"] = "FAIL"
             fix_rep = f"replace duplicate SFX takes {repeated_takes[:4]} with `AUTO:<keyword>` + `--auto-sfx-dir`"
-            _add_diag("gate7_sfx_audit", "ERROR", "SFX_INTEGRITY", f"repeated_takes={repeated_takes}, missing_files={missing_sfx}", fix_rep)
+            _add_diag("gate7_sfx_audit", "FATAL", "SFX_INTEGRITY", f"repeated_takes={repeated_takes}, missing_files={missing_sfx}", fix_rep)
             raise RuntimeError(
                 f"Gate 7 SFX audit failed: repeated_takes={repeated_takes}, missing_files={missing_sfx} — Fix: {fix_rep}"
             )
@@ -9440,19 +9558,14 @@ def main() -> int:
         # GATE 8: Epistemic `claim_gate` (R200) + Tri-State Verdict + `EDITOR-REPORT.md`
         # ======================================================================
         t_g8 = time.perf_counter()
-        if args.hook_gates:
-            hook_res = run_hook_gates(args.preview, args.hook_mask)
-            summary["hook_gates"] = hook_res
-            if hook_res.get("ok"):
-                print(f"✅ [Hook gates] motion mean={hook_res['mean']:.2f}, max static run={hook_res['max_static_run_s']:.2f}s")
-            else:
-                concerns.append("hook_gates: " + "; ".join(hook_res.get("errors") or ["motion gate failed"]))
-                print(f"⚠️ [Hook gates] {concerns[-1]}")
-        verdict = "DONE_WITH_CONCERNS" if concerns else "VERIFIED"
-        summary["ok"] = True
-        summary["verdict"] = verdict
-        summary["owner_stage"] = None
-        gates["gate8_epistemic_verdict_and_report"] = f"PASS ({verdict})"
+        verdict, exit_code = compile_verdict(findings, waivers_used, work_dir)
+        summary["ok"] = exit_code == 0
+        summary["compile_verdict"] = verdict
+        summary["exit"] = exit_code
+        summary["owner_stage"] = None if exit_code == 0 else "VERIFY"
+        summary["findings"] = [_finding_row(f) for f in findings]
+        summary["concerns"] = [f"{f.rule}: {f.detail}" for f in findings if f.severity == "advisory"]
+        gates["gate8_epistemic_verdict_and_report"] = f"PASS ({verdict})" if exit_code == 0 else verdict
 
         if args.open_app:
             gui_pid = open_in_filmcraft_gui(out_fcproj, args.display)
@@ -9472,17 +9585,21 @@ def main() -> int:
 
         claim_banner = " · [R200 CLAIM_GATE: HOLD PUBLISH UNTIL USER CONFIRMS]" if claim_gate_active else ""
         print(
-            f"🚀 [{tally['banner']} · {verdict}] Tier=`{tier_used}` · Compiled `{out_fcproj.name}` "
-            f"in {summary['total_elapsed_sec']:.2f}s!{claim_banner}\n"
+            f"{'🚀' if exit_code == 0 else '❌'} [{tally['banner']} · compile {verdict} · pending master_gate] Tier=`{tier_used}` · "
+            f"Compiled `{out_fcproj.name}` in {summary['total_elapsed_sec']:.2f}s!{claim_banner}\n"
             f"   📄 Report  -> {editor_report_path}\n"
-            f"   📊 Summary -> {compile_report_path} (& {summary_path.name})"
+            f"   📊 Summary -> {compile_report_path} (& {summary_path.name})",
+            file=sys.stdout if exit_code == 0 else sys.stderr,
         )
-        return 0
+        return exit_code
 
     except Exception as exc:
+        is_input = isinstance(exc, InputError)
         summary["ok"] = False
-        summary["verdict"] = "REJECTED"
-        summary["owner_stage"] = failure_owner_stage or "BUILD"
+        summary["compile_verdict"] = "REJECTED"
+        summary["exit"] = EXIT_INPUT if is_input else 1
+        summary["findings"] = [_finding_row(f) for f in findings]
+        summary["owner_stage"] = "INTAKE" if is_input else (failure_owner_stage or "BUILD")
         summary["error"] = str(exc)
         gates["gate8_epistemic_verdict_and_report"] = "REJECTED"
         summary["total_elapsed_sec"] = round(time.perf_counter() - t_start_all, 3)
@@ -9500,7 +9617,7 @@ def main() -> int:
         )
         print(f"   📄 Report  -> {editor_report_path}", file=sys.stderr)
         print(f"   📊 Summary -> {compile_report_path}", file=sys.stderr)
-        return 1
+        return EXIT_INPUT if is_input else 1
 
 
 if __name__ == "__main__":

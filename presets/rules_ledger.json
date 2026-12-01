@@ -1,0 +1,2169 @@
+{
+ "_doc": "v10.0.2 rules ledger (SPEC section 1 / 2.1). Code constants stay canonical; `thresholds[].mirror` names them as 'path::SYMBOL' (or 'file.json::dotted.key') and M1 / M5 assert equality. `gate` lists the tools that enforce a rule (M1 rendered coverage: every rule whose gate includes master_gate.py must appear in master_gate.json.rules_run). `finding_ids` are extra finding ids that resolve to the rule. `advisory_when` documents the only case in which report() accepts severity='advisory' for an error rule. status is never 'waived'.",
+ "ledger_version": 1,
+ "rules": [
+  {
+   "id": "M1.ledger_complete",
+   "statement": "Every ledger rule has >=1 importable callable enforced_by symbol, >=1 negative and >=1 positive control that PASS, thresholds equal to their mirror constants, applies_to and owner_group set. Each negative control re-run with its enforced_by symbols monkeypatched to `lambda *a, **k: []` must FAIL. Every rendered rule in master_gate appears in master_gate.json.rules_run on the synthetic positive run; every finding id emitted by master_gate or compile is in the ledger.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/test_rules_ledger.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/meta_checks.py::m1_problems",
+    "scripts/tools/rules_ledger.py::_validate",
+    "scripts/tools/rules_ledger.py::mandatory_control_problems",
+    "scripts/tools/master_gate.py::expected_rules"
+   ],
+   "negative_controls": [
+    "tests/test_rules_ledger.py::test_m1_ctrl_incomplete_rules_caught",
+    "tests/test_rules_ledger.py::test_m1_ctrl_severity_edit_caught",
+    "tests/test_rules_ledger.py::test_m1_ctrl_dropped_check_caught",
+    "tests/test_rules_ledger.py::test_m1_ctrl_removed_control_caught"
+   ],
+   "positive_controls": [
+    "tests/test_rules_ledger.py::test_m1_ctrl_complete_rule_passes",
+    "tests/test_rules_ledger.py::test_m1_repo_mandatory_controls_present",
+    "tests/test_rules_ledger.py::test_m1_repo_rendered_rules_covered"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "M2.verdict_severity",
+   "statement": "No gate code records a rule violation as a bare warning: every concerns.append / _add_diag(..., 'WARN'|'ERROR') / warnings.append in compile_and_verify, look_s_render, web_plate_builder, master_gate and *_checks goes through rules_ledger.report(rule_id, ...) with a literal ledger id. An error finding gives REJECTED, exit 1; the '8/8 PASS' banner never prints while an error is open. rules_ledger.verdict() is the only verdict function.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/test_rules_ledger.py",
+    "compile_and_verify.py",
+    "master_gate.py",
+    "look_s_render.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/meta_checks.py::bare_warning_problems",
+    "scripts/tools/compile_and_verify.py::visual_rigor_findings",
+    "scripts/tools/compile_and_verify.py::evaluate_audio_gate"
+   ],
+   "negative_controls": [
+    "tests/test_rules_ledger.py::test_m2_ctrl_bare_append_caught",
+    "tests/test_compile_verdict.py::test_m2_visual_text_findings_rejected",
+    "tests/test_compile_verdict.py::test_r3b_post_aac_true_peak_rejected"
+   ],
+   "positive_controls": [
+    "tests/test_rules_ledger.py::test_m2_ctrl_reported_append_passes",
+    "tests/test_rules_ledger.py::test_m2_repo_no_bare_warnings"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "M3.waivers",
+   "statement": "Every argparse option matching ^--(no|allow|skip)-, plus --tier fast, --noise, --lenient, --force* and BooleanOptionalAction(default=True) in scripts/**/*.py and scripts/run_director.sh is in ledger.flags as waiver{rules} or non_waiver{reason}. A waiver flag in use writes {rule, flag, tool} into the render manifest and compile summary; master_gate returns WAIVED (exit 3) unless work/waivers.json has a matching entry with approved_by 'user', date and quote. No os.environ read may disable a rule. audio_levels --allow-skip is not passed; an audio_levels SKIP is an error.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/test_rules_ledger.py",
+    "master_gate.py",
+    "compile_and_verify.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/meta_checks.py::unclassified_flags",
+    "scripts/tools/meta_checks.py::env_bypass_reads",
+    "scripts/tools/rules_ledger.py::load_approved_waivers",
+    "scripts/tools/compile_and_verify.py::compile_verdict"
+   ],
+   "negative_controls": [
+    "tests/test_rules_ledger.py::test_m3_ctrl_unclassified_flag_caught",
+    "tests/test_rules_ledger.py::test_m3_ctrl_env_bypass_caught",
+    "tests/test_master_gate.py::test_waiver_draft_exit3_and_missing_quote_exit2",
+    "tests/test_compile_verdict.py::test_m3_waiver_outcomes"
+   ],
+   "positive_controls": [
+    "tests/test_rules_ledger.py::test_m3_ctrl_classified_tool_passes",
+    "tests/test_rules_ledger.py::test_m3_repo_flags_classified_no_env_switch"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "M4.delivery_chokepoint",
+   "statement": "A master is delivered only by master_gate.py --publish DIR, which strips metadata, re-hashes and writes <master>.verdict.json (master sha256, ledger sha256, rules_run, findings, waivers, script sha256s), and copies only on VERIFIED or DONE_WITH_CONCERNS. SKILL 3.8/1.3 state that compile VERIFIED alone is not delivery. Every ledger entrypoint reaches master_gate.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/test_rules_ledger.py",
+    "master_gate.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/meta_checks.py::entrypoint_problems",
+    "scripts/tools/meta_checks.py::delivery_doc_problems",
+    "scripts/tools/master_gate.py::publish_master",
+    "scripts/tools/master_gate.py::verify_published",
+    "scripts/tools/rules_ledger.py::producer_problems",
+    "scripts/tools/rules_ledger.py::gate_call_guard_problems",
+    "scripts/tools/rules_ledger.py::gate_exit_flow_problems"
+   ],
+   "negative_controls": [
+    "tests/test_rules_ledger.py::test_m4_ctrl_entrypoint_without_gate_caught",
+    "tests/test_master_gate.py::test_publish_refused_and_verified",
+    "tests/test_rules_ledger.py::test_m4_ctrl_unlisted_producer_caught",
+    "tests/test_rules_ledger.py::test_m4_ctrl_env_switched_gate_caught",
+    "tests/test_rules_ledger.py::test_m4_ctrl_rewritten_gate_exit_caught"
+   ],
+   "positive_controls": [
+    "tests/test_rules_ledger.py::test_m4_ctrl_entrypoint_with_gate_passes",
+    "tests/test_rules_ledger.py::test_m4_repo_entrypoints_reach_master_gate",
+    "tests/test_doc_invariants.py::test_m4_repo_delivery_docs",
+    "tests/test_master_gate.py::test_run_director_gates_track_a",
+    "tests/test_rules_ledger.py::test_m4_repo_producers_derived_and_guarded"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "M5.threshold_pin",
+   "statement": "Every numeric threshold in the rules has exactly one ledger entry and every mirror constant equals it. Every preset profile, industry pack and Style-DNA cartridge loads and none overrides a ledger threshold key.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/test_rules_ledger.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/meta_checks.py::threshold_mirror_problems",
+    "scripts/tools/meta_checks.py::threshold_override_problems",
+    "scripts/tools/rules_ledger.py::inventory_problems",
+    "scripts/tools/meta_checks.py::threshold_record_problems"
+   ],
+   "negative_controls": [
+    "tests/test_rules_ledger.py::test_m5_ctrl_mirror_drift_caught",
+    "tests/test_rules_ledger.py::test_m5_ctrl_preset_override_caught",
+    "tests/test_rules_ledger.py::test_m5_ctrl_unmirrored_constant_caught",
+    "tests/test_rules_ledger.py::test_m5_ctrl_threshold_change_needs_baseline_and_changelog"
+   ],
+   "positive_controls": [
+    "tests/test_rules_ledger.py::test_m5_ctrl_pinned_passes",
+    "tests/test_rules_ledger.py::test_m5_repo_every_gate_constant_classified",
+    "tests/test_rules_ledger.py::test_m5_repo_threshold_baseline_and_changelog"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "M6.no_silent_skip",
+   "statement": "Negative and positive controls use runtime-synthesized media from tests/synth_media.py, never read /home/... run folders and contain no skip path. The [SKIP] count (lines with a literal [SKIP] in tests/test_*.py) never exceeds tests/skip_baseline.txt. Real-run fixtures under tests/fixtures_render_gate/ are mandatory once present.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/run_all.py",
+    "tests/test_rules_ledger.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/meta_checks.py::control_source_problems",
+    "scripts/tools/meta_checks.py::skip_ratchet_problems"
+   ],
+   "negative_controls": [
+    "tests/test_rules_ledger.py::test_m6_ctrl_skip_path_caught",
+    "tests/test_rules_ledger.py::test_m6_ctrl_extra_skip_caught"
+   ],
+   "positive_controls": [
+    "tests/test_rules_ledger.py::test_m6_ctrl_clean_control_passes"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "M7.runner",
+   "statement": "tests/run_all.py runs test_rules_ledger.py first, then every tests/test_*.py with a timeout, and writes tests/.run_log.json (node -> PASS/FAIL/SKIP). --fast includes the ledger, hygiene and doc tests; --release also runs the slow / perf / recipe / real-run tests and fails when FilmCraft, Chrome or the RVM model is missing. .githooks/pre-push calls run_all.py --fast; install.sh sets core.hooksPath and uses run_all.py.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/run_all.py",
+    "tests/test_rules_ledger.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/meta_checks.py::runner_problems"
+   ],
+   "negative_controls": [
+    "tests/test_rules_ledger.py::test_m7_ctrl_install_without_runner_caught",
+    "tests/test_rules_ledger.py::test_m7_ctrl_hook_without_call_caught",
+    "tests/test_rules_ledger.py::test_m7_ctrl_hook_echo_or_unprobed_python_caught"
+   ],
+   "positive_controls": [
+    "tests/test_rules_ledger.py::test_m7_ctrl_wired_tree_passes"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "M8.gate_fail_closed",
+   "statement": "Inside master_gate any exception, subprocess timeout, NaN / inf measurement or missing detector in a check produces the error finding M8.internal_error (exit 1); there is no fall-through to ok.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/master_gate.py::run_checks",
+    "scripts/tools/master_gate.py::coverage_gap",
+    "scripts/tools/render_checks.py::stream_raw"
+   ],
+   "negative_controls": [
+    "tests/test_master_gate.py::test_m8_check_raises_or_nan",
+    "tests/test_master_gate.py::test_m8_missing_check_module",
+    "tests/test_master_gate.py::test_m8_timeout_and_memory_not_swallowed"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": [],
+   "finding_ids": [
+    "M8.internal_error"
+   ]
+  },
+  {
+   "id": "R6.hygiene_ratchet",
+   "statement": "Per-file counts in scripts/**/*.py (vendor included, minus a pinned-hash allowlist) and scripts/**/*.mjs of: subprocess run/check_output/call/check_call/communicate without timeout; text=True without encoding and errors; except ...: pass; text-mode open() without encoding; os.system / os.popen; node execSync / spawnSync / execFileSync without timeout, may only go down against tests/hygiene_baseline.json and are 0 for any file added or changed after the baseline commit (alias-aware AST scan).",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/test_hygiene_ratchet.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/hygiene_scan.py::ratchet_violations"
+   ],
+   "negative_controls": [
+    "tests/test_hygiene_ratchet.py::test_scanner_catches_aliases"
+   ],
+   "positive_controls": [
+    "tests/test_hygiene_ratchet.py::test_r6_clean_module_passes"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "G0.binding",
+   "statement": "Every rendered rule runs on the file whose sha256 equals <master>.render.json.video_sha256 written by look_s_render --master after the final compose. The file probes as exactly 1080x1920 (1920x1080 only when the spec says 16:9), 60/1 fps, frame count round(dur*60) +-1, h264 yuv420p color_range=tv, AAC 48 kHz stereo. Any other file (base.mp4, a preview, a draft-gear encode, a re-encode outside publish) -> exit 2.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "MASTER_FPS",
+     "value": 60,
+     "mirror": "scripts/tools/master_gate.py::MASTER_FPS"
+    },
+    {
+     "name": "MASTER_SIZE",
+     "value": [
+      1080,
+      1920
+     ],
+     "mirror": "scripts/tools/master_gate.py::MASTER_SIZE"
+    },
+    {
+     "name": "FRAME_COUNT_TOL",
+     "value": 1,
+     "mirror": "scripts/tools/master_gate.py::FRAME_COUNT_TOL"
+    },
+    {
+     "name": "AUDIO_RATE_HZ",
+     "value": 48000,
+     "mirror": "scripts/tools/master_gate.py::AUDIO_RATE_HZ"
+    },
+    {
+     "name": "AUDIO_CHANNELS",
+     "value": 2,
+     "mirror": "scripts/tools/master_gate.py::AUDIO_CHANNELS"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/master_gate.py::binding_problems",
+    "scripts/tools/render_manifest.py::read_and_verify",
+    "scripts/tools/master_gate.py::derive_track"
+   ],
+   "negative_controls": [
+    "tests/test_master_gate.py::test_binding_base_mp4_exit2",
+    "tests/test_master_gate.py::test_binding_draft_encode_exit2",
+    "tests/test_master_gate.py::test_binding_edited_byte_exit2",
+    "tests/test_master_gate.py::test_track_derived_from_manifest"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "G0.fidelity",
+   "statement": "At every sampled frame: outside the 12 px-dilated plate-ink and VFX mask, after a 5x5 box blur, the max 16x16-block mean |dluma| between the master and (cached segment + plates composited via overlay_geometry) is <= 6.0; inside settled ink cores the block p95 is <= 10.0; the Sobel-magnitude NCC between a segment crop and the placed plate alpha is <= 0.35 (no double bake); every plate in overlays_final.json is visibly present (inside-ink residual vs segment-without-plate >= 8 levels on >= 60 % of the ink). A screen-VFX sample may skip the residual only if its scene keeps >= 2 checked samples; otherwise the check fails closed.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "FIDELITY_BLUR_PX",
+     "value": 5,
+     "mirror": "scripts/tools/render_checks.py::FIDELITY_BLUR_PX"
+    },
+    {
+     "name": "FIDELITY_DILATE_PX",
+     "value": 12,
+     "mirror": "scripts/tools/render_checks.py::FIDELITY_DILATE_PX"
+    },
+    {
+     "name": "FIDELITY_BLOCK_PX",
+     "value": 16,
+     "mirror": "scripts/tools/render_checks.py::FIDELITY_BLOCK_PX"
+    },
+    {
+     "name": "FIDELITY_OUTSIDE_MAX",
+     "value": 6.0,
+     "mirror": "scripts/tools/render_checks.py::FIDELITY_OUTSIDE_MAX"
+    },
+    {
+     "name": "FIDELITY_INK_P95_MAX",
+     "value": 10.0,
+     "mirror": "scripts/tools/render_checks.py::FIDELITY_INK_P95_MAX"
+    },
+    {
+     "name": "DOUBLE_BAKE_NCC_MAX",
+     "value": 0.35,
+     "mirror": "scripts/tools/render_checks.py::DOUBLE_BAKE_NCC_MAX"
+    },
+    {
+     "name": "PRESENCE_MIN_LEVELS",
+     "value": 8,
+     "mirror": "scripts/tools/render_checks.py::PRESENCE_MIN_LEVELS"
+    },
+    {
+     "name": "PRESENCE_MIN_FRAC",
+     "value": 0.6,
+     "mirror": "scripts/tools/render_checks.py::PRESENCE_MIN_FRAC"
+    },
+    {
+     "name": "VFX_MIN_CHECKED_SAMPLES",
+     "value": 2,
+     "mirror": "scripts/tools/render_checks.py::VFX_MIN_CHECKED_SAMPLES"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_fidelity",
+    "scripts/tools/occupancy.py::overlay_duplicate_problems"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_fidelity_burned_text_outside",
+    "tests/test_render_checks.py::test_fidelity_plate_shift_8px",
+    "tests/test_render_checks.py::test_fidelity_double_bake",
+    "tests/test_render_checks.py::test_fidelity_plate_omitted",
+    "tests/test_master_gate.py::test_duplicate_overlay_ids_rejected"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "G0.budget",
+   "statement": "On a 40.8 s 1080x1920@60 master with 16 plates (8-core host) master_gate finishes in < 60 s at no less than the ledger sampling densities (exact layers 60 Hz; plates 30 Hz for the first 0.5 s then 10 Hz plus first / last frame and every syllable onset; YuNet 10 Hz; u2netp 4 Hz and in-window; cut frames n-1, n, n+1, n+6). An overrun is the finding G0.budget (REJECTED); per-stage timings go to master_gate.json.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "BUDGET_S",
+     "value": 60,
+     "mirror": "scripts/tools/master_gate.py::BUDGET_S"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/master_gate.py::run_checks"
+   ],
+   "negative_controls": [
+    "tests/test_master_gate.py::test_budget_overrun",
+    "tests/test_master_gate.py::test_budget_capped_by_constant"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R1a.text_clear_exact",
+   "statement": "Visible plate ink has 0 px overlap on every master frame at 60 Hz with the PiP rect dilated 24 px, the rendered numeral glyph dilated 16 px, the card frame edge band (CARD layer) and the complement of SAFE_ZONE (50,140,1030,1760). Ink: plate frame k = n - round(at*60), alpha x opacity x alpha_mul > INK_ALPHA_MIN (24), pixels under fg matte >= 128 excluded for behind_subject plates, computed with overlay_geometry, max-pooled to 540x960 and ANDed with the exact occupancy bitfield.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "INK_ALPHA_MIN",
+     "value": 24,
+     "mirror": "scripts/tools/occupancy.py::INK_ALPHA_MIN"
+    },
+    {
+     "name": "SAFE_ZONE",
+     "value": [
+      50,
+      140,
+      1030,
+      1760
+     ],
+     "mirror": "scripts/tools/occupancy.py::SAFE_ZONE"
+    },
+    {
+     "name": "PIP_RECTS",
+     "value": {
+      "br": [
+       700,
+       1446,
+       1012,
+       1836
+      ],
+      "bl": [
+       68,
+       1446,
+       380,
+       1836
+      ]
+     },
+     "mirror": "scripts/tools/occupancy.py::PIP_RECTS"
+    },
+    {
+     "name": "PIP_MARGIN_PX",
+     "value": 24,
+     "mirror": "scripts/tools/occupancy.py::PIP_MARGIN_PX"
+    },
+    {
+     "name": "NUMERAL_MARGIN_PX",
+     "value": 16,
+     "mirror": "scripts/tools/occupancy.py::NUMERAL_MARGIN_PX"
+    },
+    {
+     "name": "FG_MATTE_MIN",
+     "value": 128,
+     "mirror": "scripts/tools/occupancy.py::FG_MATTE_MIN"
+    },
+    {
+     "name": "EXACT_OVERLAP_MAX_PX",
+     "value": 0,
+     "mirror": "scripts/tools/render_checks.py::EXACT_OVERLAP_MAX_PX"
+    },
+    {
+     "name": "CARD_EDGE_BAND_PX",
+     "value": 16,
+     "mirror": "scripts/tools/occupancy.py::CARD_EDGE_BAND_PX"
+    },
+    {
+     "name": "NUMERAL_GLYPH_DIFF",
+     "value": 8,
+     "mirror": "scripts/tools/occupancy.py::NUMERAL_GLYPH_DIFF"
+    },
+    {
+     "name": "CARD_RECTS",
+     "value": {
+      "dark": [
+       96,
+       800,
+       984,
+       1810
+      ],
+      "light": [
+       86,
+       790,
+       994,
+       1810
+      ],
+      "popout": [
+       70,
+       1065,
+       1010,
+       1705
+      ]
+     },
+     "mirror": "scripts/tools/occupancy.py::CARD_RECTS"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_text_clear_exact",
+    "scripts/tools/occupancy.py::_validate_mode_table",
+    "scripts/tools/render_checks.py::exact_hit"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r1a_pip_one_pixel",
+    "tests/test_render_checks.py::test_r1a_unsafe_y130",
+    "tests/test_render_checks.py::test_r1a_numeral_collision",
+    "tests/test_occupancy.py::test_new_mode_without_coverage_fails",
+    "tests/test_render_checks.py::test_real_d2_numeral_collision_28p2_rejected_and_clean_passes"
+   ],
+   "positive_controls": [
+    "tests/test_render_checks.py::test_r1a_clean_positive"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R1b.text_clear_measured",
+   "statement": "Visible ink overlaps each measured protected layer by <= 24 half-res px on any sampled frame. FACE: YuNet box +15 % sides, +45 % up, +10 % down. PRODUCT: u2netp alpha >= 128 on the segment with the PiP painted out, dilated 24 px, union any user product_box in scenes.json. PRODUCT_TOP: top 20 % of product rows dilated 40 px. Between samples a layer is the union of the bracketing masks dilated by the max camera displacement over the gap + 8 px. Fails closed when YuNet finds a face in < 80 % of a face-mode scene's samples, when an H/A2 scene's product method is not u2netp (unless product:none and u2netp area_frac < 0.02 confirms it), or a product:true scene yields no mask.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "calibrating",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "MEASURED_TOL_HALFRES_PX",
+     "value": 24,
+     "mirror": "scripts/tools/render_checks.py::MEASURED_TOL_HALFRES_PX"
+    },
+    {
+     "name": "FACE_EXPAND",
+     "value": {
+      "side": 0.15,
+      "up": 0.45,
+      "down": 0.1
+     },
+     "mirror": "scripts/tools/occupancy.py::FACE_EXPAND"
+    },
+    {
+     "name": "PRODUCT_ALPHA_MIN",
+     "value": 128,
+     "mirror": "scripts/tools/occupancy.py::PRODUCT_ALPHA_MIN"
+    },
+    {
+     "name": "PRODUCT_DILATE_PX",
+     "value": 24,
+     "mirror": "scripts/tools/occupancy.py::PRODUCT_DILATE_PX"
+    },
+    {
+     "name": "PRODUCT_TOP_FRAC",
+     "value": 0.2,
+     "mirror": "scripts/tools/occupancy.py::PRODUCT_TOP_FRAC"
+    },
+    {
+     "name": "PRODUCT_TOP_DILATE_PX",
+     "value": 40,
+     "mirror": "scripts/tools/occupancy.py::PRODUCT_TOP_DILATE_PX"
+    },
+    {
+     "name": "GAP_EXTRA_PX",
+     "value": 8,
+     "mirror": "scripts/tools/render_checks.py::GAP_EXTRA_PX"
+    },
+    {
+     "name": "FACE_DETECT_MIN_FRAC",
+     "value": 0.8,
+     "mirror": "scripts/tools/render_checks.py::FACE_DETECT_MIN_FRAC"
+    },
+    {
+     "name": "PRODUCT_NONE_AREA_FRAC_MAX",
+     "value": 0.02,
+     "mirror": "scripts/tools/render_checks.py::PRODUCT_NONE_AREA_FRAC_MAX"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_text_clear_measured",
+    "scripts/tools/render_checks.py::product_layers_at",
+    "scripts/tools/render_checks.py::face_layer_at"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r1b_caption_over_product",
+    "tests/test_render_checks.py::test_r1b_u2netp_unavailable",
+    "tests/test_render_checks.py::test_r1b_plate_on_face",
+    "tests/test_render_checks.py::test_real_d3_text_over_cap_38p2_rejected_and_clean_passes"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R1c.behind_subject_occlusion",
+   "statement": "For behind_subject plates the share of each word's core (alpha >= 230) hidden by the fg matte is <= 20 % on every settled sample.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "CORE_ALPHA_MIN",
+     "value": 230,
+     "mirror": "scripts/tools/render_checks.py::CORE_ALPHA_MIN"
+    },
+    {
+     "name": "OCCLUSION_MAX_FRAC",
+     "value": 0.2,
+     "mirror": "scripts/tools/render_checks.py::OCCLUSION_MAX_FRAC"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_behind_subject_occlusion"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r1c_word_half_behind_head"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R1d.text_safe_plan",
+   "statement": "Every overlay in every scene mode is placed by text_layout.place_text_safe against predicted occupancy (PiP, numeral box, SAFE_ZONE, card band, plan face band, hook / declared product box); the numeral anchor comes from text_layout.numeral_anchor(); no legal position -> exit 2 with the overlay id (no silent keep); place_product_safe is deleted. Rendered R1a / R1b share layer definitions, never measurements.",
+   "severity": "error",
+   "measured_on": "plan",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G2",
+   "status": "active",
+   "gate": [
+    "text_layout.py",
+    "look_s_render.py"
+   ],
+   "thresholds": [
+    {
+     "name": "PLAN_FACE_BOX",
+     "value": {
+      "card": [
+       300,
+       860,
+       780,
+       1300
+      ],
+      "cutout": [
+       300,
+       760,
+       780,
+       1240
+      ]
+     },
+     "mirror": "scripts/tools/occupancy.py::PLAN_FACE_BOX"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/text_layout.py::place_text_safe",
+    "scripts/tools/text_layout.py::numeral_anchor",
+    "scripts/tools/look_s_render.py::_place_text"
+   ],
+   "negative_controls": [
+    "tests/test_text_layout.py::test_r1d_caption_over_numeral_moved",
+    "tests/test_text_layout.py::test_r1d_pip_ink_moved",
+    "tests/test_text_layout.py::test_r1d_every_slot_blocked_input_error",
+    "tests/test_text_layout.py::test_r1d_numeral_anchor_avoids_text",
+    "tests/test_render_checks.py::test_r1d_render_places_text_and_numeral"
+   ],
+   "positive_controls": [
+    "tests/test_text_layout.py::test_r1d_clean_overlay_kept"
+   ],
+   "waiver_flags": [
+    "look_s_render.py:--no-product-safe-text",
+    "look_s_render.py:--no-stage-fallback"
+   ]
+  },
+  {
+   "id": "R2a.contrast_rendered",
+   "statement": "Every word of every plate reaches WCAG contrast >= 3.0 on every settled sample (0.3 s after its first trigger to its last frame, plus 0.1 s after each cut it spans). Text luminance: median relative luminance of the word core (alpha >= 230, eroded 1 px) on the master; background: median of the master ring 3-9 px around the core excluding other cores; sRGB -> linear, BT.709 weights; words split at column gaps >= 0.18 x line height. decorative:true no longer downgrades; the only route is a waiver.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "MIN_CONTRAST_RATIO",
+     "value": 3.0,
+     "mirror": "presets/studio_scene_recipe.json::pacing.motion.min_contrast_ratio"
+    },
+    {
+     "name": "WARN_CONTRAST_RATIO",
+     "value": 4.5,
+     "mirror": "presets/studio_scene_recipe.json::pacing.motion.warn_contrast_ratio"
+    },
+    {
+     "name": "CONTRAST_SETTLE_S",
+     "value": 0.3,
+     "mirror": "scripts/tools/render_checks.py::CONTRAST_SETTLE_S"
+    },
+    {
+     "name": "CONTRAST_CUT_GUARD_S",
+     "value": 0.1,
+     "mirror": "scripts/tools/render_checks.py::CONTRAST_CUT_GUARD_S"
+    },
+    {
+     "name": "CONTRAST_RING_PX",
+     "value": [
+      3,
+      9
+     ],
+     "mirror": "scripts/tools/render_checks.py::CONTRAST_RING_PX"
+    },
+    {
+     "name": "WORD_SPLIT_GAP_LH",
+     "value": 0.18,
+     "mirror": "scripts/tools/render_checks.py::WORD_SPLIT_GAP_LH"
+    },
+    {
+     "name": "SMALL_TEXT_PX",
+     "value": 96,
+     "mirror": "scripts/tools/render_checks.py::SMALL_TEXT_PX"
+    },
+    {
+     "name": "WORD_GAP_MIN_EM",
+     "value": 0.25,
+     "mirror": "scripts/tools/motion_gate.py::WORD_GAP_MIN_EM"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_contrast",
+    "scripts/tools/render_checks.py::word_contrasts"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r2a_low_contrast_rejected",
+    "tests/test_render_checks.py::test_real_d1_low_contrast_7p5_rejected_and_clean_passes"
+   ],
+   "positive_controls": [
+    "tests/test_render_checks.py::test_r2a_white_on_dark_world_passes"
+   ],
+   "waiver_flags": [],
+   "advisory_when": "contrast in [3.0, 4.5) for words < 96 px tall (warn_contrast_ratio); until the user answers Q6"
+  },
+  {
+   "id": "R2b.polarity_derived",
+   "statement": "Every typography beat carries polarity == text_layout.polarity_for(scene_mode, base_luma_under_box): P, pop-out and any scene with mean base luma > 150 under the box -> light, otherwise dark. typography_composer raises when no polarity can be resolved (no silent dark default); beats_from_words and the plan builder set it from scenes.json; studio_recipe.check_plan asserts equality.",
+   "severity": "error",
+   "measured_on": "plan",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G2",
+   "status": "active",
+   "gate": [
+    "text_layout.py",
+    "typography_composer.py",
+    "studio_recipe.py"
+   ],
+   "thresholds": [
+    {
+     "name": "POLARITY_LIGHT_LUMA",
+     "value": 150,
+     "mirror": "scripts/tools/text_layout.py::POLARITY_LIGHT_LUMA"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/text_layout.py::polarity_for",
+    "scripts/tools/typography_composer.py::_resolve_beat_polarities",
+    "scripts/tools/typography_composer.py::_derive_polarities_from_scenes",
+    "scripts/tools/studio_recipe.py::check_plan"
+   ],
+   "negative_controls": [
+    "tests/test_polarity.py::test_r2b_polarity_for_matrix",
+    "tests/test_polarity.py::test_r2b_composer_raises_without_polarity",
+    "tests/test_polarity.py::test_r2b_conflicting_polarity_raises",
+    "tests/test_polarity.py::test_r2b_check_plan_p_scene_without_polarity_exit2"
+   ],
+   "positive_controls": [
+    "tests/test_polarity.py::test_r2b_beats_from_words_sets_polarity",
+    "tests/test_polarity.py::test_r2b_scene_derived_plan_passes_check"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R3a.voice_prep",
+   "statement": "voice_prep.py output has sample peak in [-4.92, -3.08] dBFS (rules -5..-3 with the 0.08 dB inner margin), integrated loudness (profile target - 0.2) +- 0.4 LU, p99 gain reduction <= 6 dB and 0 clipped samples, re-measured with ebur128 / volumedetect on the output; otherwise exit 1 and no WAV. Chain: HPF 70 Hz, then <= 6 closed-loop acompressor -> alimiter -> gain iterations. spec_from_plan --voice makes the prepared voice the VOICE clip.",
+   "severity": "error",
+   "measured_on": "rendered_audio",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G3",
+   "status": "active",
+   "gate": [
+    "voice_prep.py"
+   ],
+   "thresholds": [
+    {
+     "name": "VOICE_PEAK_MIN_DBFS",
+     "value": -5.0,
+     "mirror": "scripts/vendor/ovs_core/rules.json::params.audio.voice_peak_dbfs.min"
+    },
+    {
+     "name": "VOICE_PEAK_MAX_DBFS",
+     "value": -3.0,
+     "mirror": "scripts/vendor/ovs_core/rules.json::params.audio.voice_peak_dbfs.max"
+    },
+    {
+     "name": "VOICE_PEAK_INNER_MARGIN_DB",
+     "value": 0.08,
+     "mirror": "scripts/tools/compile_and_verify.py::VOICE_PEAK_INNER_MARGIN_DB"
+    },
+    {
+     "name": "VOICE_PREP_LUFS_OFFSET",
+     "value": -0.2,
+     "mirror": "scripts/tools/voice_prep.py::VOICE_PREP_LUFS_OFFSET"
+    },
+    {
+     "name": "VOICE_PREP_LUFS_TOL",
+     "value": 0.4,
+     "mirror": "scripts/tools/voice_prep.py::VOICE_PREP_LUFS_TOL"
+    },
+    {
+     "name": "VOICE_PREP_GR_P99_MAX_DB",
+     "value": 6.0,
+     "mirror": "scripts/tools/voice_prep.py::VOICE_PREP_GR_P99_MAX_DB"
+    },
+    {
+     "name": "VOICE_PREP_CLIPPED_MAX",
+     "value": 0,
+     "mirror": "scripts/tools/voice_prep.py::VOICE_PREP_CLIPPED_MAX"
+    },
+    {
+     "name": "VOICE_PREP_HPF_HZ",
+     "value": 70,
+     "mirror": "scripts/tools/voice_prep.py::VOICE_PREP_HPF_HZ"
+    },
+    {
+     "name": "VOICE_PREP_MAX_ITERS",
+     "value": 6,
+     "mirror": "scripts/tools/voice_prep.py::VOICE_PREP_MAX_ITERS"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/voice_prep.py::check_output"
+   ],
+   "negative_controls": [
+    "tests/test_voice_prep.py::test_r3a_impulse_train_rejected",
+    "tests/test_voice_prep.py::test_r3a_check_output_window_edges"
+   ],
+   "positive_controls": [
+    "tests/test_voice_prep.py::test_r3a_speech_lands_in_window"
+   ],
+   "waiver_flags": [
+    "spec_from_plan.py:--no-voice-track"
+   ]
+  },
+  {
+   "id": "R3b.stem_gate_blocking",
+   "statement": "In compile, every Gate 6 stems_check FAIL (master_lufs, true_peak, voice_peak, sfx_peak, bgm_below_voice, speech_floor), an R35 post-AAC true peak above the profile ceiling, a non-finite LUFS, empty audio_roles with an audio track present and any audio_levels SKIP -> REJECTED, exit 1, with a Fix naming voice_prep.py. Applies to studio_14 and tiktok_loud; under platform without --strict-rules the stem items are advisory.",
+   "severity": "error",
+   "measured_on": "rendered_audio",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G3",
+   "status": "active",
+   "gate": [
+    "compile_and_verify.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/compile_and_verify.py::evaluate_audio_gate"
+   ],
+   "negative_controls": [
+    "tests/test_compile_verdict.py::test_r3b_voice_peak_studio14_rejected",
+    "tests/test_compile_verdict.py::test_r3b_post_aac_true_peak_rejected",
+    "tests/test_compile_verdict.py::test_r3b_non_finite_lufs_rejected",
+    "tests/test_compile_verdict.py::test_r3b_skip_and_empty_roles_rejected",
+    "tests/test_compile_verdict.py::test_r3b_real_hot_voice_stem_rejected"
+   ],
+   "positive_controls": [
+    "tests/test_compile_verdict.py::test_r3b_clean_audio_verified",
+    "tests/test_compile_verdict.py::test_r3b_voice_peak_platform_advisory"
+   ],
+   "waiver_flags": [
+    "spec_from_plan.py:--no-voice-track",
+    "audio_levels.py:--allow-skip"
+   ],
+   "advisory_when": "audio profile 'platform' without --strict-rules (stem items only)"
+  },
+  {
+   "id": "R3c.master_loudness",
+   "statement": "The delivered file's own decoded audio (ebur128=peak=true) has integrated loudness = profile target +- 0.5 LU (studio_14: -14.5..-13.5), true peak <= profile ceiling (-1.2 dBTP) and integrated loudness within 0.3 LU of compile's audio_mastering.measured_lufs; the profile comes from compile_summary.json.",
+   "severity": "error",
+   "measured_on": "rendered_audio",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G3",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "STUDIO14_TARGET_LUFS",
+     "value": -14.0,
+     "mirror": "presets/profile_overrides.json::audio_profiles.studio_14.target_lufs"
+    },
+    {
+     "name": "STUDIO14_TOL_LU",
+     "value": 0.5,
+     "mirror": "presets/profile_overrides.json::audio_profiles.studio_14.rules_override.master_lufs.tol_lu"
+    },
+    {
+     "name": "STUDIO14_TP_DBTP",
+     "value": -1.2,
+     "mirror": "presets/profile_overrides.json::audio_profiles.studio_14.true_peak_dbtp"
+    },
+    {
+     "name": "MASTER_VS_COMPILE_LU",
+     "value": 0.3,
+     "mirror": "scripts/tools/delivery_checks.py::MASTER_VS_COMPILE_LU"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/delivery_checks.py::check_master_loudness"
+   ],
+   "negative_controls": [
+    "tests/test_delivery_checks.py::test_r3c_loudness_violations_rejected",
+    "tests/test_master_gate.py::test_track_a_gate_positive_and_negatives"
+   ],
+   "positive_controls": [
+    "tests/test_delivery_checks.py::test_r3c_correct_master_passes"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R3d.look_s_profile_lock",
+   "statement": "A spec with meta.look == 'S' (glue writes meta.audio_profile_required = 'studio_14') compiled with any other --audio-profile -> exit 2; master_gate re-checks compile_summary.inputs.audio_profile.",
+   "severity": "error",
+   "measured_on": "plan",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G3",
+   "status": "active",
+   "gate": [
+    "compile_and_verify.py",
+    "master_gate.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/compile_and_verify.py::check_profile_lock",
+    "scripts/tools/delivery_checks.py::check_profile_lock"
+   ],
+   "negative_controls": [
+    "tests/test_compile_verdict.py::test_r3d_look_s_platform_exit2",
+    "tests/test_delivery_checks.py::test_r3d_master_recheck"
+   ],
+   "positive_controls": [
+    "tests/test_compile_verdict.py::test_r3b_clean_audio_verified"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R4a.hook_motion_master",
+   "statement": "Over master 0-3.4 s, motion_gate.check_motion (30 fps proxy, 270x480) with the derived mask (PiP rects of the H/A2 scenes in the window, padded 12 px, union <= 30 % of the frame; no CLI mask) gives masked mean >= MIN_MEAN_DIFF 2.0 and no run with diff < STATIC_DIFF 1.0 longer than STATIC_MAX_S 0.6. Grain guard: the grain-free segment frames over the same window have no static run > 0.6 s. compile --hook-gates / --preview / --hook-mask -> exit 2 (moved to master_gate).",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "MIN_MEAN_DIFF",
+     "value": 2.0,
+     "mirror": "scripts/tools/motion_gate.py::MIN_MEAN_DIFF"
+    },
+    {
+     "name": "STATIC_DIFF",
+     "value": 1.0,
+     "mirror": "scripts/tools/motion_gate.py::STATIC_DIFF"
+    },
+    {
+     "name": "STATIC_MAX_S",
+     "value": 0.6,
+     "mirror": "scripts/tools/motion_gate.py::STATIC_MAX_S"
+    },
+    {
+     "name": "HOOK_WINDOW_S",
+     "value": 3.4,
+     "mirror": "scripts/tools/render_checks.py::HOOK_WINDOW_S"
+    },
+    {
+     "name": "HOOK_MASK_MAX_FRAC",
+     "value": 0.3,
+     "mirror": "scripts/tools/render_checks.py::HOOK_MASK_MAX_FRAC"
+    },
+    {
+     "name": "HOOK_MASK_PAD_PX",
+     "value": 12,
+     "mirror": "scripts/tools/render_checks.py::HOOK_MASK_PAD_PX"
+    },
+    {
+     "name": "HOOK_PROXY_FPS",
+     "value": 30,
+     "mirror": "scripts/tools/render_checks.py::HOOK_PROXY_FPS"
+    },
+    {
+     "name": "FLASH_DIFF",
+     "value": 18.0,
+     "mirror": "scripts/tools/motion_gate.py::FLASH_DIFF"
+    },
+    {
+     "name": "HOOK_PROXY_SIZE",
+     "value": [
+      270,
+      480
+     ],
+     "mirror": "scripts/tools/render_checks.py::HOOK_PROXY_SIZE"
+    },
+    {
+     "name": "HOOK_S",
+     "value": 3.4,
+     "mirror": "scripts/tools/look_s_render.py::HOOK_S"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_hook_motion"
+   ],
+   "negative_controls": [
+    "tests/test_master_gate.py::test_r4a_motion_only_in_pip",
+    "tests/test_master_gate.py::test_r4a_frozen_segment_grain"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": [
+    "look_s_render.py:--no-hook-motion"
+   ]
+  },
+  {
+   "id": "R4b.flash_master",
+   "statement": "Over the whole master at 60 fps the max frame mean luma is <= 220 (check_flashes reports the max frame mean, not the max detected pulse) and there are <= 3 flashes (pairs of opposing >= 20-luma transitions) in any 1 s window, from the R11a Y decode. The plan-level check_flash_plan stays an early advisory warning.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "FLASH_LUMA_CAP",
+     "value": 220,
+     "mirror": "scripts/tools/motion_gate.py::FLASH_LUMA_CAP"
+    },
+    {
+     "name": "MAX_FLASHES_PER_S",
+     "value": 3,
+     "mirror": "scripts/tools/motion_gate.py::MAX_FLASHES_PER_S"
+    },
+    {
+     "name": "FLASH_SWING",
+     "value": 20,
+     "mirror": "scripts/tools/motion_gate.py::FLASH_SWING"
+    },
+    {
+     "name": "FLASH_HELD_MIN_S",
+     "value": 1.0,
+     "mirror": "scripts/tools/motion_gate.py::FLASH_HELD_MIN_S"
+    },
+    {
+     "name": "FLASH_PULSE_S",
+     "value": 0.5,
+     "mirror": "scripts/tools/motion_gate.py::FLASH_PULSE_S"
+    },
+    {
+     "name": "FLASH_PLAN_BASE_LUMA",
+     "value": 80.0,
+     "mirror": "scripts/tools/motion_gate.py::FLASH_PLAN_BASE_LUMA"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_flash_master"
+   ],
+   "negative_controls": [
+    "tests/test_master_gate.py::test_r4b_flash_controls",
+    "tests/test_master_gate.py::test_y_stats_every_frame"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": [],
+   "advisory_when": "plan-time motion_gate.check_flash_plan early warning only; the rendered measurement is always an error"
+  },
+  {
+   "id": "R5a.broll_plan_preflight",
+   "statement": "Before rendering, _assign_broll exits 2 when the pool cannot give every H/A2 scene a window with no source-second reuse and no transient artifact (the second 'allow a transient' placer pass raises instead), printing required vs available clean seconds. --no-broll-artifact-scan and --allow-broll-reuse are waivers and are refused outright with --master gear.",
+   "severity": "error",
+   "measured_on": "plan",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "look_s_render.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/look_s_render.py::_assign_broll"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r5a_preflight_shortfall_exit2"
+   ],
+   "positive_controls": [
+    "tests/test_render_checks.py::test_r5a_clean_pool_positive"
+   ],
+   "waiver_flags": [
+    "look_s_render.py:--allow-broll-reuse",
+    "look_s_render.py:--no-broll-artifact-scan"
+   ]
+  },
+  {
+   "id": "R5b.broll_rendered",
+   "statement": "On the segment frames of each H/A2 scene (30 fps, 480 px long side) look_s_render.transient_spans finds 0 spans and no source second is used twice (tolerance 0 s, from the summary's per-scene src / ss / dur).",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "BROLL_REUSE_TOL_S",
+     "value": 0,
+     "mirror": "scripts/tools/render_checks.py::BROLL_REUSE_TOL_S"
+    },
+    {
+     "name": "BROLL_SCAN_FPS",
+     "value": 30,
+     "mirror": "scripts/tools/render_checks.py::BROLL_SCAN_FPS"
+    },
+    {
+     "name": "BROLL_SCAN_LONG_SIDE",
+     "value": 480,
+     "mirror": "scripts/tools/render_checks.py::BROLL_SCAN_LONG_SIDE"
+    },
+    {
+     "name": "GLINT_EXCLUDE_WEIGHT",
+     "value": 0.05,
+     "mirror": "scripts/tools/render_checks.py::GLINT_EXCLUDE_WEIGHT"
+    },
+    {
+     "name": "TRANSIENT",
+     "value": {
+      "offset_f": 5,
+      "spike_luma": 60,
+      "hit_area": 0.00025,
+      "peak_area": 0.0005,
+      "max_area": 0.02,
+      "gap_f": 2,
+      "max_s": 0.5
+     },
+     "mirror": "scripts/tools/look_s_render.py::TRANSIENT"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_broll_rendered"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r5b_blob_on_segment",
+    "tests/test_render_checks.py::test_r5b_overlapping_ss"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified",
+    "tests/test_render_checks.py::test_r5b_glint_excluded"
+   ],
+   "waiver_flags": [
+    "look_s_render.py:--allow-broll-reuse",
+    "look_s_render.py:--no-broll-artifact-scan"
+   ]
+  },
+  {
+   "id": "R7a.skill_structure",
+   "statement": "SKILL.md headings are numbered contiguously 1..5.4 with no gap or duplicate; textual cross-references resolve; references/NN_*.md are unique and contiguous 01..36; every reference is linked from 2.7 and every relative link exists; the folded description is <= 1024 chars.",
+   "severity": "error",
+   "measured_on": "docs",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "skill_structure.py",
+    "tests/test_doc_invariants.py"
+   ],
+   "thresholds": [
+    {
+     "name": "DESCRIPTION_MAX_CHARS",
+     "value": 1024,
+     "mirror": "scripts/tools/skill_structure.py::DESCRIPTION_MAX_CHARS"
+    },
+    {
+     "name": "REFERENCES_COUNT",
+     "value": 36,
+     "mirror": "scripts/tools/skill_structure.py::REFERENCES_COUNT"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/skill_structure.py::heading_problems",
+    "scripts/tools/skill_structure.py::crossref_problems",
+    "scripts/tools/skill_structure.py::reference_problems",
+    "scripts/tools/skill_structure.py::link_problems",
+    "scripts/tools/skill_structure.py::description_problems"
+   ],
+   "negative_controls": [
+    "tests/test_doc_invariants.py::test_r7a_ctrl_broken_skill_caught"
+   ],
+   "positive_controls": [
+    "tests/test_doc_invariants.py::test_r7a_ctrl_clean_skill_passes"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R7b.version_sync",
+   "statement": "Every module-level VERSION / ENGINE_VERSION / COMPILER_VERSION / __version__ in scripts/** (non-vendor), the vX.Y.Z banners in argparse descriptions, the SKILL H1 and description, the README H1, the install.sh banner (read at runtime) and requirements.txt line 1 equal SKILL frontmatter metadata.version, except constants listed in ledger.version_historical. Tool: sync_version.py --check | --write (ast, no import).",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "sync_version.py",
+    "tests/test_doc_invariants.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/sync_version.py::problems"
+   ],
+   "negative_controls": [
+    "tests/test_doc_invariants.py::test_r7b_ctrl_stale_constant_caught"
+   ],
+   "positive_controls": [
+    "tests/test_doc_invariants.py::test_r7b_ctrl_synced_tree_passes"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R7c.cli_doc_parity",
+   "statement": "Every --flag in a fenced command for a script in SKILL.md, README.md and references 21/24/25/28/31 exists in that script's --help (each script answers --help with exit 0 and no side effects). Every ledger waiver flag is documented in SKILL 5.4.",
+   "severity": "error",
+   "measured_on": "docs",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "tests/test_doc_invariants.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/skill_structure.py::cli_doc_problems",
+    "scripts/tools/skill_structure.py::waiver_doc_problems"
+   ],
+   "negative_controls": [
+    "tests/test_doc_invariants.py::test_r7c_ctrl_unknown_flag_caught",
+    "tests/test_doc_invariants.py::test_r7c_ctrl_undocumented_waiver_caught"
+   ],
+   "positive_controls": [
+    "tests/test_doc_invariants.py::test_r7c_ctrl_documented_flags_pass"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R7d.recipe_single_source",
+   "statement": "The Look S recipe is presets/recipe_look_s.json (ordered steps with script, argv template, inputs, outputs, expected exit); the SKILL 3.5 block between <!-- RECIPE:look_s --> markers is generated from it and a regeneration diff fails. run_all --release executes the recipe synthetically.",
+   "severity": "error",
+   "measured_on": "docs",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G4",
+   "status": "active",
+   "gate": [
+    "pfd_recipe.py",
+    "tests/test_doc_invariants.py",
+    "tests/test_recipe_dryrun.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/pfd_recipe.py::recipe_problems",
+    "scripts/tools/pfd_recipe.py::block_problems"
+   ],
+   "negative_controls": [
+    "tests/test_doc_invariants.py::test_r7d_ctrl_overlay_on_base_caught",
+    "tests/test_doc_invariants.py::test_r7d_ctrl_hand_edit_caught"
+   ],
+   "positive_controls": [
+    "tests/test_doc_invariants.py::test_r7d_ctrl_generated_block_passes"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R7e.render_manifest_contract",
+   "statement": "Every look_s_render output writes <out>.render.json (render_manifest schema). look_s_glue exits 2 when the --base manifest is missing, its sha mismatches, kind != 'base' or overlays_count > 0.",
+   "severity": "error",
+   "measured_on": "plan",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G3",
+   "status": "active",
+   "gate": [
+    "render_manifest.py",
+    "look_s_glue.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/look_s_glue.py::check_base",
+    "scripts/tools/render_manifest.py::read_and_verify"
+   ],
+   "negative_controls": [
+    "tests/test_render_manifest.py::test_r7e_glue_rejects_overlays_base",
+    "tests/test_render_manifest.py::test_r7e_glue_rejects_edited_base",
+    "tests/test_render_manifest.py::test_r7e_glue_rejects_missing_sidecar",
+    "tests/test_render_manifest.py::test_read_and_verify_catches_tampering"
+   ],
+   "positive_controls": [
+    "tests/test_render_manifest.py::test_r7e_glue_bound_base_ok",
+    "tests/test_render_manifest.py::test_write_read_roundtrip"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R8a.fonts_manifest_resolves",
+   "statement": "presets/fonts_manifest.json lists every family any plate or template can request (license OFL | proprietary, required, files, brand_critical, ordered fallback_chain of families passing font_vietnamese_guard 134/134 NFC). A missing required family -> env_status --strict exit 1 and render_web_plates_batch raises FontError before Chrome starts; an fc-list timeout or failure is an error; every proprietary family has a Vietnamese-complete fallback.",
+   "severity": "error",
+   "measured_on": "static_code",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G2",
+   "status": "active",
+   "gate": [
+    "font_manifest.py",
+    "env_status.py",
+    "web_plate_builder.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/font_manifest.py::resolve_all",
+    "scripts/tools/font_manifest.py::fc_list_files"
+   ],
+   "negative_controls": [
+    "tests/test_fonts_rule.py::test_r8a_missing_required_family_raises",
+    "tests/test_fonts_rule.py::test_r8a_ascii_only_fallback_fails",
+    "tests/test_fonts_rule.py::test_r8a_fc_list_timeout_raises"
+   ],
+   "positive_controls": [
+    "tests/test_fonts_rule.py::test_r8a_manifest_resolves"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R8b.rendered_fonts_declared",
+   "statement": "After document.fonts.ready the plate engine calls CDP CSS.getPlatformFontsForNode on every text node; every family with glyphCount > 0 is in requested + its fallback_chain; any other family, or any substitution of a brand_critical family, raises. Substitutions go to work/plates/fonts_report.json and the EDITOR-REPORT; master_gate plate_checks.check_fonts_report requires that report with ok:true and plate shas equal to overlays_final.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G2",
+   "status": "active",
+   "gate": [
+    "web_cinema_plate_engine.mjs",
+    "web_plate_builder.py",
+    "master_gate.py"
+   ],
+   "thresholds": [],
+   "enforced_by": [
+    "scripts/tools/font_manifest.py::audit_fonts_used",
+    "scripts/tools/font_manifest.py::check_fonts_used",
+    "scripts/tools/web_plate_builder.py::_audit_plate_fonts",
+    "scripts/tools/plate_checks.py::check_fonts_report"
+   ],
+   "negative_controls": [
+    "tests/test_plate_checks.py::test_r8b_undeclared_family_raises",
+    "tests/test_plate_checks.py::test_r8b_brand_critical_substitution_raises",
+    "tests/test_plate_checks.py::test_r8b_missing_report_exit2",
+    "tests/test_plate_checks.py::test_r8b_stale_or_bad_report_rejected"
+   ],
+   "positive_controls": [
+    "tests/test_plate_checks.py::test_r8b_declared_substitution_recorded",
+    "tests/test_plate_checks.py::test_r8b_report_ok_passes"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R9a.audio_binding",
+   "statement": "Master duration within 0.15 s of the A-roll (zero voice loss); audio duration within 0.1 s of video; normalized cross-correlation with work/mix.wav >= 0.98 (mono 16 kHz, lag +-50 ms); render.json.audio_input_sha256 == sha256(work/mix.wav).",
+   "severity": "error",
+   "measured_on": "rendered_audio",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G3",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "AROLL_DUR_TOL_S",
+     "value": 0.15,
+     "mirror": "scripts/tools/delivery_checks.py::AROLL_DUR_TOL_S"
+    },
+    {
+     "name": "AV_DUR_TOL_S",
+     "value": 0.1,
+     "mirror": "scripts/tools/delivery_checks.py::AV_DUR_TOL_S"
+    },
+    {
+     "name": "MIX_XCORR_MIN",
+     "value": 0.98,
+     "mirror": "scripts/tools/delivery_checks.py::MIX_XCORR_MIN"
+    },
+    {
+     "name": "XCORR_LAG_MS",
+     "value": 50,
+     "mirror": "scripts/tools/delivery_checks.py::XCORR_LAG_MS"
+    },
+    {
+     "name": "XCORR_RATE_HZ",
+     "value": 16000,
+     "mirror": "scripts/tools/delivery_checks.py::XCORR_RATE_HZ"
+    },
+    {
+     "name": "AROLL_VOICE_NCC_MIN",
+     "value": 0.85,
+     "mirror": "scripts/tools/delivery_checks.py::AROLL_VOICE_NCC_MIN"
+    },
+    {
+     "name": "AROLL_FRAME_SSIM_MIN",
+     "value": 0.5,
+     "mirror": "scripts/tools/delivery_checks.py::AROLL_FRAME_SSIM_MIN"
+    },
+    {
+     "name": "AROLL_FRAME_SAMPLES",
+     "value": 5,
+     "mirror": "scripts/tools/delivery_checks.py::AROLL_FRAME_SAMPLES"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/delivery_checks.py::check_audio_binding"
+   ],
+   "negative_controls": [
+    "tests/test_delivery_checks.py::test_r9a_binding_violations_rejected",
+    "tests/test_master_gate.py::test_track_a_gate_positive_and_negatives"
+   ],
+   "positive_controls": [
+    "tests/test_delivery_checks.py::test_r9a_correct_binding_passes"
+   ],
+   "waiver_flags": [
+    "look_s_render.py:--no-voice-guard"
+   ]
+  },
+  {
+   "id": "R9b.ink_reconciliation",
+   "statement": "Every plan beat has plate ink >= 64 px tall inside its time window; every plate in overlays_final has nonzero visible ink; compile Gate 5 PLATE_TEXT_PROXY is an error; text burned in outside the declared plates is caught by G0.fidelity.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py",
+    "compile_and_verify.py"
+   ],
+   "thresholds": [
+    {
+     "name": "MIN_TEXT_PX",
+     "value": 64,
+     "mirror": "scripts/tools/web_plate_builder.py::MIN_OVERLAY_FONT_PX"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_ink_reconciliation",
+    "scripts/tools/compile_and_verify.py::visual_rigor_findings"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r9b_transparent_plate",
+    "tests/test_render_checks.py::test_r9b_small_ink",
+    "tests/test_compile_verdict.py::test_m2_visual_text_findings_rejected"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R9c.mirror_parity",
+   "statement": "(id, t_in, t_out, plate_sha256) tuples are equal (+-1 frame) between the .fcproj (craftctl / fc_export reader) and the master's render.json overlays; compile qa_frames (rendered from the .fcproj) vs master frames at the same t, 270x480 gray, SSIM median >= 0.95 and min >= 0.70; qa_frames newer than the .fcproj, which is newer than the spec. Missing qa_frames (no FilmCraft) -> exit 3 WAIVED (pending Q8).",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G3",
+   "status": "pending_user",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "MIRROR_SSIM_MEDIAN_MIN",
+     "value": 0.95,
+     "mirror": "scripts/tools/delivery_checks.py::MIRROR_SSIM_MEDIAN_MIN"
+    },
+    {
+     "name": "MIRROR_SSIM_MIN",
+     "value": 0.7,
+     "mirror": "scripts/tools/delivery_checks.py::MIRROR_SSIM_MIN"
+    },
+    {
+     "name": "MIRROR_FRAME_TOL",
+     "value": 1,
+     "mirror": "scripts/tools/delivery_checks.py::MIRROR_FRAME_TOL"
+    },
+    {
+     "name": "MIRROR_SIZE",
+     "value": [
+      270,
+      480
+     ],
+     "mirror": "scripts/tools/delivery_checks.py::MIRROR_SIZE"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/delivery_checks.py::check_mirror_parity",
+    "scripts/tools/delivery_checks.py::tuple_parity"
+   ],
+   "negative_controls": [
+    "tests/test_delivery_checks.py::test_r9c_tuple_parity_rejected",
+    "tests/test_delivery_checks.py::test_r9c_swapped_qa_frames_rejected",
+    "tests/test_delivery_checks.py::test_r9c_missing_qa_frames_waived_not_verified"
+   ],
+   "positive_controls": [
+    "tests/test_delivery_checks.py::test_r9c_matching_mirror_passes"
+   ],
+   "waiver_flags": [
+    "filmcraft_cli.py:--allow-offline",
+    "auto_dviet_director.py:--no-export-fcproj",
+    "run_director.sh:--no-export-fcproj"
+   ]
+  },
+  {
+   "id": "R10a.matte_source_islands",
+   "statement": "Every B/S/N and pop-out scene comes from an RVM alpha: PFD_RVM_MODEL resolves, matte_report.json has backend == 'rvm' and the model sha256 (copied into PROVENANCE and the summary); u2netp / birefnet or a missing report -> error. The rendered foreground (|segment - clean backdrop| > 18 luma) has 0 detached components >= 150 px after a 3x3 open, at 30 Hz.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py",
+    "look_s_render.py",
+    "matte_rvm.py"
+   ],
+   "thresholds": [
+    {
+     "name": "ISLAND_LUMA_DIFF",
+     "value": 18,
+     "mirror": "scripts/tools/render_checks.py::ISLAND_LUMA_DIFF"
+    },
+    {
+     "name": "ISLAND_MIN_AREA_PX",
+     "value": 150,
+     "mirror": "scripts/tools/render_checks.py::ISLAND_MIN_AREA_PX"
+    },
+    {
+     "name": "ISLAND_SCAN_HZ",
+     "value": 30,
+     "mirror": "scripts/tools/render_checks.py::ISLAND_SCAN_HZ"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_matte_source_islands",
+    "scripts/tools/look_s_render.py::_matte_plan",
+    "scripts/tools/matte_rvm.py::resolve_model"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r10a_island_rejected_and_clean_passes",
+    "tests/test_render_checks.py::test_r10a_backend_u2netp",
+    "tests/test_render_checks.py::test_r10a_no_rvm_env_exit2",
+    "tests/test_matte_rvm.py::test_r10a_model_unset_exit2"
+   ],
+   "positive_controls": [
+    "tests/test_matte_rvm.py::test_matte_contract_with_stub_session"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R10b.matte_edge_jitter",
+   "statement": "p95 of |y_top(x,t) - temporal median-of-5| over head columns at 30 Hz, after subtracting the per-frame median shift, is <= 12 px. Threshold = ceil(1.5 x RVM value on the v5 master), accepted only if < 0.5 x the demo_v10 u2netp value.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "calibrating",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "CROWN_JITTER_P95_PX",
+     "value": 12,
+     "mirror": "scripts/tools/motion_gate.py::CROWN_JITTER_P95_PX"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_matte_edge_jitter",
+    "scripts/tools/motion_gate.py::crown_jitter_p95"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r10b_crown_jitter"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R10c.card_edges_specks",
+   "statement": "On A1/P and pop-out card segment frames at start+0.2 s, mid and end-0.2 s: popout_inner_edge_dark_strip_px <= 4, card_dark_speck_count == 0 (person and ink excluded), pop-out crowns crown_edge_metrics jaggedness <= 1.2 px and 10-90 % rise <= 4 px.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "active",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "INNER_STRIP_GATE_PX",
+     "value": 4.0,
+     "mirror": "scripts/tools/motion_gate.py::INNER_STRIP_GATE_PX"
+    },
+    {
+     "name": "CARD_SPECK_MAX",
+     "value": 0,
+     "mirror": "scripts/tools/render_checks.py::CARD_SPECK_MAX"
+    },
+    {
+     "name": "CROWN_JAG_GATE_PX",
+     "value": 1.2,
+     "mirror": "scripts/tools/motion_gate.py::CROWN_JAG_GATE_PX"
+    },
+    {
+     "name": "CROWN_RISE_GATE_PX",
+     "value": 4.0,
+     "mirror": "scripts/tools/motion_gate.py::CROWN_RISE_GATE_PX"
+    },
+    {
+     "name": "INNER_STRIP_DARK",
+     "value": 0.75,
+     "mirror": "scripts/tools/motion_gate.py::INNER_STRIP_DARK"
+    },
+    {
+     "name": "SPECK_DARK",
+     "value": 28.0,
+     "mirror": "scripts/tools/motion_gate.py::SPECK_DARK"
+    },
+    {
+     "name": "SPECK_AREA",
+     "value": [
+      12,
+      2500
+     ],
+     "mirror": "scripts/tools/motion_gate.py::SPECK_AREA"
+    },
+    {
+     "name": "EDGE_GATE_PX",
+     "value": 6.0,
+     "mirror": "scripts/tools/motion_gate.py::EDGE_GATE_PX"
+    },
+    {
+     "name": "LAPLACIAN_RATIO_GATE",
+     "value": 1.8,
+     "mirror": "scripts/tools/motion_gate.py::LAPLACIAN_RATIO_GATE"
+    },
+    {
+     "name": "CARD_EDGE_SAMPLE_S",
+     "value": 0.2,
+     "mirror": "scripts/tools/render_checks.py::CARD_EDGE_SAMPLE_S"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_card_edges_specks"
+   ],
+   "negative_controls": [
+    "tests/test_render_checks.py::test_r10c_strip_and_speck"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_positive_master_verified",
+    "tests/test_occupancy.py::test_clean_wall_v5_port"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R11a.luma_legal",
+   "statement": "Counted from the decoded Y plane (extractplanes=y, bit-exact, one sequential decode that also feeds R4a / R4b): 0 px outside 16..235 on every frame (strict default until the user answers Q1); ffprobe color_range == tv.",
+   "severity": "error",
+   "measured_on": "rendered_frames",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "owner_group": "G1",
+   "status": "pending_user",
+   "gate": [
+    "master_gate.py"
+   ],
+   "thresholds": [
+    {
+     "name": "LUMA_MIN",
+     "value": 16,
+     "mirror": "scripts/tools/render_checks.py::LUMA_MIN"
+    },
+    {
+     "name": "LUMA_MAX",
+     "value": 235,
+     "mirror": "scripts/tools/render_checks.py::LUMA_MAX"
+    },
+    {
+     "name": "LUMA_TOL_FRAC",
+     "value": 0.0,
+     "mirror": "scripts/tools/render_checks.py::LUMA_TOL_FRAC"
+    },
+    {
+     "name": "COMPOSE_LUMA_LIMIT",
+     "value": [
+      16,
+      232
+     ],
+     "mirror": "scripts/tools/fast_studio_compositor.py::COMPOSE_LUMA_LIMIT"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/render_checks.py::check_luma_legal"
+   ],
+   "negative_controls": [
+    "tests/test_master_gate.py::test_r11a_luma_patch_250",
+    "tests/test_master_gate.py::test_r11a_y237_and_pc_range",
+    "tests/test_master_gate.py::test_y_stats_every_frame"
+   ],
+   "positive_controls": [
+    "tests/test_master_gate.py::test_r11a_clean_positive"
+   ],
+   "waiver_flags": []
+  },
+  {
+   "id": "R11b.source_spec",
+   "statement": "The A-roll and every B-roll have a short side >= 1080 px after rotation and >= 59.94 fps; a below-spec source -> probe_and_align exit 2 (hard fail until the user answers Q2).",
+   "severity": "error",
+   "measured_on": "plan",
+   "applies_to": [
+    "B"
+   ],
+   "owner_group": "G3",
+   "status": "pending_user",
+   "gate": [
+    "probe_and_align.py"
+   ],
+   "thresholds": [
+    {
+     "name": "SOURCE_MIN_SHORT_SIDE",
+     "value": 1080,
+     "mirror": "scripts/tools/probe_and_align.py::SOURCE_MIN_SHORT_SIDE"
+    },
+    {
+     "name": "SOURCE_MIN_FPS",
+     "value": 59.94,
+     "mirror": "scripts/tools/probe_and_align.py::SOURCE_MIN_FPS"
+    }
+   ],
+   "enforced_by": [
+    "scripts/tools/probe_and_align.py::source_spec_findings"
+   ],
+   "negative_controls": [
+    "tests/test_source_spec.py::test_r11b_low_spec_aroll_exit2",
+    "tests/test_source_spec.py::test_r11b_low_spec_broll_exit2"
+   ],
+   "positive_controls": [
+    "tests/test_source_spec.py::test_r11b_full_spec_aroll_ok",
+    "tests/test_source_spec.py::test_r11b_thresholds"
+   ],
+   "waiver_flags": []
+  }
+ ],
+ "flags": [
+  {
+   "tool": "look_s_render.py",
+   "flag": "--allow-broll-reuse",
+   "kind": "waiver",
+   "rules": [
+    "R5a.broll_plan_preflight",
+    "R5b.broll_rendered"
+   ]
+  },
+  {
+   "tool": "look_s_render.py",
+   "flag": "--no-broll-artifact-scan",
+   "kind": "waiver",
+   "rules": [
+    "R5a.broll_plan_preflight",
+    "R5b.broll_rendered"
+   ]
+  },
+  {
+   "tool": "look_s_render.py",
+   "flag": "--no-hook-motion",
+   "kind": "waiver",
+   "rules": [
+    "R4a.hook_motion_master"
+   ]
+  },
+  {
+   "tool": "look_s_render.py",
+   "flag": "--no-product-safe-text",
+   "kind": "waiver",
+   "rules": [
+    "R1d.text_safe_plan"
+   ]
+  },
+  {
+   "tool": "look_s_render.py",
+   "flag": "--no-stage-fallback",
+   "kind": "waiver",
+   "rules": [
+    "R1d.text_safe_plan"
+   ]
+  },
+  {
+   "tool": "look_s_render.py",
+   "flag": "--no-voice-guard",
+   "kind": "waiver",
+   "rules": [
+    "R9a.audio_binding"
+   ]
+  },
+  {
+   "tool": "spec_from_plan.py",
+   "flag": "--no-voice-track",
+   "kind": "waiver",
+   "rules": [
+    "R3a.voice_prep",
+    "R3b.stem_gate_blocking"
+   ]
+  },
+  {
+   "tool": "audio_levels.py",
+   "flag": "--allow-skip",
+   "kind": "waiver",
+   "rules": [
+    "R3b.stem_gate_blocking"
+   ]
+  },
+  {
+   "tool": "filmcraft_cli.py",
+   "flag": "--allow-offline",
+   "kind": "waiver",
+   "rules": [
+    "R9c.mirror_parity"
+   ]
+  },
+  {
+   "tool": "auto_dviet_director.py",
+   "flag": "--no-export-fcproj",
+   "kind": "waiver",
+   "rules": [
+    "R9c.mirror_parity"
+   ]
+  },
+  {
+   "tool": "run_director.sh",
+   "flag": "--no-export-fcproj",
+   "kind": "waiver",
+   "rules": [
+    "R9c.mirror_parity"
+   ]
+  },
+  {
+   "tool": "auto_dviet_director.py",
+   "flag": "--skip-roughcut",
+   "kind": "non_waiver",
+   "reason": "input mode: --input is already the pre-cut A-roll; R9a still binds the master to that A-roll"
+  },
+  {
+   "tool": "auto_roughcut_vi.py",
+   "flag": "--no-render",
+   "kind": "non_waiver",
+   "reason": "dry run: plans keep-spans, writes no media"
+  },
+  {
+   "tool": "flow_3d_assets.py",
+   "flag": "--no-crop",
+   "kind": "non_waiver",
+   "reason": "asset extraction keeps the full canvas; no ledger rule measures asset crops"
+  },
+  {
+   "tool": "web_plate_builder.py",
+   "flag": "--no-strip",
+   "kind": "non_waiver",
+   "reason": "plate files only; master_gate --publish strips the delivered master (M4)"
+  },
+  {
+   "tool": "cinema_widgets_v8.py",
+   "flag": "--no-sandbox",
+   "kind": "non_waiver",
+   "reason": "Chrome process sandbox flag; no output change"
+  },
+  {
+   "tool": "local_3d_props.py",
+   "flag": "--no-sandbox",
+   "kind": "non_waiver",
+   "reason": "Chrome process sandbox flag; no output change"
+  },
+  {
+   "tool": "compile_and_verify.py",
+   "flag": "--no-c8-guard",
+   "kind": "non_waiver",
+   "reason": "legacy C8 trim of text past a V1 cut; no ledger rule depends on it, the rendered text rules run on the master"
+  },
+  {
+   "tool": "compile_and_verify.py",
+   "flag": "--tier fast",
+   "kind": "non_waiver",
+   "reason": "compile proof depth ('auto' resolves to fast); every rendered rule runs in master_gate regardless of tier, and R3b must run at every tier"
+  },
+  {
+   "tool": "probe_and_align.py",
+   "flag": "--tier fast",
+   "kind": "non_waiver",
+   "reason": "probe depth only; R11b runs at every tier"
+  },
+  {
+   "tool": "broll_from_video.py",
+   "flag": "--tier fast",
+   "kind": "non_waiver",
+   "reason": "passes --tier fast to probe_and_align; R11b runs at every tier"
+  },
+  {
+   "tool": "v8_compositor_fx.py",
+   "flag": "--tier fast",
+   "kind": "non_waiver",
+   "reason": "Track A effects depth; Track A rules run in master_gate on the master"
+  },
+  {
+   "tool": "probe_and_align.py",
+   "flag": "--skip-whisper",
+   "kind": "non_waiver",
+   "reason": "audit and media probe only, no transcript; no deliverable"
+  },
+  {
+   "tool": "probe_and_align.py",
+   "flag": "--force",
+   "kind": "non_waiver",
+   "reason": "overrides a stale work-dir lock file; no output change"
+  },
+  {
+   "tool": "silence_cut.py",
+   "flag": "--noise",
+   "kind": "non_waiver",
+   "reason": "silence threshold tuning; R9a binds the master to the cut A-roll and its mix"
+  },
+  {
+   "tool": "scene_graph_compiler.py",
+   "flag": "--no-subject-track",
+   "kind": "non_waiver",
+   "reason": "Track A framing choice; the Track A rules (G0.binding, R3c, R4b, R9a, R11a) do not depend on it"
+  },
+  {
+   "tool": "run_director.sh",
+   "flag": "--no-subject-track",
+   "kind": "non_waiver",
+   "reason": "Track A framing choice; the Track A rules (G0.binding, R3c, R4b, R9a, R11a) do not depend on it"
+  },
+  {
+   "tool": "scene_graph_compiler.py",
+   "flag": "--no-clean-wall",
+   "kind": "non_waiver",
+   "reason": "Track A wall cleaner choice; no Track A rule depends on it"
+  },
+  {
+   "tool": "verbatim_caption_rail.py",
+   "flag": "--no-style-rotate",
+   "kind": "non_waiver",
+   "reason": "caption style rotation choice; no ledger rule depends on it"
+  }
+ ],
+ "entrypoints": [
+  "scripts/tools/look_s_render.py",
+  "scripts/run_director.sh",
+  "scripts/tools/scene_graph_compiler.py",
+  "scripts/tools/auto_dviet_director.py"
+ ],
+ "entrypoints_deferred": [],
+ "sampling": {
+  "exact_hz": 60,
+  "plate_head_hz": 30,
+  "plate_head_s": 0.5,
+  "plate_hz": 10,
+  "face_hz": 10,
+  "product_hz": 4,
+  "cut_offsets": [
+   -1,
+   0,
+   1,
+   6
+  ]
+ },
+ "version_historical": [],
+ "changelog": [
+  {
+   "date": "2026-11-30",
+   "change": "Phase 0 skeleton: every rule id of SPEC section 1 with statements and thresholds; enforced_by and controls empty (M1 red by design).",
+   "reason": "v10.0.2 rules system: no rule violated even once again"
+  },
+  {
+   "date": "2026-11-30",
+   "change": "Phase 1 (G4): enforced_by and controls for M1, M3 (static part), M4 (static part), M5, M6, M7, R6, R7a, R7b, R7c, R7d (scripts/tools/meta_checks.py, hygiene_scan.py, skill_structure.py, sync_version.py, pfd_recipe.py; tests/test_rules_ledger.py, test_doc_invariants.py, test_hygiene_ratchet.py).",
+   "reason": "M1: every rule has enforcement and a control that can fail"
+  },
+  {
+   "date": "2026-11-30",
+   "change": "Phase 2 integration: enforced_by and negative / positive controls for every rule (G1 render_checks / master_gate / look_s_render, G2 text_layout / typography_composer / font_manifest / plate_checks, G3 compile_and_verify / voice_prep / delivery_checks / render_manifest / look_s_glue / matte_rvm / probe_and_align, M2 meta_checks.bare_warning_problems); new mirrored thresholds FLASH_HELD_MIN_S, CARD_EDGE_BAND_PX, NUMERAL_GLYPH_DIFF, GLINT_EXCLUDE_WEIGHT, COMPOSE_LUMA_LIMIT; Track A entrypoints moved to entrypoints_deferred until Phase 4 (Q11).",
+   "reason": "M1: every rule enforced, every control can fail; Track A gating deferred by the orchestrator"
+  },
+  {
+   "date": "2026-11-30",
+   "change": "Gate panel fixes (breaches 1-19): thresholds INNER_STRIP_DARK, SPECK_DARK, SPECK_AREA, EDGE_GATE_PX, LAPLACIAN_RATIO_GATE, CARD_EDGE_SAMPLE_S, FLASH_DIFF, HOOK_PROXY_SIZE, HOOK_S, FLASH_PULSE_S, FLASH_PLAN_BASE_LUMA, CARD_RECTS, PLAN_FACE_BOX, MIRROR_SIZE, TRANSIENT mirrored; every numeric gate constant is now either mirrored or in rules_ledger.NON_THRESHOLD_CONSTANTS; scripts/run_director.sh moved to entrypoints (Track A ends with master_gate --track A).",
+   "reason": "M5 / M4: no unmirrored threshold, no unwired Track A entrypoint"
+  },
+  {
+   "date": "2026-12-01",
+   "change": "Track A: R9a mirrors AROLL_VOICE_NCC_MIN, AROLL_FRAME_SSIM_MIN, AROLL_FRAME_SAMPLES (values unchanged); scene_graph_compiler.py and auto_dviet_director.py moved from entrypoints_deferred to entrypoints (both end with master_gate.finalize_track_a: G0.binding, R3c, R4b, R11a, R9a); M4 + gate_exit_flow_problems (look_s_render returns master_gate's exit unchanged); M5 + threshold_record_problems (tests/threshold_baseline.json + presets/threshold_changelog.md); M7 hook must probe its interpreter and run run_all.py itself.",
+   "reason": "attacker round 3: baseline red, breaches 3, 4, 7, 22"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "_doc": "R6 hygiene ratchet baseline (tests/test_hygiene_ratchet.py). Per-file counts may only go down; any file added or changed after baseline_commit must be 0, except the RATCHET_ONLY categories (except_swallow, os_exec, path_text_no_encoding), which are limited to the counts recorded here (for the existing files: the working tree when the stricter scan was introduced) and are 0 in a file added later. Files not listed had 0.",
+ "baseline_commit": "691ba93a341c58818f3a949555f8785289198abd",
+ "generated": "2026-11-30",
+ "files_scanned": 67,
+ "categories": [
+  "subprocess_no_timeout",
+  "text_no_encoding",
+  "except_pass",
+  "open_no_encoding",
+  "os_shell",
+  "node_sync_no_timeout",
+  "parse_error",
+  "except_swallow",
+  "path_text_no_encoding",
+  "os_exec"
+ ],
+ "allowlist_sha256": {},
+ "files": {
+  "scripts/assets_3d_icon_library.py": {
+   "except_swallow": 1
+  },
+  "scripts/composable_primitives_engine.py": {
+   "except_pass": 1
+  },
+  "scripts/dviet_motion_canvas_engine.py": {
+   "os_exec": 1
+  },
+  "scripts/dviet_smooth_camera_engine.py": {
+   "except_swallow": 1
+  },
+  "scripts/font_vietnamese_guard.py": {
+   "except_swallow": 1
+  },
+  "scripts/lane_d_sandbox_runner.py": {
+   "except_swallow": 1
+  },
+  "scripts/tools/auto_dviet_director.py": {
+   "except_pass": 1,
+   "except_swallow": 1
+  },
+  "scripts/tools/cinema_widgets_v8.py": {
+   "except_pass": 1
+  },
+  "scripts/tools/compile_and_verify.py": {
+   "except_pass": 7,
+   "except_swallow": 13
+  },
+  "scripts/tools/dviet_text.py": {
+   "except_swallow": 1
+  },
+  "scripts/tools/fast_studio_compositor.py": {
+   "except_pass": 1,
+   "except_swallow": 1
+  },
+  "scripts/tools/flow_3d_assets.py": {
+   "except_pass": 2
+  },
+  "scripts/tools/look_s_render.py": {
+   "except_swallow": 2
+  },
+  "scripts/tools/probe_and_align.py": {
+   "except_pass": 2,
+   "except_swallow": 4,
+   "path_text_no_encoding": 1
+  },
+  "scripts/tools/scene_graph_compiler.py": {
+   "except_swallow": 4
+  },
+  "scripts/tools/style_match_critic.py": {
+   "except_swallow": 1
+  },
+  "scripts/tools/v8_to_craft_spec.py": {
+   "except_pass": 2
+  },
+  "scripts/tools/visual_blocks.py": {
+   "os_exec": 1
+  },
+  "scripts/tools/web_plate_builder.py": {
+   "except_pass": 5,
+   "except_swallow": 1
+  },
+  "scripts/vendor/ovs_core/scripts/apps/craft-handoff/tools/craftctl.py": {
+   "open_no_encoding": 1
+  },
+  "scripts/vendor/ovs_core/scripts/spec_lint.py": {
+   "except_swallow": 2
+  },
+  "scripts/vendor/ovs_core/scripts/text_motion.py": {
+   "except_swallow": 1
+  }
+ },
+ "totals": {
+  "subprocess_no_timeout": 0,
+  "text_no_encoding": 0,
+  "except_pass": 22,
+  "open_no_encoding": 1,
+  "os_shell": 0,
+  "node_sync_no_timeout": 0,
+  "parse_error": 0,
+  "except_swallow": 35,
+  "path_text_no_encoding": 1,
+  "os_exec": 2
+ }
+}

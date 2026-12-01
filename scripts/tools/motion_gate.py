@@ -40,6 +40,7 @@ import argparse
 import json
 import math
 import sys
+import warnings
 from typing import Any, Sequence
 
 import cv2
@@ -60,6 +61,8 @@ CROWN_JAG_GATE_PX = 1.2    # [UOC] std of the crown top edge around its own smoo
 CROWN_RISE_GATE_PX = 4.0   # [UOC] 10-90 % alpha rise across the crown edge (v4 10-14 px [DO])
 FLASH_LUMA_CAP = 220.0     # [UOC] photosensitivity: a flash may not lift the frame mean luma (0..255) above this (v4 248-250 [DO])
 FLASH_SWING = 20.0         # [UOC] mean-luma change counted as one transition (~ WCAG 2.3.1 10 % relative luminance)
+FLASH_HELD_MIN_S = 1.0     # [UOC] v10.0.2 R4b: a frame above FLASH_LUMA_CAP is legal only inside a run >= this long (a held bright scene, e.g. a cut to paper); shorter bright runs are flashes even without an opposing swing
+CROWN_JITTER_P95_PX = 12   # [CAL] v10.0.2 R10b: p95 crown-edge jitter (crown_jitter_p95) of a person matte
 FLASH_PULSE_S = 0.5        # [UOC] a rise that falls back by FLASH_SWING within this is a flash (a held bright scene is not)
 MAX_FLASHES_PER_S = 3      # WCAG 2.3.1: no more than three general flashes in any one second (a flash = a pair of opposing transitions)
 FLASH_PLAN_BASE_LUMA = 80.0  # [UOC] frame mean luma assumed under a planned flash (v4 hook troughs 52-78 [DO])
@@ -364,10 +367,60 @@ def check_flashes(video: Any, fps: float = 60, t0: float = 0.0, t1: float | None
     tr = _transitions(series, swing)
     per_s = max((sum(1 for u, _, _ in tr if t <= u < t + 1.0 - 1e-9) // 2 for t, _, _ in tr), default=0)
     errors = [f"flash at {p['t']:.3f}s peaks at mean luma {p['peak']:.1f} > {cap:.0f}" for p in pulses if p["peak"] > cap]
+    for a, b, peak in bright_runs(series, cap, fps):
+        if b - a + 1.0 / fps < FLASH_HELD_MIN_S - 1e-9 and not any(a - 1e-9 <= p["t"] <= b + 1e-9 for p in pulses if p["peak"] > cap):
+            errors.append(f"frames {a:.3f}-{b:.3f}s reach mean luma {peak:.1f} > {cap:.0f} for < {FLASH_HELD_MIN_S} s (not a held scene)")
     if per_s > max_per_s:
         errors.append(f"{per_s} flashes per second > {max_per_s} (WCAG 2.3.1 general flash threshold)")
-    return {"ok": not errors, "peak_luma": round(max((p["peak"] for p in pulses), default=0.0), 1), "flashes": pulses,
+    # v10.0.2: peak_luma is the max frame mean (it was the max detected pulse, 0.0 when no pulse was found)
+    return {"ok": not errors, "peak_luma": round(max((v for _, v in series), default=0.0), 1), "flashes": pulses,
             "max_flashes_per_s": int(per_s), "errors": errors, "frames": len(series)}
+
+
+def bright_runs(series: Sequence[tuple[float, float]], cap: float = FLASH_LUMA_CAP, fps: float = 60) -> list[tuple[float, float, float]]:
+    """[(t_first, t_last, peak)] runs of consecutive samples whose mean luma is above `cap`."""
+    out: list[tuple[float, float, float]] = []
+    run: list[tuple[float, float]] = []
+    for t, v in [*series, (None, -1.0)]:
+        if t is not None and v > cap:
+            run.append((t, v))
+            continue
+        if run:
+            out.append((run[0][0], run[-1][0], max(x for _, x in run)))
+            run = []
+    return out
+
+
+def crown_jitter_p95(masks: Sequence[np.ndarray], head_band_px: int = 120, min_frames: int = 5) -> float:
+    """v10.0.2 R10b: crown edge jitter of a person matte sequence (bool / uint8 H x W foreground masks at 30 Hz).
+    y_top(x, t) = first foreground row per column; head columns = columns whose median y_top lies within `head_band_px` of the
+    highest median (the crown); each frame's median shift over those columns is subtracted (a moving head is not jitter); the
+    residual against the per-column temporal median-of-5 -> p95 in px. NaN when fewer than `min_frames` masks have a crown."""
+    tops = []
+    for m in masks:
+        m = np.asarray(m) > 0
+        has = m.any(axis=0)
+        y = np.where(has, np.argmax(m, axis=0), -1).astype(np.float64)
+        y[~has] = np.nan
+        tops.append(y)
+    if len(tops) < min_frames:
+        return float("nan")
+    Y = np.vstack(tops)
+    with warnings.catch_warnings():   # all-NaN columns (no foreground) are expected and dropped below
+        warnings.simplefilter("ignore", RuntimeWarning)
+        med = np.nanmedian(Y, axis=0)
+        if not np.isfinite(med).any():
+            return float("nan")
+        head = np.isfinite(med) & (med <= np.nanmin(med) + head_band_px)
+        Yh = Y[:, head]
+        shift = np.nanmedian(Yh - med[head][None, :], axis=1)
+        Yc = Yh - np.nan_to_num(shift, nan=0.0)[:, None]
+        n = Yc.shape[0]
+        pad = np.pad(Yc, ((2, 2), (0, 0)), mode="edge")
+        med5 = np.nanmedian(np.stack([pad[i:i + n] for i in range(5)]), axis=0)
+    res = np.abs(Yc - med5)
+    res = res[np.isfinite(res)]
+    return float(np.percentile(res, 95)) if res.size else float("nan")
 
 
 def flash_peak_luma(opacity: float, base_luma: float = FLASH_PLAN_BASE_LUMA, colour_bgr: Sequence[int] = (255, 255, 255)) -> float:
@@ -493,7 +546,7 @@ def _parse_mask(txt: str) -> tuple[float, float, float, float]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="v7.9.0 hook motion gate on a rendered preview (JSON on stdout, exit 1 when not ok)")
+    ap = argparse.ArgumentParser(description="v10.0.0 hook motion gate on a rendered preview (JSON on stdout, exit 1 when not ok)")
     ap.add_argument("video")
     ap.add_argument("--mask", action="append", type=_parse_mask, default=[], help="normalised x0,y0,x1,y1 to ignore (PiP / text box); repeatable")
     ap.add_argument("--t0", type=float, default=0.0, help="window start in s (default 0: the whole 0-3.4 s hook)")

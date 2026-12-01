@@ -1584,7 +1584,7 @@ def evaluate_style_match(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Pro FilmCraft Director v9.5 Universal Reference-Conditioned Style-Match Critic"
+        description="Pro FilmCraft Director v10.0.0 Universal Reference-Conditioned Style-Match Critic"
     )
     parser.add_argument("video", type=Path, help="Input MP4/MOV video file to evaluate")
     parser.add_argument("--style-dna", required=True, type=Path, help="Path to styles/<style_id>.dna.json")

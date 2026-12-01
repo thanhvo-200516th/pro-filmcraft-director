@@ -2,7 +2,7 @@
 """
 beats_from_words.py (v10.0.0) — turn a brain-written beat list into `plan_dviet_kinetic_beat_schedule` beats timed from the transcript.
 
-    beats_from_words.py --words words_tl.json --beats beats.yaml|beats.json --out beats.json [--min-score 0.85]
+    beats_from_words.py --words words_tl.json --beats beats.yaml|beats.json --out beats.json [--min-score 0.85] [--scenes scenes.json]
 
 beats file (YAML or JSON): a list (or {"beats": [...]}) of entries, each either
     [["anchor", "spoken", "words"], "main|accent", "role"]            or
@@ -12,6 +12,9 @@ main / accent text. Anchors match in order (each after the previous beat), case-
 when no exact match is left, a fuzzy match (difflib ratio of the joined letters >= --min-score, windows of n-1..n+1 words) absorbs ASR
 drift between runs (a dropped letter, a split or merged word). Timing (the e2e plan_text.py rules): start = first anchor word start
 - 0.02 s; end = next beat start - 0.05 s (last beat: transcript end), capped at start + 2.6 s, at least start + 0.6 s.
+
+v10.0.2 (R2b): with --scenes (studio_recipe scenes.json) every beat carries `polarity` = text_layout.polarity_for(the scene its start
+lands in); typography_composer refuses beats without one. A beat outside every scene, or an unknown scene mode, is exit 2.
 
 Stateless: writes only --out (the beats list) and prints a JSON summary. Exit 0 ok, 2 bad input or any anchor not found (all misses
 are listed; nothing is written).
@@ -107,8 +110,9 @@ def _find(keys: list[str], anchor: list[str], after: int, min_score: float) -> t
 
 
 def beats_from_words(words: list[tuple[str, float, float]], specs: list[dict[str, Any]],
-                     min_score: float = DEFAULT_MIN_SCORE) -> dict[str, Any]:
-    """{"beats": planner beats, "matches": [{beat, anchor, word_index, t, score, exact}]}; BeatsError lists every missing anchor."""
+                     min_score: float = DEFAULT_MIN_SCORE, scenes: Any = None) -> dict[str, Any]:
+    """{"beats": planner beats, "matches": [{beat, anchor, word_index, t, score, exact}]}; BeatsError lists every missing anchor.
+    `scenes` (scenes.json doc or list): each beat gets `polarity` from the scene its start lands in (R2b)."""
     idx = [i for i, w in enumerate(words) if norm(w[0])]  # punctuation-only tokens never break an anchor
     keys = [norm(words[i][0]) for i in idx]
     matches, missing, pos = [], [], 0
@@ -134,7 +138,32 @@ def beats_from_words(words: list[tuple[str, float, float]], specs: list[dict[str
         beats.append({"text": main + (" " + accent if accent else ""), "main_text": main, "accent_text": accent or " ",
                       "start_s": round(start, 3), "end_s": round(max(end, start + MIN_DUR_S), 3), "role": sp["role"],
                       "preserve_case": sp["preserve_case"]})
+    if scenes is not None:
+        beats = _with_polarity(beats, scenes)
     return {"beats": beats, "matches": matches}
+
+
+def _with_polarity(beats: list[dict[str, Any]], scenes: Any) -> list[dict[str, Any]]:
+    """New beats carrying `polarity` from the scene at each start_s (text_layout.polarity_for); BeatsError when a beat has no scene."""
+    if str(Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import text_layout as tl  # noqa: PLC0415
+    from gate_api import InputError  # noqa: PLC0415
+
+    out, missing = [], []
+    try:
+        rows = tl.scene_rows(scenes)
+        for i, b in enumerate(beats):
+            sc = tl.scene_at(rows, b["start_s"])
+            if sc is None:
+                missing.append(f"beats[{i}] at {b['start_s']:.2f} s")
+                continue
+            out.append({**b, "polarity": tl.scene_polarity(sc), "scene": sc.get("id")})
+    except InputError as exc:
+        raise BeatsError(f"scenes: {exc}") from exc
+    if missing:
+        raise BeatsError("beat outside every scene (no polarity can be derived): " + "; ".join(missing))
+    return out
 
 
 def _load(path: Path) -> Any:
@@ -163,11 +192,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--beats", required=True, help="brain-written beat list (.yaml/.yml or .json)")
     ap.add_argument("--out", required=True, help="output beats.json (input of plan_dviet_kinetic_beat_schedule)")
     ap.add_argument("--min-score", type=float, default=DEFAULT_MIN_SCORE, help=f"fuzzy anchor threshold 0..1 (default {DEFAULT_MIN_SCORE})")
+    ap.add_argument("--scenes", default=None, help="studio_recipe scenes.json: each beat gets `polarity` from its scene (R2b)")
     args = ap.parse_args(argv)
     try:
         if not 0.0 < args.min_score <= 1.0:
             raise BeatsError("--min-score must be in (0, 1]")
-        res = beats_from_words(load_words(_load(Path(args.words))), load_beat_specs(_load(Path(args.beats))), args.min_score)
+        res = beats_from_words(load_words(_load(Path(args.words))), load_beat_specs(_load(Path(args.beats))), args.min_score,
+                               scenes=_load(Path(args.scenes)) if args.scenes else None)
     except BeatsError as exc:
         print(f"beats_from_words: {exc}", file=sys.stderr)
         return 2

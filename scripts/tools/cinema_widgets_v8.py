@@ -72,8 +72,8 @@ def _load_typo_v81_presets() -> dict[str, Any]:
     if preset_path.is_file():
         try:
             return json.loads(preset_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError) as exc:
+            print(f"[WARN] {preset_path} unreadable, using empty Typography v8.1 presets: {exc}", file=sys.stderr)
     return {"font_pairings": {}, "palettes": {}, "subtitle_modes": {}}
 
 

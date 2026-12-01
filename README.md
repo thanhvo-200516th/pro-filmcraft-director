@@ -2,7 +2,7 @@
 
 Bộ Skill Đạo diễn & Biên dịch Hậu kỳ Video Dọc `9:16` (`1080×1920 @ 60fps`, hỗ trợ `16:9` opt-in khi có yêu cầu rõ) **Dual-Power Architecture** cho đa ngành phi-SaaS: hợp nhất trọn vẹn **Động cơ Composable 1-Lệnh (`v9.0`–`v9.5`)** và **Động cơ Universal Cinema Look S / Look D & TikTok L-Safe-Zone (`v8.0`–`v8.1`)** để xuất song song **MP4 master 60fps (`-14.0 LUFS`, `<= -1.2 dBTP`, xóa metadata)** và **Project FilmCraft gốc (`.fcproj`) chỉnh sửa trực tiếp trên timeline**.
 
-- **Bàn giao kép Look S / v10.0 (Option A1 Full-Head Cards · Option A2 `squircle` PiP · Option B Bottom-Flush Cutout):** dựng **MP4 master** kèm **`.fcproj`** chuẩn profile âm thanh `studio_14` theo công thức [`references/24_studio_look_recipe.md`](references/24_studio_look_recipe.md) và bản lưu trữ toàn văn [`references/31_v81_universal_cinema_and_look_s_manual.md`](references/31_v81_universal_cinema_and_look_s_manual.md). Quy tắc bàn giao (Rule A1) nằm tại `SKILL.md` mục 3.8.1.
+- **Bàn giao kép Look S / v10.0 (Option A1 Full-Head Cards · Option A2 `squircle` PiP · Option B Bottom-Flush Cutout):** dựng **MP4 master** kèm **`.fcproj`** chuẩn profile âm thanh `studio_14` theo công thức [`references/24_studio_look_recipe.md`](references/24_studio_look_recipe.md) và bản lưu trữ toàn văn [`references/31_v81_universal_cinema_and_look_s_manual.md`](references/31_v81_universal_cinema_and_look_s_manual.md). Quy tắc bàn giao (Rule A1) nằm tại `SKILL.md` mục 3.8.1. Bàn giao master **chỉ** qua `scripts/tools/master_gate.py --publish <thư mục>` (compile VERIFIED một mình không phải là bàn giao); mọi luật, ngưỡng và cờ miễn trừ nằm trong [`presets/rules_ledger.json`](presets/rules_ledger.json), công thức Look S 13 bước trong [`presets/recipe_look_s.json`](presets/recipe_look_s.json) (sinh khối `SKILL.md` mục 3.5).
 
 ---
 
@@ -105,10 +105,10 @@ pro-filmcraft-director/
 - **Yêu cầu:** Python 3.10+ (`~/.venvs/video-skills`), Node.js `>= 22`, Chrome/Chromium headless, FFmpeg/ffprobe `6.1+` (`libx264`, `prores_ks`, `qtrle`), FilmCraft `>= 0.13.0` + Xvfb, matte `u2netp` (`~/.rembg/models/u2netp/u2netp.onnx`), font Việt NFC (`Be Vietnam Pro`, `Playfair Display`). Kiểm bằng `python3 scripts/env_status.py [--json] [--strict]` (`--strict` thoát `1` khi thiếu mục bắt buộc). Biến môi trường: mục 3.1.
 
 ```bash
-# Cài đặt symlink, preflight env_status & chạy toàn bộ bộ kiểm thử (timeout 900s/test)
+# Cài đặt symlink, preflight env_status, hook pre-push (core.hooksPath = .githooks) & chạy tests/run_all.py --release
 bash ./install.sh
 
-# Chạy nhanh 4 bộ kiểm thử lõi (v7.3 + v8.0 + v9.0 + v9.5)
+# Chạy nhanh: tests/run_all.py --fast (mọi bộ trừ legibility / perf / recipe dry-run)
 bash ./install.sh --fast
 
 # Chạy thủ công từng bộ test
@@ -173,13 +173,19 @@ bash ~/.gemini/config/skills/pro-filmcraft-director/install.sh
 ## 4. Kiểm Thử Tự Động
 
 ```bash
-for t in tests/test_*.py; do ~/.venvs/video-skills/bin/python3 "$t" || break; done   # mọi bộ tests/test_*.py (install.sh cũng chạy bằng glob)
+~/.venvs/video-skills/bin/python3 tests/run_all.py --fast      # test_rules_ledger.py trước, rồi mọi tests/test_*.py (timeout từng file), ghi tests/.run_log.json
+~/.venvs/video-skills/bin/python3 tests/run_all.py --release   # thêm legibility / perf / recipe dry-run; thiếu FilmCraft, Chrome hoặc $PFD_RVM_MODEL là FAIL
 ~/.venvs/video-skills/bin/python3 scripts/tools/web_plate_builder.py --self-test
 ~/.venvs/video-skills/bin/python3 scripts/dviet_smooth_camera_engine.py --self-test
 ```
 
 | Bộ test | Kiểm |
 |---|---|
+| `test_rules_ledger.py` | (chạy đầu tiên) sổ luật `presets/rules_ledger.json`: schema, `report` / `verdict` / waiver, M1 mọi luật có cưỡng chế + đối chứng âm / dương, M3 cờ miễn trừ đã phân loại và không biến môi trường nào tắt luật, M4 điểm vào tới `master_gate`, M5 ngưỡng = hằng gốc, M6 không đối chứng nào bỏ qua, M7 runner / hook / `install.sh` |
+| `test_hygiene_ratchet.py` | R6: số lỗi vệ sinh (timeout, encoding, `except: pass`, `open()` không encoding) mỗi file chỉ được giảm so với `tests/hygiene_baseline.json`; file sửa sau mốc phải bằng 0 |
+| `test_doc_invariants.py` | R7a cấu trúc `SKILL.md` (đánh số, tham chiếu chéo, tài liệu `01..36`, link, mô tả `<= 1024`), R7b phiên bản = `metadata.version`, R7c mọi cờ trong lệnh tài liệu có trong `--help`, R7d khối 3.5 sinh từ `recipe_look_s.json`, M4 câu chữ bàn giao |
+| `test_recipe_dryrun.py` | (chỉ `--release`) mọi bước của `recipe_look_s.json` chạy được như đã viết |
+| `test_harness.py` | bộ chạy nội bộ `tests/_harness.py` (pytest không được cài) |
 | `test_skill_v73.py` | nền: cú pháp, đường dẫn di động, `>= 11` preset, tiền tố tài liệu duy nhất và đúng `01..36`, hàm lõi compositor, VoiceSyncGuard (không gắn phiên bản, `>= 7.6.0`) |
 | `test_dviet_docs.py` | chỉ mục 17 video, nhãn phiên bản (đọc từ `SKILL.md`), link của `SKILL.md`, cấu trúc mục 3.1 / 3.5 / 3.8.1 / 4.3, token, preset, `dviet_text`, layout, zoom |
 | `test_studio_recipe.py` | `studio_recipe` (+ hook 0-5 s, max hold, reset mỗi 5 s, nguồn B-roll, chữ-giọng, vùng an toàn, cỡ chữ, sàn chuyển động), preset, `studio_14` |

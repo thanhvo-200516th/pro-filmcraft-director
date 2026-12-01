@@ -283,7 +283,9 @@ def _run_spec(td: Path, media: Path, words: Path, plan: dict, name: str, fps: st
     plan_p.write_text(json.dumps(plan), encoding="utf-8")
     return subprocess.run([sys.executable, str(TOOLS_DIR / "spec_from_plan.py"), "--plan", str(plan_p), "--words", str(words),
                            "--media-dir", str(media), "--out", str(td / "out" / f"{name}.craft.json"), "--fps", fps,
-                           "--width", str(W), "--height", str(H)], capture_output=True, text=True)
+                           "--width", str(W), "--height", str(H),
+                           "--no-voice-track"],   # v10.0.2 R3a: no prepared voice here; the recorded waiver is out of scope
+                          capture_output=True, text=True)
 
 
 def test_08_spec_from_plan_opener_flicker() -> None:

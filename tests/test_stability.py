@@ -175,7 +175,8 @@ def test_c2_compositor_cli() -> None:
 def _make_tone_clip(path: Path, with_video: bool = True, dur: float = 3.0) -> None:
     cmd = ["ffmpeg", "-y", "-v", "error"]
     if with_video:
-        cmd += ["-f", "lavfi", "-i", f"testsrc=size=320x240:rate=30:duration={dur}"]
+        # v10.0.2 R11b: probe_and_align refuses a source below 1080 px short side / 59.94 fps (exit 2)
+        cmd += ["-f", "lavfi", "-i", f"testsrc=size=1080x1920:rate=60:duration={dur}"]
     cmd += ["-f", "lavfi", "-i", f"sine=frequency=440:duration={dur}"]
     if with_video:
         cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast"]
@@ -292,9 +293,17 @@ def test_e_spec_from_plan_sets_audio_false() -> None:
         media = Path(td) / "media"
         media.mkdir()
         _make_tone_clip(media / "a-roll-1.mp4", dur=3.0)
+        # v10.0.2 R3a: the VOICE clip is the voice_prep.py output (--voice), never an extraction of the A-roll
+        import synth_media as sm
+        work = Path(td) / "work"
+        raw = sm.audio(work / "raw.wav", "speech", lufs=-20.0, peak=-0.5, dur=12.0)   # test_voice_prep positive case
+        vp = _run([PY, str(TOOLS_DIR / "voice_prep.py"), "--input", str(raw), "--out", str(work / "voice_prep.wav"),
+                   "--audio-profile", "studio_14", "--report", str(work / "voice_prep.json")], timeout=300)
+        assert vp.returncode == 0, (vp.stderr or vp.stdout)[-800:]
         out = Path(td) / "out" / "x.craft.json"
         r = _run([PY, str(TOOLS_DIR / "spec_from_plan.py"), "--plan", str(FIXTURES / "plan.json"),
-                  "--words", str(FIXTURES / "words_tl.json"), "--media-dir", str(media), "--out", str(out)], timeout=120)
+                  "--words", str(FIXTURES / "words_tl.json"), "--media-dir", str(media), "--out", str(out),
+                  "--voice", str(work / "voice_prep.wav")], timeout=120)
         assert r.returncode == 0, (r.stderr or r.stdout)[-800:]
         spec = json.loads(out.read_text(encoding="utf-8"))
         tracks = {t["name"]: t for t in spec["tracks"]}
@@ -638,8 +647,8 @@ def test_i_reference_21_example_is_valid() -> None:
 
 
 def test_j_v78_modules_are_deterministic_and_clean() -> None:
-    """v7.8.0: motion_gate is importable stand-alone (numpy / cv2 only), deterministic on seeded synthetic frames, and the
-    hook-gates wiring in compile_and_verify stays opt-in."""
+    """v7.8.0: motion_gate is importable stand-alone (numpy / cv2 only) and deterministic on seeded synthetic frames; v10.0.2:
+    the hook gates left compile_and_verify for master_gate (R4a)."""
     import motion_gate as mg
     import numpy as np
     rng = np.random.default_rng(5)
@@ -650,10 +659,10 @@ def test_j_v78_modules_are_deterministic_and_clean() -> None:
     assert a == b and a["ok"] is False and a["share_below_1"] == 1.0 and a["max_static_run_s"] > 0.6, a
     assert mg.static_runs([(i / 30, 0.2) for i in range(10)], 1.0, 0.6) == []
     import compile_and_verify as cv
-    assert callable(cv.run_hook_gates)
+    assert not hasattr(cv, "run_hook_gates"), "v10.0.2 R4a: the hook gates run on the master (master_gate), not in compile"
     src = (TOOLS_DIR / "compile_and_verify.py").read_text(encoding="utf-8")
-    assert "if args.hook_gates:" in src and 'action="store_true"' in src.split('"--hook-gates"')[1][:200]
-    print("[PASS] j: motion_gate deterministic on seeded frames; --hook-gates opt-in wiring present")
+    assert "moved to master_gate (R4a)" in src, "compile --hook-gates / --preview / --hook-mask must be an exit-2 error"
+    print("[PASS] j: motion_gate deterministic on seeded frames; compile --hook-gates moved to master_gate (R4a)")
 
 
 def main() -> int:

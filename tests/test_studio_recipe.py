@@ -143,7 +143,8 @@ def test_06_cli() -> None:
 
 def test_07_script_is_small_and_preset_is_clean() -> None:
     lines = SCRIPT.read_text(encoding="utf-8").splitlines()
-    assert len(lines) <= 480, f"studio_recipe.py must stay small (<= 480 lines since v7.8.0 added the text-voice and motion validators), has {len(lines)}"
+    # v10.0.2: + R2b check_plan and the --check-plan CLI mode (SPEC 1.2 R2b puts the plan check in studio_recipe)
+    assert len(lines) <= 560, f"studio_recipe.py must stay small (<= 560 lines since v10.0.2 added the R2b plan check), has {len(lines)}"
     text = PRESET.read_text(encoding="utf-8")
     assert unicodedata.normalize("NFC", text) == text
     data = json.loads(text)

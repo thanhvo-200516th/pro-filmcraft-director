@@ -103,7 +103,7 @@ class Craft:
             cmd += list(args)
         self.log = self.workdir / f"{app}.log"
         self.proc = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL,
-                                     stdout=open(self.log, "w"), stderr=subprocess.STDOUT)
+                                     stdout=open(self.log, "w", encoding="utf-8"), stderr=subprocess.STDOUT)
         self.sock = self._connect()
         self.reader = self.sock.makefile("r", encoding="utf-8")
         self._id = 0
@@ -121,7 +121,7 @@ class Craft:
         self.proc.wait(timeout=10)
         raise CraftError(f"{self.app} control port {self.port} did not open — see {self.log}")
 
-    def rpc(self, method: str, params: dict | None = None):
+    def _rpc_once(self, method: str, params: dict | None = None):
         self._id += 1
         msg = {"id": self._id, "token": self.token, "method": method}
         if params is not None:
@@ -135,16 +135,20 @@ class Craft:
             raise CraftError(f"{self.app} {method}: {reply.get('error')}")
         return reply.get("result")
 
-    def cmd(self, command: str, params: dict | None = None):
-        # FilmCraft >= 0.20 answers "still starting; send the request again" while its engine boots: retry that reply only.
+    def rpc(self, method: str, params: dict | None = None):
+        # FilmCraft >= 0.20 answers "still starting; send the request again" while its engine boots: retry that reply only,
+        # for every method (not just engine.execute), bounded by CRAFT_START_WAIT_S.
         deadline = time.monotonic() + float(os.environ.get("CRAFT_START_WAIT_S", "60"))
         while True:
             try:
-                return self.rpc("engine.execute", {"command": command, "params": params or {}})
+                return self._rpc_once(method, params)
             except CraftError as exc:
                 if "still starting" not in str(exc) or time.monotonic() >= deadline:
                     raise
                 time.sleep(0.5)
+
+    def cmd(self, command: str, params: dict | None = None):
+        return self.rpc("engine.execute", {"command": command, "params": params or {}})
 
     def pipeline(self, cmds: list[tuple[str, dict]], batch: int = 100) -> None:
         """Gửi dồn nhiều lệnh không cần đọc kết quả (đặt keyframe…): FilmCraft xử lý ~45 ms / lệnh khi gửi từng lệnh,

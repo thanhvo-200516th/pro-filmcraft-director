@@ -4,14 +4,14 @@ Tests for the v10.0.0 pipeline gaps (synthetic media only, fast, no Chrome, no n
 
   01 spec_from_plan media discovery: with --media-dir = the work dir, base.mp4, segs/ clips, plates/ plates, *_master* renders and
      alpha .mov plates are never taken as the A-roll; `--aroll FILE` wins over discovery; a missing --aroll file is exit 2
-  02 spec_from_plan hygiene: an ffprobe / ffmpeg timeout or a missing binary is a clear PlanError (exit 2), not a traceback
+  02 spec_from_plan hygiene: an ffprobe timeout or a missing binary is a clear PlanError (exit 2), not a traceback
   03 beats_from_words: anchors match diacritic-insensitively and fuzzily (ASR drops a letter, splits / merges a word), in order
      (a repeated phrase is matched after the previous beat), start / end follow the plan_text.py rules; YAML and JSON beat lists;
      every missing anchor is reported at once (exit 2); bad input is exit 2; --help
   04 look_s_glue: V1 = the base render (video only, its own duration), plates placed / timed from overlays_final (anchor = plate centre,
      position = cx, cy, scale x 100), SFX cues on scene cuts packed into non-overlapping lanes, one BGM track (gain, length capped),
      meta; the result passes the vendored fc_build validator; bad input is exit 2; --help
-  05 web_plate_builder hygiene: an `fc-list` timeout is a warning and an empty font map (no hang, no silent pass)
+  05 web_plate_builder hygiene: an `fc-list` timeout raises FontError (v10.0.2 R8a; no hang, no silent pass)
 
 Plain asserts with a `__main__` runner: `python3 tests/test_pipeline_v10.py`.
 """
@@ -25,7 +25,6 @@ import json
 import subprocess
 import sys
 import tempfile
-import warnings
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
@@ -126,7 +125,7 @@ def test_02_spec_from_plan_timeouts_are_plan_errors() -> None:
     import spec_from_plan as sfp
 
     def boom_timeout(cmd, **kw):
-        assert kw.get("timeout") in (120, 1800), kw.get("timeout")
+        assert kw.get("timeout") == 120, kw.get("timeout")
         raise subprocess.TimeoutExpired(cmd, kw["timeout"])
 
     def boom_missing(cmd, **kw):
@@ -136,7 +135,7 @@ def test_02_spec_from_plan_timeouts_are_plan_errors() -> None:
     try:
         for fn, needle in ((boom_timeout, "timed out"), (boom_missing, "not found")):
             sfp.subprocess.run = fn
-            for call in (lambda: sfp._probe(Path("x.mp4")), lambda: sfp._extract_voice(Path("x.mp4"), Path(tempfile.gettempdir()) / "v.wav")):
+            for call in (lambda: sfp._probe(Path("x.mp4")),):   # v10.0.2 R3a: no voice extraction (voice_prep.py --voice)
                 try:
                     call()
                 except sfp.PlanError as exc:
@@ -145,7 +144,7 @@ def test_02_spec_from_plan_timeouts_are_plan_errors() -> None:
                     raise AssertionError("expected PlanError")
     finally:
         sfp.subprocess.run = real
-    print("[PASS] 02 spec_from_plan: ffprobe (120 s) / ffmpeg (1800 s) timeout or missing binary -> PlanError (exit 2)")
+    print("[PASS] 02 spec_from_plan: an ffprobe (120 s) timeout or missing binary -> PlanError (exit 2)")
 
 
 # ------------------------------------------------------------------------------------------------- 03 beats_from_words
@@ -208,6 +207,11 @@ def test_03_beats_from_words() -> None:
 # ------------------------------------------------------------------------------------------------- 04 look_s_glue
 def _glue_inputs(d: Path) -> dict[str, Path]:
     base = _clip(d / "work" / "base.mp4", dur=2.0, audio=False)
+    import render_manifest   # v10.0.2 R7e: look_s_glue binds --base to the manifest look_s_render writes for every output
+    sha0 = "0" * 64
+    render_manifest.write(base, kind="base", width=1080, height=1920, fps="60/1", gear="master", overlays_count=0,
+                          overlays_sha256=None, plates=[], audio_src="none", audio_input_sha256=None, aroll_sha256=sha0,
+                          scenes_sha256=sha0, matte={"backend": "none", "model_sha256": None}, waivers=[])
     plate_a, plate_b = _alpha_mov(d / "work" / "plates" / "kt_01.mov"), _alpha_mov(d / "work" / "plates" / "kt_02.mov")
     bgm = _wav(d / "bgm.wav", dur=1.5)
     spec = {"name": "t10", "width": 1080, "height": 1920, "fps": 60, "duration": 2.0, "meta": {"generator": "spec_from_plan 10.0.0"},
@@ -337,14 +341,17 @@ def test_05_fc_list_timeout_warns() -> None:
     wpb._fc_list_files.cache_clear()
     try:
         wpb.subprocess.Popen = SlowProc
-        with warnings.catch_warnings(record=True) as rec:
-            warnings.simplefilter("always")
-            assert wpb._fc_list_files() == {}
-        assert any("fc-list" in str(w.message) and "30" in str(w.message) for w in rec), [str(w.message) for w in rec]
+        import font_manifest
+        try:   # v10.0.2 R8a: an fc-list timeout is an error (FontError), not a warning with an empty font map
+            wpb._fc_list_files()
+        except font_manifest.FontError as exc:
+            assert "fc-list" in str(exc) and "30" in str(exc), exc
+        else:
+            raise AssertionError("an fc-list timeout must raise FontError (R8a)")
     finally:
         wpb.subprocess.Popen = real
         wpb._fc_list_files.cache_clear()
-    print("[PASS] 05 web_plate_builder: fc-list timeout (30 s) -> warning + empty font map")
+    print("[PASS] 05 web_plate_builder: fc-list timeout (30 s) -> FontError (R8a), no hang")
 
 
 if __name__ == "__main__":

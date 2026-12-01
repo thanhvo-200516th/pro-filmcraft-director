@@ -34,3 +34,8 @@ tmp/
 tests/fixtures_ports/*
 !tests/fixtures_ports/events_sample.json
 !tests/fixtures_ports/words_tl_sample.json
+
+# tests/run_all.py output
+tests/.run_log.json
+tests/.run_log.m1_input.json
+tests/.help_cache.json

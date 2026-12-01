@@ -20,8 +20,10 @@ popout (bool), photo_scale, cam ([from, to]), numeral (text). B / S / N / pop-ou
 --alpha-fps) or the matte model of `resolve_matte_model_path` (u2netp ~0.1 s / frame; birefnet-portrait ~30 s / frame).
 Look S geometry is 1080x1920 portrait: a 1080x1920 A-roll is used as is, another 9:16 size is scaled (warning), anything else is refused.
 v7.9.2 hook auto (on by default): an H / A2 B-roll scene starting inside 0-3.4 s whose source window is static (motion_gate frame diff
-< 2.0, hold > 0.8 s) gets a product-anchored Ken Burns push (<= +25 %) + pan + glint (`--no-hook-motion`); kt overlays inside such a
-scene are moved off the product box (u2netp saliency, luma / edge fallback) into the nearest clear band (`--no-product-safe-text`).
+< 2.0, hold > 0.8 s) gets a product-anchored Ken Burns push (<= +25 %) + pan + glint (`--no-hook-motion`). v10.0.2 R1d: every kt
+overlay is placed by text_layout.place_text_safe against the predicted occupancy of every scene it spans (PiP, numeral, safe zone,
+card band, face band, declared / measured product box) and every S numeral by text_layout.numeral_anchor; no legal slot -> exit 2
+(`--no-product-safe-text` is a ledger waiver of R1d and keeps overlays and the numeral where they are).
 The summary carries `hook_auto` and `product_bbox` (feed it to studio_recipe.check_hook for `hero_safe_zone`).
 v7.9.3 B-roll: `plan_broll` places each H / A2 scene on the file with the most remaining seconds that fits (backtracking, explicit
 broll / broll_ss kept), never reusing source seconds (studio_recipe.check_source_reuse: exit 2 unless --allow-broll-reuse), and moves
@@ -30,7 +32,12 @@ v7.9.4: rotated sources (container rotate 90) are read at their display size; --
 plan_dviet_kinetic_beat_schedule plan (`overlays_from_plan`); --emit-overlays / --emit-scenes write the final placed overlays and
 the resolved scenes (broll, broll_ss, stage, cam) for the .fcproj mirror; --alpha-fps is part of the segment hash; a hook still
 under the motion floor after the punches is a warning (`hook_auto.below_floor_scenes`).
-Output: one JSON summary on stdout (logs on stderr). Exit 0 ok, 2 invalid input, 3 voice guard rejected, 4 render / compose failure.
+v10.0.2 rules system: every output writes `<out>.render.json` (render_manifest) and WORK/gate/ (overlays_final, scenes_final,
+render_summary); every segment writes its occupancy sidecar (`<segment>.occ.npz`); B-roll reuse / unavoidable transients are
+exit 2 (R5a; the escape flags are ledger waivers, refused on --master); B / S / N / pop-out need the RVM matte ($PFD_RVM_MODEL +
+matte_report.json, R10a); --master ends with master_gate.run and returns its exit code.
+Output: one JSON summary on stdout (logs on stderr). Exit 0 ok, 1 render failure / REJECTED, 2 invalid input or voice guard
+rejected, 3 WAIVED (master_gate).
 """
 
 from __future__ import annotations
@@ -54,31 +61,37 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fast_studio_compositor as fsc  # noqa: E402
 import motion_gate as mg  # noqa: E402
+import occupancy as occ  # noqa: E402
+import render_manifest  # noqa: E402
+import rules_ledger  # noqa: E402
 import studio_recipe as sr  # noqa: E402
+import text_layout as tl  # noqa: E402
+from gate_api import EXIT_REJECTED, EXIT_WAIVED  # noqa: E402,F401
+from gate_api import InputError as GateInputError  # noqa: E402
 
-VERSION = "7.9.0"
+VERSION = "10.0.0"
 W, H = fsc.LOOK_S_W, fsc.LOOK_S_H
-EXIT_OK, EXIT_INPUT, EXIT_VOICE, EXIT_RENDER = 0, 2, 3, 4
-RENDERERS = {"H": "render_squircle_pip_window", "A2": "render_squircle_pip_window", "A1": "render_full_head_studio_card",
-             "P": "render_full_head_studio_card", "B": "render_bottom_flush_cutout", "S": "render_bottom_flush_cutout",
-             "N": "apply_fullwidth_neon_rim_blackout"}
-ALPHA_MODES = {"B", "S", "N"}
-BROLL_MODES = {"H", "A2"}
+# v10.0.2: the unified gate exit codes (gate_api): 0 ok, 1 rejected / render failure, 2 input (a voice guard rejection is an
+# input error), 3 waived (only master_gate returns it)
+EXIT_OK, EXIT_INPUT, EXIT_VOICE, EXIT_RENDER = 0, 2, 2, EXIT_REJECTED
+RENDERERS = occ.RENDERERS                       # v10.0.2: every mode-specific table derives from occupancy.SCENE_MODE_TABLE
+ALPHA_MODES = occ.ALPHA_MODES
+BROLL_MODES = occ.BROLL_MODES
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
-PIP_RECTS = {"br": (700, 1446, 1012, 1836), "bl": (68, 1446, 380, 1836)}
-DARK_CARD, LIGHT_CARD = (96, 800, 984, 1810), (86, 790, 994, 1810)
+PIP_RECTS = occ.PIP_RECTS                       # v10.0.2: the layer definitions live in occupancy (shared with the gate)
+DARK_CARD, LIGHT_CARD = occ.CARD_RECTS["dark"], occ.CARD_RECTS["light"]
 FFMPEG_TIMEOUT_S = 900
 TOL_S = 1e-3
 HOOK_S = 3.4                                   # hook window (studio_recipe hook_0_5s window_ms)
 HOOK_PROBE_FPS, HOOK_PROBE_SIZE = 30, (270, 480)   # motion_gate sampling of the source window
 HOOK_GLINT = (0.22, 0.15, 0.85)                # [UOC] glint_sweep amount, sweep from / to as a fraction of the scene
-SAFE_ZONE = (50, 140, 1030, 1760)              # platform safe zone x0, y0, x1, y1 for moved text
+SAFE_ZONE = occ.SAFE_ZONE                       # platform safe zone x0, y0, x1, y1 for moved text
 # [UOC] zoom steps (fsc.snap_punch, its documented 1.00 -> 1.10 in ~67 ms) when the predicted hook motion is under the floor: one
 # per ~0.8 s, snapped to a word onset within 0.25 s, >= 0.6 s apart; each snaps +amp about the moving anchor and settles back over
 # settle_s; the slow push shrinks so (1 + push) * (1 + amp) <= the +25 % cap; flash 0 = zoom only (else snap_punch luma cap 220)
 HOOK_PUNCH = {"every_s": 0.8, "word_snap_s": 0.25, "min_gap_s": 0.6, "first_s": 0.3, "snap_s": 0.067, "settle_s": 0.35, "amp": 0.10,
               "flash": 0.0}
-INK_ALPHA_MIN = 24                             # plate alpha above this is ink
+INK_ALPHA_MIN = occ.INK_ALPHA_MIN               # plate alpha above this is ink
 # v7.9.3 [UOC] B-roll transient scan (`transient_spans`): 30 fps proxy, long side 480 px; spike vs the frames +-offset_f (0.17 s)
 # away > spike_luma; hit when the largest spike blob >= hit_area of the frame; transient = a run (gaps <= gap_f) of <= max_s whose
 # peak blob is peak_area..max_area. Tuned on e2e_v791 01_serum_orbit (dropper-glass sliver ~1e-3 of the frame) vs dust specks
@@ -87,12 +100,13 @@ ARTIFACT_PROBE_FPS, ARTIFACT_PROBE_LONG = 30, 480
 TRANSIENT = {"offset_f": 5, "spike_luma": 60, "hit_area": 2.5e-4, "peak_area": 5e-4, "max_area": 0.02, "gap_f": 2, "max_s": 0.5}
 BROLL_SEARCH_NODES = 20000                     # backtracking budget of plan_broll (per pass) before the greedy fallback
 # default camera zoom [from, to] per renderer when a scene has no `cam` (popout = photo_scale multiplier); --emit-scenes writes it
-CAM_DEFAULTS = {"H": (1.0, 1.06), "A2": (1.0, 1.06), "A1": (0.96, 0.99), "P": (0.96, 0.99), "B": (1.015, 1.04), "S": (1.015, 1.04),
-                "N": (1.0, 1.03), "popout": (1.0, 1.02)}
-EMIT_DROP = {"broll_info", "broll_src", "needs_alpha", "segment", "f0", "f1", "frames", "step"}   # internal plan keys
+CAM_DEFAULTS = occ.CAM_DEFAULTS
+EMIT_DROP = {"broll_info", "broll_src", "needs_alpha", "segment", "f0", "f1", "frames", "step", "segment_hash"}   # internal plan keys
+GATE_DIR = "gate"                               # v10.0.2: WORK/gate/ holds master_gate's inputs (overlays / scenes / summary)
+RVM_ENV = "PFD_RVM_MODEL"                       # v10.0.2 R10a: the RVM ONNX model (kept outside the repo)
 
 
-class InputError(Exception):
+class InputError(GateInputError):
     """Invalid input (exit 2)."""
 
 
@@ -192,6 +206,32 @@ def _file_key(p: Path | None) -> list:
     return [str(p.resolve()), st.st_size, int(st.st_mtime)]
 
 
+def rvm_model_path() -> Path:
+    """v10.0.2 R10a: the RVM model named by $PFD_RVM_MODEL (it stays outside the repo); InputError when unset or missing."""
+    raw = os.environ.get(RVM_ENV, "").strip()
+    p = Path(raw).expanduser() if raw else None
+    if p is None or not p.is_file():
+        raise InputError(f"${RVM_ENV} is {'unset' if p is None else f'not a file ({p})'}: B / S / N / pop-out scenes need the RVM "
+                         "matte (matte_rvm.py) and its model; u2netp / birefnet are refused (R10a)")
+    return p
+
+
+def _rvm_report(args: argparse.Namespace, npy: Path, frames: int) -> dict:
+    """matte_report.json of an RVM --alpha-npy (default next to the .npy): backend rvm, model sha256 == $PFD_RVM_MODEL, same frames."""
+    model = rvm_model_path()
+    rep_p = Path(args.matte_report) if getattr(args, "matte_report", None) else npy.parent / "matte_report.json"
+    rep = _load_json(rep_p, "matte report (matte_rvm.py --report)")
+    if not isinstance(rep, dict) or rep.get("backend") != "rvm":
+        raise InputError(f"{rep_p}: backend {rep.get('backend') if isinstance(rep, dict) else rep!r} is not 'rvm' (R10a: u2netp / "
+                         "birefnet mattes are refused for B / S / N / pop-out scenes)")
+    msha = render_manifest.sha256_file(model)
+    if rep.get("model_sha256") != msha:
+        raise InputError(f"{rep_p}: model_sha256 {str(rep.get('model_sha256'))[:12]}.. != ${RVM_ENV} {msha[:12]}..")
+    if int(rep.get("frames") or -1) != int(frames):
+        raise InputError(f"{rep_p}: {rep.get('frames')} frames but --alpha-npy has {frames} (a matte of another run)")
+    return {"backend": "rvm", "model_sha256": msha, "report": str(rep_p.resolve())}
+
+
 def _matte_plan(args: argparse.Namespace, alpha_ids: list[str], duration: float, warnings: list[str],
                 aroll_duration: float = 0.0) -> dict | None:
     if not alpha_ids:
@@ -208,31 +248,32 @@ def _matte_plan(args: argparse.Namespace, alpha_ids: list[str], duration: float,
             raise InputError(f"--alpha-npy must be uint8 N x h x w, got shape {arr.shape}")
         need = int(math.ceil(duration * args.alpha_fps))
         if arr.shape[0] < need - 1:
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warnings.append(f"alpha matte has {arr.shape[0]} frames < {need} for {duration:.2f} s at {args.alpha_fps} fps: last frame held")
         covers = arr.shape[0] / float(args.alpha_fps)
         if aroll_duration > 0 and abs(covers - aroll_duration) > max(0.1, 2.0 / float(args.alpha_fps)):
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warnings.append(f"alpha matte covers {covers:.2f} s ({arr.shape[0]} frames at --alpha-fps {args.alpha_fps}) but the A-roll is "
                             f"{aroll_duration:.2f} s: wrong --alpha-fps or a matte of another cut (the matte drifts off the person)")
+        src = ({"backend": "unverified (dry-run)", "model_sha256": None} if getattr(args, "dry_run", False)
+               else _rvm_report(args, p, int(arr.shape[0])))
         return {"kind": "npy", "path": str(p.resolve()), "fps": float(args.alpha_fps), "frames": int(arr.shape[0]),
-                "key": [*_file_key(p), float(args.alpha_fps)]}
-    try:
-        model = fsc.resolve_matte_model_path()
-    except FileNotFoundError as exc:
-        raise InputError(f"scenes {alpha_ids} need a person matte (modes B / S / N / pop-out / --clean-wall) but there is no "
-                         f"--alpha-npy and no matte model: {exc}") from exc
-    if "birefnet" in model.name:
-        warnings.append(f"matte model is birefnet-portrait ({model}): ~30 s per frame on CPU; pass --alpha-npy or install u2netp")
-    return {"kind": "model", "path": str(model), "key": _file_key(model)}
+                "key": [*_file_key(p), float(args.alpha_fps)], **src}
+    raise InputError(f"scenes {alpha_ids} need a person matte (modes B / S / N / pop-out / --clean-wall): run matte_rvm.py and pass "
+                     "--alpha-npy (v10.0.2 R10a: the u2netp / birefnet model fallback is gone)")
 
 
-def transient_spans(frames, fps: float, cfg: dict | None = None) -> list[dict]:
+def transient_spans(frames, fps: float, cfg: dict | None = None, exclude=None) -> list[dict]:
     """Short-lived localized blobs (a stray glass sliver, a dropped speck) in a frame sequence -> [{t0, t1, peak_area}] in seconds.
     Spike test per pixel: frame i is compared with BOTH frames i +- offset_f; a blob brighter (or darker) than both by > spike_luma is
     something the neighbours do not have (steady motion changes monotonically and is no spike). A frame is a hit when its largest
     spike blob covers >= hit_area of the frame; a run of hits (gaps <= gap_f frames) is a transient when it lasts <= max_s (longer =
     motion) and its peak blob covers peak_area..max_area (bigger = a flash / cut, not localized). The span is padded by offset_f + 1
-    frames (the clean references). The first / last offset_f frames cannot be tested."""
+    frames (the clean references). The first / last offset_f frames cannot be tested.
+    v10.0.2: `exclude` (optional, one bool mask or None per frame) removes pixels of a deliberate effect (the hook glint band) from
+    that frame's spike test."""
     c = {**TRANSIENT, **(cfg or {})}
+    ex = list(exclude) if exclude is not None else None
     a = int(c["offset_f"])
     buf: list[np.ndarray] = []
     hits: list[tuple[int, float]] = []
@@ -244,6 +285,8 @@ def transient_spans(frames, fps: float, cfg: dict | None = None) -> list[dict]:
         prev, cur, nxt = buf[0], buf[a], buf[-1]
         spike = np.maximum(cur - np.maximum(prev, nxt), np.minimum(prev, nxt) - cur)
         mask = (spike > c["spike_luma"]).astype(np.uint8)
+        if ex is not None and k - a < len(ex) and ex[k - a] is not None:
+            mask[ex[k - a]] = 0
         n, _, st, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
         top = float(st[1:, cv2.CC_STAT_AREA].max()) / mask.size if n > 1 else 0.0
         if top >= c["hit_area"]:
@@ -274,6 +317,16 @@ def scan_broll_transients(src: str, info: dict) -> list[dict]:
 
 def _hits(spans, ss: float, dur: float) -> list:
     return [s for s in spans if s[0] < ss + dur - TOL_S and ss < s[1] - TOL_S]
+
+
+def _merge(spans) -> list[tuple[float, float]]:
+    out: list[tuple[float, float]] = []
+    for a, b in sorted(spans):
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
 
 
 def _gaps(used, length: float) -> list[tuple[float, float]]:
@@ -355,11 +408,16 @@ def plan_broll(needs: list[dict], lengths: dict, pool: list, spans: dict | None 
 
 
 def _assign_broll(scenes: list[dict], broll_dir: Path | None, warnings: list[str], allow_reuse: bool = False,
-                  artifact_scan: bool = True) -> dict:
+                  artifact_scan: bool = True, master: bool = False) -> dict:
     """Fill sc['broll_src'] / sc['broll_ss'] for H / A2 scenes with `plan_broll` over --broll-dir (explicit `broll` / `broll_ss` kept),
-    avoiding transient artifacts (`scan_broll_transients`) unless artifact_scan is off. Source reuse
-    (studio_recipe.check_source_reuse) is an InputError unless allow_reuse (then a warning).
+    avoiding transient artifacts (`scan_broll_transients`) unless artifact_scan is off.
+    v10.0.2 R5a (preflight, exit 2): a placement that reuses source seconds (studio_recipe.check_source_reuse) or keeps a transient
+    artifact is an InputError naming the required vs available clean seconds, unless allow_reuse (a ledger waiver: the render is
+    then WAIVED by master_gate); allow_reuse / no artifact scan are refused outright on master gear.
     Returns {broll_artifacts: {scanned, files, shifted, unavoided}, broll_reuse: [findings]}."""
+    if master and (allow_reuse or not artifact_scan):
+        raise InputError("--allow-broll-reuse / --no-broll-artifact-scan are refused with --master (R5a): add footage or set "
+                         "per-scene broll / broll_ss")
     report = {"broll_artifacts": {"scanned": bool(artifact_scan), "files": {}, "shifted": [], "unavoided": []}, "broll_reuse": []}
     files = sorted(p for p in broll_dir.iterdir() if p.suffix.lower() in VIDEO_EXT) if broll_dir else []
     bscenes = [sc for sc in scenes if sc["mode"] in BROLL_MODES]
@@ -372,6 +430,7 @@ def _assign_broll(scenes: list[dict], broll_dir: Path | None, warnings: list[str
         try:
             infos[str(p.resolve())] = _probe(p, f"B-roll {p.name}")
         except InputError as exc:
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warnings.append(f"B-roll {p.name} skipped: {exc}")
             continue
         pool.append(str(p.resolve()))
@@ -387,6 +446,7 @@ def _assign_broll(scenes: list[dict], broll_dir: Path | None, warnings: list[str
                 infos[key] = _probe(p, f"B-roll of scene {sc['id']}")
             names[key] = p.name
         elif not pool:
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warnings.append(f"scene {sc['id']} ({sc['mode']}): no B-roll (no --broll-dir / 'broll'): PiP on a dark jewel world")
             continue
         needs.append({"id": sc["id"], "dur": sc["t1"] - sc["t0"], "file": key,
@@ -407,15 +467,25 @@ def _assign_broll(scenes: list[dict], broll_dir: Path | None, warnings: list[str
         sc, pl = by_id[n["id"]], placed[n["id"]]
         key, ss, name = pl["file"], pl["ss"], names[pl["file"]]
         if ss + n["dur"] > lengths[key] + TOL_S:
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warnings.append(f"scene {sc['id']}: B-roll {name} has {lengths[key]:.2f} s < {ss + n['dur']:.2f} s needed: last frame held")
         if abs(ss - pl["naive_ss"]) > TOL_S:
             report["broll_artifacts"]["shifted"].append({"scene": sc["id"], "file": name, "from_ss": round(pl["naive_ss"], 4), "ss": round(ss, 4)})
         bad = _hits(spans.get(key, []), ss, n["dur"])
         if bad:
             report["broll_artifacts"]["unavoided"].append({"scene": sc["id"], "file": name, "ss": round(ss, 4), "spans": [list(s) for s in bad]})
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warnings.append(f"scene {sc['id']}: B-roll {name} {ss:.2f}-{ss + n['dur']:.2f} s contains a transient artifact at "
                             f"{', '.join(f'{a:.2f}-{b:.2f}' for a, b in bad)} s and no clean window fits: add footage or set broll_ss")
         sc["broll_src"], sc["broll_ss"], sc["broll_info"] = key, round(ss, 4), infos[key]
+    if report["broll_artifacts"]["unavoided"] and not allow_reuse:
+        need = sum(n["dur"] for n in needs)
+        files = sorted({*pool, *(n["file"] for n in needs if n["file"])})
+        have = sum(max(0.0, lengths[k] - sum(min(b, lengths[k]) - max(a, 0.0) for a, b in _merge(spans.get(k, [])))) for k in files)
+        rows = "; ".join(f"{u['scene']} on {u['file']} {u['ss']:.2f} s hits {u['spans']}" for u in report["broll_artifacts"]["unavoided"])
+        raise InputError(f"B-roll preflight (R5a): no clean, reuse-free window for every H / A2 scene ({rows}); required "
+                         f"{need:.2f} s clean, available {have:.2f} s clean seconds in {len(files)} file(s): add footage or set "
+                         "per-scene broll / broll_ss")
     shots = [{"id": sc["id"], "source": sc["broll_src"], "src": [sc["broll_ss"], sc["broll_ss"] + sc["t1"] - sc["t0"]]}
              for sc in bscenes if sc.get("broll_src")]
     reuse = sr.check_source_reuse(shots)
@@ -425,6 +495,7 @@ def _assign_broll(scenes: list[dict], broll_dir: Path | None, warnings: list[str
         msg = msg.replace(str(broll_dir.resolve()) + os.sep, "") if broll_dir else msg
         if not allow_reuse:
             raise InputError(f"B-roll source reuse: {msg}. Add footage, set per-scene broll / broll_ss, or pass --allow-broll-reuse")
+        # M2: diagnostic: the reuse is waived by --allow-broll-reuse, which lands in the render manifest (R5a / R5b waiver, verdict WAIVED)
         warnings.extend(f"B-roll source seconds reused (--allow-broll-reuse): {f['message']}" for f in reuse)
     return report
 
@@ -515,6 +586,9 @@ def _check_overlays(ovs: list[dict], vfx: list[dict], base: Path) -> tuple[list[
             it["src"] = str(src if src.is_absolute() else (base / src))
             if not Path(it["src"]).is_file():
                 raise InputError(f"{kind} #{i} src not found: {it['src']}")
+    dup = occ.overlay_duplicate_problems(ovs)
+    if dup:   # breach 18: the same id / the same plate at the same time twice would be baked twice and read as one rule-clean plate
+        raise InputError("overlays: " + "; ".join(dup))
     return ovs, vfx
 
 
@@ -525,6 +599,7 @@ def build_plan(args: argparse.Namespace) -> dict:
     duration, scenes = load_scenes(Path(args.scenes))
     words = load_words(Path(args.words))
     if words and words[-1][2] > duration + 0.05:
+        # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
         warnings.append(f"last word ends at {words[-1][2]:.2f} s after the timeline end {duration:.2f} s")
     aroll_p = Path(args.aroll)
     aroll = _probe(aroll_p, "A-roll")
@@ -532,10 +607,13 @@ def build_plan(args: argparse.Namespace) -> dict:
     if geo["status"] == "refuse":
         raise InputError(f"A-roll {aroll_p.name}: {geo['message']}")
     if geo["status"] == "scale":
+        # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
         warnings.append(f"A-roll {geo['message']}")
     if aroll["fps"] < 24:
+        # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
         warnings.append(f"A-roll is {aroll['fps']} fps (< 24): motion will judder at {gear.fps} fps")
     elif aroll["fps"] + 0.01 < gear.fps:
+        # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
         warnings.append(f"A-roll is {aroll['fps']} fps < gear {gear.fps} fps: source frames are repeated")
     if aroll["duration"] and aroll["duration"] + 0.05 < duration:
         raise InputError(f"A-roll is {aroll['duration']:.2f} s, shorter than the {duration:.2f} s timeline")
@@ -548,10 +626,10 @@ def build_plan(args: argparse.Namespace) -> dict:
     if broll_dir is not None and not broll_dir.is_dir():
         raise InputError(f"--broll-dir is not a folder: {broll_dir}")
     broll_report = _assign_broll(scenes, broll_dir, warnings, allow_reuse=bool(getattr(args, "allow_broll_reuse", False)),
-                                 artifact_scan=not getattr(args, "no_broll_artifact_scan", False))
+                                 artifact_scan=not getattr(args, "no_broll_artifact_scan", False), master=bool(args.master))
     popout_default = fsc.LOOK_S_POPOUT
     for sc in scenes:
-        sc["popout"] = bool(sc.get("popout", popout_default)) and sc["mode"] in ("P", "A1")
+        sc["popout"] = bool(sc.get("popout", popout_default)) and sc["mode"] in occ.POPOUT_MODES
         sc["renderer"] = "render_popout_studio_card" if sc["popout"] else RENDERERS[sc["mode"]]
         sc["needs_alpha"] = bool(args.clean_wall or sc["mode"] in ALPHA_MODES or sc["popout"])
     matte = _matte_plan(args, [s["id"] for s in scenes if s["needs_alpha"]], duration, warnings, float(aroll["duration"] or 0.0))
@@ -572,9 +650,10 @@ def build_plan(args: argparse.Namespace) -> dict:
         payload = {"v": VERSION, "scene": {k: v for k, v in sc.items() if k != "broll_info"}, "f": [f0, f1], "gear": gear.name,
                    "aroll": _file_key(aroll_p), "matte": matte["key"] if (matte and sc["needs_alpha"]) else None,
                    "broll": _file_key(Path(sc["broll_src"])) if sc.get("broll_src") else None,
-                   "clean_wall": [bool(args.clean_wall), float(args.wall_ref_t)]}
-        seg = segs / f"{re.sub(r'[^A-Za-z0-9_.-]', '_', sc['id'])}_{fsc.compute_segment_config_hash(payload)}.mp4"
-        plan_scenes.append({**sc, "f0": f0, "f1": f1, "frames": f1 - f0, "segment": str(seg)})
+                   "clean_wall": [bool(args.clean_wall), float(args.wall_ref_t)], "occ": occ.GATE_VERSION, "clean_wall_v5": True}
+        seg_hash = fsc.compute_segment_config_hash(payload)
+        seg = segs / f"{re.sub(r'[^A-Za-z0-9_.-]', '_', sc['id'])}_{seg_hash}.mp4"
+        plan_scenes.append({**sc, "f0": f0, "f1": f1, "frames": f1 - f0, "segment": str(seg), "segment_hash": seg_hash})
     return {"gear": gear, "duration": duration, "scenes": plan_scenes, "aroll": {**aroll, "path": str(aroll_p.resolve()), "geometry": geo["status"]},
             "audio": str(audio_p.resolve()) if audio_p else None, "matte": matte, "overlays": overlays, "screen_vfx": vfx,
             "warnings": warnings, "words": len(words), "hook_auto": hook_auto, **broll_report}
@@ -861,17 +940,6 @@ def _swept_product_box(sc: dict, bbox, hm: dict | None) -> list[int] | None:
                                   z * (bbox[3] - ay) + ay] for z in zs]))
 
 
-def _overlap(a, b) -> float:
-    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
-
-
-def _overlay_box(ov: dict, ink) -> tuple[float, float, float, float]:
-    """Frame box (1080x1920) of the ink box `ink` (plate px, x1 / y1 exclusive) of a kt overlay placed at cx / cy / scale."""
-    s = float(ov.get("scale", 1.0))
-    left, top = float(ov["cx"]) - int(ov["orig_w"]) * s / 2.0, float(ov["cy"]) - int(ov["orig_h"]) * s / 2.0
-    return (round(left + ink[0] * s, 2), round(top + ink[1] * s, 2), round(left + ink[2] * s, 2), round(top + ink[3] * s, 2))
-
-
 def _overlay_ink_box(ov: dict) -> tuple[int, int, int, int]:
     """Union of the opaque pixels of a kt `.mov` plate over its frames (10 fps), in plate px; the whole plate when unreadable."""
     w, h = int(ov["orig_w"]), int(ov["orig_h"])
@@ -888,54 +956,66 @@ def _overlay_ink_box(ov: dict) -> tuple[int, int, int, int]:
     return (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1) if xs.size else (0, 0, w, h)
 
 
-def _clear_shift(box, obstacles) -> tuple[float, float] | None:
-    """(dx, dy) moving `box` to the nearest y with no obstacle overlap inside SAFE_ZONE (x only clamped into it); None if none."""
-    sx0, sy0, sx1, sy1 = SAFE_ZONE
-    bw, bh = box[2] - box[0], box[3] - box[1]
-    if bw > sx1 - sx0 or bh > sy1 - sy0:
-        return None
-    dx = max(sx0 - box[0], 0.0) + min(sx1 - box[2], 0.0)
-    lo, hi = sy0, sy1 - bh
-    cands = {box[1], lo, hi} | {o[3] for o in obstacles} | {o[1] - bh for o in obstacles}
-    ok = [y for y in cands if lo <= y <= hi
-          and not any(_overlap((box[0] + dx, y, box[2] + dx, y + bh), o) for o in obstacles)]
-    if not ok:
-        return None
-    y = min(ok, key=lambda v: (abs(v - box[1]), v))
-    return dx, y - box[1]
+def _text_layers(sc: dict, hook_products: dict) -> dict:
+    """R1d: the predicted occupancy of one scene (occupancy.predicted_layers with its numeral box) plus the measured, camera-swept
+    product box of a hook scene."""
+    anchor = sc.get("numeral_anchor")
+    layers = occ.predicted_layers(sc, tl.numeral_box(*anchor) if anchor else None)
+    prod = hook_products.get(sc["id"])
+    if prod:
+        layers["PRODUCT"] = [tuple(layers["PRODUCT"]), tuple(prod)] if "PRODUCT" in layers else tuple(prod)
+    return layers
 
 
-def place_product_safe(overlays: list[dict], hooks: list[dict], ink_boxes: list | None = None) -> tuple[list[dict], list[dict], list[dict]]:
-    """Move every overlay whose window intersects a hook scene and whose ink box overlaps that scene's `product_bbox` to the nearest
-    clear band (no overlap with any of the scene's `obstacles`: product + PiP), inside SAFE_ZONE; the size is never changed (text
-    stays >= 64 px). `hooks`: [{id, t0, t1, product_bbox, obstacles}]. Returns (new overlay list, moved, unresolved); the input is not
-    mutated and an overlay that cannot be cleared stays where it is (reported)."""
-    new, moved, unresolved = [], [], []
-    for i, ov in enumerate(overlays):
-        a, b = float(ov["at"]), float(ov["at"]) + float(ov["dur"])
-        hit = [hk for hk in hooks if hk.get("product_bbox") and min(b, hk["t1"]) - max(a, hk["t0"]) > TOL_S]
-        ink = (ink_boxes[i] if ink_boxes is not None else None) or (_overlay_ink_box(ov) if hit else None)
-        box = _overlay_box(ov, ink) if hit else None
-        if not hit or not any(_overlap(box, hk["product_bbox"]) for hk in hit):
-            new.append(ov)
-            continue
-        ids, name = [hk["id"] for hk in hit], Path(str(ov["src"])).name
-        shift = _clear_shift(box, [o for hk in hit for o in hk["obstacles"] if o])
-        if shift is None:
-            unresolved.append({"index": i, "src": name, "at": a, "scenes": ids, "box": list(box),
-                               "overlap_px2": int(sum(_overlap(box, hk["product_bbox"]) for hk in hit))})
-            new.append(ov)
-            continue
-        nov = {**ov, "cx": round(float(ov["cx"]) + shift[0], 2), "cy": round(float(ov["cy"]) + shift[1], 2)}
-        moved.append({"index": i, "src": name, "at": a, "scenes": ids, "from_cy": float(ov["cy"]), "to_cy": nov["cy"],
-                      "from_cx": float(ov["cx"]), "to_cx": nov["cx"], "box_before": list(box), "box_after": list(_overlay_box(nov, ink))})
-        new.append(nov)
-    return new, moved, unresolved
+def _spans(ov: dict, sc: dict) -> bool:
+    return min(float(ov["at"]) + float(ov["dur"]), sc["t1"]) - max(float(ov["at"]), sc["t0"]) > TOL_S
+
+
+def _numeral_anchors(scenes: list[dict], overlays: list[dict], ink: dict) -> None:
+    """R1d: every S scene's numeral (cx, cy, size) from text_layout.numeral_anchor, clear of the planned text it spans (InputError
+    when no band is free). Part of the scene, so of the segment cache key."""
+    for sc in scenes:
+        if sc["mode"] == "S":
+            boxes = [tl.overlay_frame_box(ov, ink.get(tl.overlay_id(ov, i))) for i, ov in enumerate(overlays) if _spans(ov, sc)]
+            sc["numeral_anchor"] = list(tl.numeral_anchor(sc, boxes))
+
+
+def _place_text(scenes: list[dict], overlays: list[dict], hooks: list[dict], refit) -> tuple[list[dict], list[dict], list[str]]:
+    """R1d: text_layout.place_text_safe over every overlay against the predicted layers of every scene it spans (PiP, numeral,
+    SAFE_ZONE, card band, plan face band, declared / measured product). An overlay with no legal slot first switches the hook
+    scenes it spans to the product stage (`refit(scene_ids)` re-measures them, None when the fallback is off); if it still has no
+    slot, InputError (exit 2) names it. -> (new overlays, moved rows, stage-fallback scene ids)."""
+    ink = {tl.overlay_id(ov, i): _overlay_ink_box(ov) for i, ov in enumerate(overlays)}
+    _numeral_anchors(scenes, overlays, ink)
+
+    def place(ovs: list[dict], hks: list[dict]) -> tuple[list[dict], list[dict]]:
+        prods = {hk["id"]: hk["product_bbox"] for hk in hks}
+        return tl.place_text_safe(ovs, scenes, lambda sc: _text_layers(sc, prods), ink)
+
+    staged: list[str] = []
+    if refit is not None:
+        stuck: set[str] = set()
+        for ov in overlays:
+            try:
+                place([ov], hooks)
+            except GateInputError:
+                stuck |= {hk["id"] for hk in hooks if _spans(ov, hk)}
+        if stuck:
+            hooks, staged = refit(stuck)
+    new, report = place(overlays, hooks)
+    for row in report:
+        i = next(k for k, ov in enumerate(overlays) if tl.overlay_id(ov, k) == row["id"] and float(ov["at"]) == row["at"])
+        before, after = tl.overlay_frame_box(overlays[i], ink[row["id"]]), tl.overlay_frame_box(new[i], ink[row["id"]])
+        row.update(index=i, src=Path(str(overlays[i]["src"])).name, from_cx=row["moved_from"][0], from_cy=row["moved_from"][1],
+                   to_cx=row["moved_to"][0], to_cy=row["moved_to"][1], box_before=[round(v, 2) for v in before],
+                   box_after=[round(v, 2) for v in after])
+    return new, report, staged
 
 
 def _hook_auto(scenes: list[dict], overlays: list[dict], args: argparse.Namespace, warnings: list[str],
                words=None) -> tuple[dict, list[dict]]:
-    """Measure every hook B-roll scene, set its `hook_motion` (part of the segment cache key) and move hook overlays off the product."""
+    """Measure every hook B-roll scene, set its `hook_motion` (part of the segment cache key), then (v10.0.2 R1d) place every overlay
+    with text_layout.place_text_safe and anchor every S numeral with text_layout.numeral_anchor (`_place_text`)."""
     no_motion, no_text = bool(getattr(args, "no_hook_motion", False)), bool(getattr(args, "no_product_safe_text", False))
     no_stage = bool(getattr(args, "no_stage_fallback", False))
     info: dict[str, Any] = {"motion": not no_motion, "product_safe_text": not no_text, "stage_fallback": not no_stage, "scenes": [],
@@ -968,8 +1048,7 @@ def _hook_auto(scenes: list[dict], overlays: list[dict], args: argparse.Namespac
             below = pred[-1] < mg.MIN_MEAN_DIFF
             sc["hook_motion"] = hm
         prod = _swept_product_box(sc, bbox, hm)
-        hook = {"id": sc["id"], "t0": sc["t0"], "t1": sc["t1"], "product_bbox": prod,
-                "obstacles": [prod, PIP_RECTS.get(sc.get("pip", "br"), PIP_RECTS["br"])]}
+        hook = {"id": sc["id"], "t0": sc["t0"], "t1": sc["t1"], "product_bbox": prod}
         row = {"id": sc["id"], "t0": sc["t0"], "t1": sc["t1"], "source_mean_diff": probe["mean_diff"], "static": probe["static"],
                "stage": sc.get("stage"), "product_method": probe["product"]["method"], "product_bbox_source": bbox, "product_bbox": prod,
                "motion": hm and {**hm, "push_pct_s": round(100 * hm["zmax"] / dur, 2), "pan_pct_s": round(100 * abs(hm["pan_px"]) / (W * dur), 2),
@@ -981,28 +1060,25 @@ def _hook_auto(scenes: list[dict], overlays: list[dict], args: argparse.Namespac
 
     hook_scenes = [sc for sc in scenes if sc["mode"] in BROLL_MODES and sc["t0"] < HOOK_S - TOL_S and sc.get("broll_src")]
     hooks, rows = (list(x) for x in zip(*(analyse(sc) for sc in hook_scenes))) if hook_scenes else ([], [])
-    if not no_text and overlays:
-        src_overlays = overlays
-        overlays, moved, unresolved = place_product_safe(src_overlays, hooks)
-        stuck = {sid for u in unresolved for sid in u["scenes"]}
-        if stuck and not no_stage:   # v7.9.2: no clear band -> the product stage (v4 D1 fix) frees the band above the cap
+    if not no_text:   # v10.0.2 R1d: every overlay of every scene goes through text_layout.place_text_safe
+
+        def refit(stuck: set[str]) -> tuple[list[dict], list[str]]:
+            """v7.9.2 stage fallback: the product stage (v4 D1 fix) frees the band above the cap of a blocked hook scene."""
+            staged = []
             for k, sc in enumerate(hook_scenes):
                 if sc["id"] in stuck and not sc.get("stage"):
                     sc["stage"] = fsc.STAGE_S_DEFAULT
                     hooks[k], rows[k] = analyse(sc)
-                    info["stage_fallback_scenes"].append(sc["id"])
-            overlays, moved, unresolved = place_product_safe(src_overlays, hooks)
-        info["moved_overlays"], info["unresolved_overlays"] = moved, unresolved
-        for u in unresolved:
-            staged = all(next(sc for sc in hook_scenes if sc["id"] == sid).get("stage") for sid in u["scenes"])
-            warnings.append(f"overlay {u['src']} at {u['at']:.2f} s overlaps the product of {u['scenes']} and no clear band fits it in the "
-                            "safe zone" + (" even on the product stage: use another B-roll" if staged else
-                                           ": set `stage: 0.72` on the scene (render_product_stage frees the band above the cap), drop "
-                                           "--no-stage-fallback, or use another B-roll"))
+                    staged.append(sc["id"])
+            return hooks, staged
+
+        overlays, moved, staged = _place_text(scenes, overlays, hooks, None if no_stage else refit)
+        info["moved_overlays"], info["stage_fallback_scenes"] = moved, staged
     info["scenes"] = rows
     info["below_floor_scenes"] = [r["id"] for r in rows if r["motion_below_floor"]]
     for r in rows:   # after the stage fallback re-analysis: one warning per scene, on its final move
         if r["motion_below_floor"]:
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warnings.append(f"scene {r['id']}: hook B-roll motion is still {r['motion']['predicted_mean_diff'][-1]:.2f} < "
                             f"{mg.MIN_MEAN_DIFF} (motion_gate floor) after the auto push"
                             f"{' + zoom steps' if r['motion'].get('punches') else ''}: use a moving B-roll or set `stage` / `cam`")
@@ -1072,17 +1148,21 @@ def _prepare(sc: dict, matte: _Matte, task: dict, warns: list[str]) -> dict:
         if pts:
             ctx["anchor"] = (float(np.median([p[0] for p in pts])), float(np.median([p[1] for p in pts])))
         else:
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warns.append(f"scene {sc['id']}: no crown found in the matte, pop-out uses the compositor default head anchor")
             ctx["anchor"] = (340.0, 549.0)
     elif mode == "P":
         ctx["bg"] = _paper(_hex_rgb(sc.get("hue"), _hex_rgb(sc.get("bg"), (250, 250, 250))))
-    elif mode in ("A1", "B", "S", "H", "A2"):
+    elif mode in occ.DARK_WORLD_MODES:
         ctx["bg"] = _dark_world(jewel, 0.30 if mode != "B" else 0.55)
     if mode == "S":
+        ctx["bg_plain"] = ctx["bg"]   # v10.0.2: the numeral glyph = bg_plain vs bg (occupancy NUMERAL layer)
         try:
-            ctx["bg"] = fsc.render_gradient_italic_headline(ctx["bg"], str(sc.get("numeral", sc["step"])), None, (540, 520), 300,
+            ncx, ncy, nsize = sc.get("numeral_anchor") or tl.NUMERAL_DEFAULT   # v10.0.2 R1d: text_layout.numeral_anchor
+            ctx["bg"] = fsc.render_gradient_italic_headline(ctx["bg"], str(sc.get("numeral", sc["step"])), None, (ncx, ncy), nsize,
                                                             jewel, (255, 255, 255), 0.30)
         except FileNotFoundError as exc:
+            # M2: diagnostic: render note in the summary; the rendered rules are measured by master_gate
             warns.append(f"scene {sc['id']}: numeral skipped ({exc})")
     return ctx
 
@@ -1159,10 +1239,36 @@ def render_segment(task: dict) -> dict:
                 alpha = matte.get(t, aroll) if matte else None
                 if task["clean_wall"]:
                     aroll = fsc.clean_aroll_preserve_hair_crown(aroll, person_alpha_u8=alpha)
+                if alpha is not None and (sc["popout"] or sc["mode"] in ("A1", "P")):
+                    aroll = fsc.clean_wall_v5(aroll, alpha)   # v10.0.2 R10c: wide side-band paint + dark-dot fill (v5 K2)
                 yield _draw(sc, t, ctx, aroll, alpha, next(br_it) if br_it else None)
 
         fsc.pipe_encode_single_plate_fast(frames(), Path(sc["segment"]), gear=gear, threads=2)
+    write_occupancy(sc, ctx, task)
     return {"id": sc["id"], "elapsed_s": round(time.time() - t_start, 2), "warnings": warns}
+
+
+def write_occupancy(sc: dict, ctx: dict, task: dict) -> Path:
+    """v10.0.2: the occupancy sidecar of a rendered segment (occupancy.write_sidecar): exact layers (PiP, numeral glyph, card band,
+    unsafe), the clean backdrop (the scene drawn with a zero person alpha, mid-scene) and, for S, the backdrop with its numeral."""
+    glyph = occ.numeral_glyph_mask(ctx["bg_plain"], ctx["bg"]) if "bg_plain" in ctx else None
+    exact = occ.exact_bitfield(sc, glyph)
+    backdrop = ctx.get("bg") if ctx.get("bg") is not None else np.zeros((H, W, 3), np.uint8)
+    backdrop_num = None
+    if occ.scene_kind(sc) in ("B", "S", "N", "popout"):
+        t = 0.5 * (sc["t0"] + sc["t1"])
+        ar = _one_frame(task["aroll"], t, task["fps"], task["aroll_vf"])
+        zero = np.zeros((H, W), np.uint8)
+        drawn = _draw(sc, t, ctx, ar, zero, None)
+        if "bg_plain" in ctx:
+            backdrop, backdrop_num = _draw(sc, t, {**ctx, "bg": ctx["bg_plain"]}, ar, zero, None), drawn
+        else:
+            backdrop = drawn
+    side = occ.sidecar_path(Path(sc["segment"]))
+    occ.write_sidecar(side, exact, backdrop, backdrop_num,
+                      {"segment_hash": sc["segment_hash"], "scene_id": sc["id"], "mode": sc["mode"], "kind": occ.scene_kind(sc),
+                       "card_rect": occ.card_rect(sc), "pip_rect": occ.pip_rect(sc)})
+    return side
 
 
 # ============================================================================================ voice + compose + verify
@@ -1249,8 +1355,9 @@ def run(args: argparse.Namespace) -> dict:
         if not args.no_voice_guard:
             raise VoiceError(str(exc)) from exc
         out["voice_guard"] = {"skipped": True, "error": str(exc)}
+        # M2: diagnostic: --no-voice-guard is a ledger waiver in the render manifest (R9a, verdict WAIVED); master_gate measures the voice
         plan["warnings"].append(f"voice guard rejected the voice but --no-voice-guard is set: {exc}")
-    todo = [s for s in plan["scenes"] if not Path(s["segment"]).is_file()]
+    todo = [s for s in plan["scenes"] if not (Path(s["segment"]).is_file() and occ.sidecar_path(Path(s["segment"])).is_file())]
     common = {"gear": plan["gear"].name, "aroll": plan["aroll"]["path"], "aroll_vf": _aroll_vf(plan["aroll"]["geometry"]),
               "src_fps": plan["aroll"]["fps"], "fps": plan["gear"].fps, "matte": plan["matte"], "clean_wall": bool(args.clean_wall),
               "wall_ref_t": float(args.wall_ref_t)}
@@ -1268,6 +1375,7 @@ def run(args: argparse.Namespace) -> dict:
             _log(f"segment {res['id']} {res['elapsed_s']} s")
             results.append(res)
     for res in results:
+        # M2: diagnostic: merges the segment workers' own render notes into the summary; no rule outcome is decided here
         plan["warnings"].extend(res["warnings"])
     out_p = Path(args.out)
     fsc.compose_master_mp4_via_ffmpeg([Path(s["segment"]) for s in plan["scenes"]], wav, plan["overlays"], plan["screen_vfx"], out_p,
@@ -1282,11 +1390,61 @@ def run(args: argparse.Namespace) -> dict:
     if bad:
         raise RuntimeError("; ".join(bad))
     if abs(probe["duration"] - plan["duration"]) > 0.1:
+        # M2: diagnostic: render note only; master_gate measures the master against the A-roll (R9a.audio_binding)
         plan["warnings"].append(f"master is {probe['duration']:.2f} s vs the {plan['duration']:.2f} s timeline (-shortest on the voice)")
     out.update(dry_run=False, out=str(out_p.resolve()), output_probe=probe, segments_rendered=len(todo),
                segments_cached=len(plan["scenes"]) - len(todo), elapsed_s=round(time.time() - t_start, 2),
                scenes=[_scene_row(s) for s in plan["scenes"]], warnings=plan["warnings"])
+    out["gate_inputs"] = write_gate_inputs(plan, args, out_p, wav)
+    if g.name == "master":   # v10.0.2 M4: a master is always gated; there is no switch that skips master_gate
+        import master_gate
+        gate_doc, gate_exit = master_gate.run(out_p, work)
+        out["master_gate"] = {k: gate_doc.get(k) for k in ("verdict", "exit", "error")}
+        out["master_gate"].update(findings=len(gate_doc.get("findings", [])), report=str(work / "master_gate.json"))
+        out["gate_exit"] = gate_exit
     return out
+
+
+def _plate_id(ov: dict, i: int) -> str:
+    return str(ov.get("id") or f"ov{i:02d}_{Path(str(ov['src'])).stem}")
+
+
+def gate_scene_row(s: dict) -> dict:
+    """One render summary scene (master_gate input): the emitted scene + frames, segment (path, sha256, config hash), B-roll window."""
+    row = emitted_scene(s)
+    row.update(f0=s["f0"], f1=s["f1"], segment=s["segment"], segment_sha256=render_manifest.sha256_file(Path(s["segment"])),
+               segment_hash=s["segment_hash"], t0=s["t0"], t1=s["t1"], popout=bool(s.get("popout")),
+               broll={"src": s["broll_src"], "ss": s["broll_ss"], "dur": round(s["t1"] - s["t0"], 6)} if s.get("broll_src") else None)
+    return row
+
+
+def write_gate_inputs(plan: dict, args: argparse.Namespace, out_p: Path, wav: Path) -> dict:
+    """v10.0.2: WORK/gate/{overlays_final, scenes_final, render_summary}.json and `<out>.render.json` (render_manifest.write,
+    R7e): kind composite when overlays were given, the plate / audio / A-roll / scenes sha256s, the matte backend and the ledger
+    waiver flags in use (rules_ledger.collect_waivers)."""
+    gate = Path(args.work) / GATE_DIR
+    gate.mkdir(parents=True, exist_ok=True)
+    sha = render_manifest.sha256_file
+    ovs, g, m = plan["overlays"], plan["gear"], plan["matte"] or {}
+    ov_p, sc_p, su_p = gate / "overlays_final.json", gate / "scenes_final.json", gate / "render_summary.json"
+    ov_p.write_text(json.dumps({"overlays": ovs, "screen_vfx": plan["screen_vfx"]}, ensure_ascii=False, indent=1, default=str),
+                    encoding="utf-8")
+    sc_p.write_text(json.dumps({"look": "S", "duration": plan["duration"], "scenes": [emitted_scene(s) for s in plan["scenes"]]},
+                               ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    composite = bool(getattr(args, "overlays", None) or getattr(args, "overlays_from_plan", None))
+    matte = {"backend": str(m.get("backend") or "none"), "model_sha256": m.get("model_sha256")}
+    manifest = render_manifest.write(
+        out_p, kind="composite" if composite else "base", width=g.width, height=g.height, fps=f"{g.fps}/1", gear=g.name,
+        overlays_count=len(ovs), overlays_sha256=sha(ov_p) if ovs else None,
+        plates=[{"id": _plate_id(ov, i), "at": float(ov["at"]), "dur": float(ov["dur"]), "sha256": sha(Path(ov["src"]))}
+                for i, ov in enumerate(ovs)],
+        audio_src="mix" if plan["audio"] else "aroll", audio_input_sha256=sha(wav), aroll_sha256=sha(Path(plan["aroll"]["path"])),
+        scenes_sha256=sha(sc_p), matte=matte, waivers=rules_ledger.collect_waivers("look_s_render.py", args), track="B")
+    summary = {"master_sha256": sha(out_p), "version": VERSION, "gear": g.name, "duration": plan["duration"],
+               "scenes": [gate_scene_row(s) for s in plan["scenes"]], "matte": {**matte, "report": m.get("report")},
+               "screen_vfx": plan["screen_vfx"], "fg_matte_clips": [], "overlays": len(ovs)}
+    su_p.write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    return {"dir": str(gate), "manifest": str(manifest)}
 
 
 # ============================================================================================ CLI
@@ -1294,12 +1452,13 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="look_s_render.py",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        description="Look S driver (v7.9.0): render a studio_recipe scenes.json over a 9:16 A-roll (drawn at 1080x1920) into the "
+        description="Look S driver (v10.0.0): render a studio_recipe scenes.json over a 9:16 A-roll (drawn at 1080x1920) into the "
                     "compositor master MP4. Stateless: every segment is cached in --work by a config hash.",
         epilog="usage: look_s_render.py --scenes scenes.json --words words_tl.json --aroll aroll.mp4 --work WORK --out master.mp4 "
                "[--draft | --master] [--broll-dir DIR] [--alpha-npy alpha.npy] [--dry-run]\n"
                "modes: H/A2 B-roll + squircle PiP, A1 dark card, P paper card (popout: true = pop-out card), B cutout, S numeral + cutout, "
-               "N neon blackout.\nexit: 0 ok, 2 invalid input, 3 voice guard rejected, 4 render / compose failure. JSON summary on stdout.")
+               "N neon blackout.\nexit (v10.0.2, unified): 0 ok, 1 render failure or master_gate REJECTED, 2 invalid input / voice guard, "
+               "3 master_gate WAIVED. --master always runs master_gate. JSON summary on stdout.")
     ap.add_argument("--scenes", required=True, help="scenes.json from studio_recipe.py (contiguous scenes from 0 s, Look S modes)")
     ap.add_argument("--words", required=True, help="words_tl.json: [[word, start, end], ...] or {'words': [...]}")
     ap.add_argument("--aroll", required=True, help="A-roll video: 9:16 portrait (1080x1920 as is, other 9:16 sizes scaled); needs audio "
@@ -1313,6 +1472,8 @@ def build_parser() -> argparse.ArgumentParser:
                                         "source seconds never reused: a reuse is exit 2 unless --allow-broll-reuse)")
     ap.add_argument("--alpha-npy", help="person matte, uint8 N x h x w (e.g. the RVM cache); else the matte model is used")
     ap.add_argument("--alpha-fps", type=float, default=30.0, help="frame rate of --alpha-npy (default 30)")
+    ap.add_argument("--matte-report", help="v10.0.2 R10a: matte_rvm.py --report JSON of --alpha-npy (default: matte_report.json next "
+                                           "to it); backend must be rvm with the model sha256 of $PFD_RVM_MODEL")
     ap.add_argument("--audio", help="voice / mix track for the master (default: the A-roll audio)")
     ov = ap.add_mutually_exclusive_group()
     ov.add_argument("--overlays", help="JSON list of kt .mov plates {src, at, dur, cx, cy, orig_w, orig_h, scale?} or "
@@ -1333,10 +1494,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--dry-run", action="store_true", help="validate every input and print the per-scene plan; render nothing")
     ap.add_argument("--no-hook-motion", action="store_true", help="v7.9.2: no automatic push + pan + glint on a static H / A2 B-roll "
                                                                   "inside 0-3.4 s (on by default: masked frame diff floor 2.0, +25 %% cap)")
-    ap.add_argument("--no-product-safe-text", action="store_true", help="v7.9.2: keep hook overlays where they are even when they "
-                                                                        "overlap the detected product box (on by default)")
-    ap.add_argument("--no-stage-fallback", action="store_true", help="v7.9.2: when no clear band fits a hook overlay, do not switch "
-                                                                     "that hook scene to the product stage (s 0.72, cap at y 613)")
+    ap.add_argument("--no-product-safe-text", action="store_true", help="R1d waiver: keep overlays and the S numeral where they are "
+                                                                        "(no text_layout.place_text_safe / numeral_anchor)")
+    ap.add_argument("--no-stage-fallback", action="store_true", help="v7.9.2: when no legal slot fits an overlay, do not switch the "
+                                                                     "hook scenes it spans to the product stage (s 0.72, cap at y 613)")
     ap.add_argument("--allow-broll-reuse", action="store_true", help="v7.9.3: report B-roll source seconds shown twice as a warning "
                                                                        "instead of exit 2")
     ap.add_argument("--no-broll-artifact-scan", action="store_true", help="v7.9.3: do not scan B-roll for short-lived bright / dark "
@@ -1349,8 +1510,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.jobs < 1:
         args.jobs = 1
     try:
-        doc, code = run(args), EXIT_OK
-    except InputError as exc:
+        doc = run(args)
+        code = int(doc.get("gate_exit", EXIT_OK))
+        doc["ok"] = code == EXIT_OK
+    except GateInputError as exc:
         doc, code = {"ok": False, "error": str(exc)}, EXIT_INPUT
     except VoiceError as exc:
         doc, code = {"ok": False, "error": str(exc)}, EXIT_VOICE

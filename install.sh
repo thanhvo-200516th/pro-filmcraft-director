@@ -10,13 +10,19 @@ for ARG in "$@"; do
   esac
 done
 
-echo "=== Installing ${SKILL_NAME} (v10.0.0) ==="
+# The version is read at runtime from the one source, the SKILL.md frontmatter `metadata.version` (rule R7b).
+PFD_VERSION="$(sed -n 's/^  version: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\} *$/\1/p' "$SKILL_DIR/SKILL.md" | head -n 1)"
+if [ -z "$PFD_VERSION" ]; then
+  echo "[FAIL] SKILL.md frontmatter has no metadata.version" >&2
+  exit 2
+fi
+echo "=== Installing ${SKILL_NAME} (v${PFD_VERSION}) ==="
 
 # Requirements (checked below and by scripts/env_status.py):
 #   System (required): FilmCraft >= 0.13.0 in ~/.local/bin (or $CRAFT_BIN_DIR; compile gates 4/5 drive it via craftctl),
 #   Xvfb or Xephyr (apt install xvfb), node >= 22, Chrome/Chromium (headless), ffmpeg + ffprobe with libx264 / prores_ks / qtrle,
 #   a matte model (u2netp for Look S studio cutouts, or birefnet-portrait under ~/.rembg/models, or PFD_MATTE_MODEL=/path/model.onnx).
-#   Python 3.10+ with requirements.txt (OpenCV 4.x / 5.x compatible via cv2.FaceDetectorYN; preserves v7.9.0+ per-test timeout runner).
+#   Python 3.10+ with requirements.txt (OpenCV 4.x / 5.x compatible via cv2.FaceDetectorYN); tests run through tests/run_all.py.
 
 # 1. Symlink into Antigravity (~/.gemini/config/skills) & Claude (~/.claude/skills)
 for TARGET_ROOT in "$HOME/.gemini/config/skills" "$HOME/.claude/skills"; do
@@ -84,30 +90,20 @@ fi
 # 4. Preflight: env_status (node >= 22, Chrome, ffmpeg, matte model, fonts). Informational here; use --strict in CI.
 "$VENV_PY" "$SKILL_DIR/scripts/env_status.py" || echo "[WARN] env_status reported problems — see the remedies above."
 
-# 5. Run verification suites (per-test wall-clock limit: PFD_TEST_TIMEOUT seconds, default 900)
-TEST_TIMEOUT="${PFD_TEST_TIMEOUT:-900}"
-run_one_test() {
-  local t="$1"
-  echo "== $(basename "$t")"
-  if command -v timeout >/dev/null 2>&1; then
-    timeout "$TEST_TIMEOUT" "$VENV_PY" "$t" </dev/null
-  else
-    "$VENV_PY" "$t" </dev/null
-  fi
-}
-
-if [ "$FAST_MODE" = "1" ]; then
-  echo "[INFO] Running fast core suites (v7.3 + v8.0 + v9.0 + v9.5)..."
-  for t in \
-    "$SKILL_DIR/tests/test_skill_v73.py" \
-    "$SKILL_DIR/tests/test_skill_v80.py" \
-    "$SKILL_DIR/tests/test_skill_v90.py" \
-    "$SKILL_DIR/tests/test_skill_v95.py"; do
-    run_one_test "$t"
-  done
-else
-  for t in "$SKILL_DIR"/tests/test_*.py; do
-    run_one_test "$t"
-  done
+# 5. Pre-push hook: every push runs `tests/run_all.py --fast` (rule M7)
+if [ -d "$SKILL_DIR/.git" ] && [ -f "$SKILL_DIR/.githooks/pre-push" ]; then
+  chmod +x "$SKILL_DIR/.githooks/pre-push"
+  git -C "$SKILL_DIR" config core.hooksPath .githooks
+  echo "[OK] git core.hooksPath = .githooks (pre-push runs tests/run_all.py --fast)"
 fi
-echo "=== ${SKILL_NAME} v10.0.0 installed & verified! ==="
+
+# 6. Run the test suite through the one runner (per-file timeout: PFD_TEST_TIMEOUT seconds, default 900).
+#    --fast: everything except the release-only suites; default: --release (also legibility / perf / recipe dry-run,
+#    and FilmCraft, Chrome and the RVM model $PFD_RVM_MODEL must be present).
+TEST_TIMEOUT="${PFD_TEST_TIMEOUT:-900}"
+if [ "$FAST_MODE" = "1" ]; then
+  "$VENV_PY" "$SKILL_DIR/tests/run_all.py" --fast --timeout "$TEST_TIMEOUT" </dev/null
+else
+  "$VENV_PY" "$SKILL_DIR/tests/run_all.py" --release --timeout "$TEST_TIMEOUT" </dev/null
+fi
+echo "=== ${SKILL_NAME} v${PFD_VERSION} installed & verified! ==="

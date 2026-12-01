@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import hashlib
 import json
 import os
 import subprocess
@@ -405,13 +406,22 @@ def test_09_look_s_render_draft_all_modes() -> None:
         words.write_text(json.dumps({"words": _words(dur)}, ensure_ascii=False), encoding="utf-8")
         aroll = _make_video(d / "aroll.mp4", 1080, 1920, dur)
         alpha = _alpha_npy(d / "alpha.npy", int(dur * 30))
+        # v10.0.2 R10a: B / S / N / pop-out need an RVM alpha bound to $PFD_RVM_MODEL by matte_report.json (a dummy model file
+        # stands in for the ONNX model: no inference runs here, look_s_render only checks the binding)
+        model = d / "rvm_dummy.onnx"
+        model.write_bytes(b"synthetic stand-in for the RVM model")
+        (d / "matte_report.json").write_text(json.dumps({"backend": "rvm", "model_path": str(model),
+                                                          "model_sha256": hashlib.sha256(model.read_bytes()).hexdigest(),
+                                                          "frames": int(dur * 30), "h": 480, "w": 270, "downsample_ratio": 0.25}),
+                                             encoding="utf-8")
+        env = {**os.environ, "PFD_RVM_MODEL": str(model)}
         broll = d / "broll"
         broll.mkdir()
         _make_video(broll / "b1.mp4", 640, 360, 3.0, audio=False)
         out = d / "out" / "master.mp4"
         args = ["--scenes", str(scenes), "--words", str(words), "--aroll", str(aroll), "--work", str(d / "work"), "--out", str(out),
                 "--draft", "--broll-dir", str(broll), "--alpha-npy", str(alpha), "--jobs", "4"]
-        rc, doc, err = _run_lsr(*args)
+        rc, doc, err = _run_lsr(*args, env=env)
         assert rc == 0 and doc.get("ok") is True, (rc, json.dumps(doc)[:1500], err[-1500:])
         info = _probe(out)
         assert (info["width"], info["height"]) == (540, 960) and abs(info["fps"] - 30) < 1e-3, info
@@ -420,7 +430,7 @@ def test_09_look_s_render_draft_all_modes() -> None:
         assert doc["voice_guard"]["speech_density"] > 0.4, doc["voice_guard"]
         assert [s["renderer"] for s in doc["scenes"]][4] == "render_popout_studio_card", doc["scenes"]
         assert _ffmpeg_children() == []
-        rc2, doc2, err2 = _run_lsr(*args)
+        rc2, doc2, err2 = _run_lsr(*args, env=env)
         assert rc2 == 0 and doc2["segments_cached"] == len(modes) and doc2["segments_rendered"] == 0, (doc2, err2[-600:])
         assert _leftovers(out.parent) == [], _leftovers(out.parent)
     print("[PASS] 09 look_s_render --draft: H/A2/A1/P/pop-out/N/S/B render to 540x960@30 with audio; the second run reuses every segment")

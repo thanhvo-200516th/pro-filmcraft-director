@@ -53,7 +53,7 @@ from typing import Any
 
 import numpy as np
 
-VERSION = "8.1.0"
+VERSION = "10.0.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
 TOOLS_DIR = SCRIPTS_DIR / "tools"
@@ -2866,7 +2866,7 @@ def _run_self_test() -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="v8.0 6-State @__dviet Autonomous Edit Planner")
+    parser = argparse.ArgumentParser(description="v10.0.0 6-State @__dviet Autonomous Edit Planner")
     parser.add_argument("--words-tl", type=str, default=None, help="Path to words_tl.json")
     parser.add_argument("--duration-sec", type=float, default=None, help="Target timeline duration in seconds")
     parser.add_argument("--color-world", type=str, default="emerald_cream_7707")

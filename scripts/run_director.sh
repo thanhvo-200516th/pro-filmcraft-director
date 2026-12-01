@@ -73,4 +73,37 @@ if [[ "$has_fcproj" -eq 0 ]]; then
   DEFAULT_ARGS+=(--export-fcproj)
 fi
 
-exec "$PYTHON_BIN" "$COMPILER" "${DEFAULT_ARGS[@]}" "$@"
+# Track A engine, then the final gate (v10.0.2 M4): a master is deliverable only when master_gate --track A accepts it.
+# Exit: the compiler's own code if it failed; master_gate's (0 ok, 1 REJECTED, 2 input / binding, 3 WAIVED) otherwise.
+OUT_DIR=""
+INPUT_PATH=""
+prev=""
+for arg in "$@"; do
+  case "$prev" in
+    --out-dir) OUT_DIR="$arg" ;;
+    --input) INPUT_PATH="$arg" ;;
+  esac
+  case "$arg" in
+    --out-dir=*) OUT_DIR="${arg#--out-dir=}" ;;
+    --input=*) INPUT_PATH="${arg#--input=}" ;;
+  esac
+  prev="$arg"
+done
+
+"$PYTHON_BIN" "$COMPILER" "${DEFAULT_ARGS[@]}" "$@"
+
+if [[ -z "$OUT_DIR" ]]; then
+  echo "[run_director.sh] Error: cannot find --out-dir, so master_gate cannot check the master; it is NOT deliverable." >&2
+  exit 2
+fi
+GATE_ARGS=(--track A --master "$OUT_DIR/Master_v95_60fps.mp4" --work "$OUT_DIR")
+if [[ -f "$INPUT_PATH" ]]; then
+  GATE_ARGS+=(--aroll "$INPUT_PATH")
+fi
+gate_rc=0
+"$PYTHON_BIN" "$SCRIPT_DIR/tools/master_gate.py" "${GATE_ARGS[@]}" >"$OUT_DIR/master_gate.stdout.json" || gate_rc=$?
+if [[ "$gate_rc" -ne 0 ]]; then
+  echo "[run_director.sh] master_gate --track A refused the master (exit $gate_rc, see $OUT_DIR/master_gate.json): NOT deliverable." >&2
+  exit "$gate_rc"
+fi
+echo "[run_director.sh] master_gate --track A accepted the master (see $OUT_DIR/master_gate.json)."

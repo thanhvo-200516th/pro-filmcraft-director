@@ -877,6 +877,47 @@ const CONTENT_BOX_PROBE_JS = `(() => {
   return box;
 })()`;
 
+// v10.0.2 R8b: marks every element that owns a non-empty text node with data-pfd-fq="<index>" and returns its label, text and
+// computed font-family stack (index order = document order, the order DOM.querySelectorAll returns the same nodes in).
+const FONT_USAGE_MARK_JS = `(() => {
+  ${PROBE_COMMON_JS}
+  const out = [];
+  for (const el of document.querySelectorAll("body *")) {
+    el.removeAttribute("data-pfd-fq");
+    if (__pfdSkip.has(el.tagName.toUpperCase())) continue;
+    let txt = "";
+    for (const c of el.childNodes) if (c.nodeType === 3) txt += c.textContent;
+    txt = txt.replace(/\\s+/g, " ").trim();
+    if (!txt) continue;
+    el.setAttribute("data-pfd-fq", String(out.length));
+    out.push({ label: __pfdLabel(el), text: txt.slice(0, 48), stack: getComputedStyle(el).fontFamily });
+  }
+  return out;
+})()`;
+
+// v10.0.2 R8b: after document.fonts.ready (waitForPageReady) and the settled frame, CDP CSS.getPlatformFontsForNode on every text
+// node -> [{label, text, stack, requested, fonts: [{familyName, postScriptName, isCustomFont, glyphCount}]}]. Any CDP failure throws
+// (the job fails closed); web_plate_builder checks the families against presets/fonts_manifest.json.
+async function probeFontsUsed(cdp, sessionId) {
+  const marked = await evalValue(cdp, sessionId, FONT_USAGE_MARK_JS);
+  if (!Array.isArray(marked)) throw new Error("font usage probe returned no list");
+  await cdp.send("DOM.enable", {}, sessionId);
+  await cdp.send("CSS.enable", {}, sessionId);
+  const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: false }, sessionId);
+  const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "[data-pfd-fq]" }, sessionId);
+  if (nodeIds.length !== marked.length) {
+    throw new Error(`font usage probe: ${marked.length} text elements marked but CDP found ${nodeIds.length}`);
+  }
+  const out = [];
+  for (let i = 0; i < nodeIds.length; i++) {
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: nodeIds[i] }, sessionId);
+    const first = String(marked[i].stack || "").split(",")[0].trim().replace(/^["']|["']$/g, "");
+    out.push({ ...marked[i], requested: first, fonts: (fonts || []).map((f) => ({
+      familyName: f.familyName, postScriptName: f.postScriptName || "", isCustomFont: Boolean(f.isCustomFont), glyphCount: Number(f.glyphCount) || 0 })) });
+  }
+  return out;
+}
+
 async function evalValue(cdp, sessionId, expression) {
   const res = await cdp.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId);
   if (res.exceptionDetails) {
@@ -1069,6 +1110,7 @@ async function renderSingleJob(
       }
       const textSizes = await probeSettledTextSizes(cdp, sessionId, fps, readyInfo.hasSetFrame);
       const textPaths = await evalValue(cdp, sessionId, TEXT_PATH_PROBE_JS);
+      const fontsUsed = await probeFontsUsed(cdp, sessionId);
       const elapsedMs = Date.now() - startedAt;
       if (!quiet) {
         console.error(
@@ -1080,6 +1122,7 @@ async function renderSingleJob(
         mode: "still",
         textSizes,
         textPaths,
+        fontsUsed,
         out: outPath,
         width: outWidth,
         height: outHeight,
@@ -1178,6 +1221,7 @@ async function renderSingleJob(
 
       const textSizes = await probeSettledTextSizes(cdp, sessionId, fps, readyInfo.hasSetFrame);
       const textPaths = await evalValue(cdp, sessionId, TEXT_PATH_PROBE_JS);
+      const fontsUsed = await probeFontsUsed(cdp, sessionId);
       const stat = await fsp.stat(outPath);
       const elapsedMs = Date.now() - startedAt;
       if (!quiet) {
@@ -1190,6 +1234,7 @@ async function renderSingleJob(
         mode: "mov",
         textSizes,
         textPaths,
+        fontsUsed,
         codec: codecTag,
         alphaCodec,
         out: outPath,
@@ -1222,6 +1267,7 @@ async function renderSingleJob(
       }
       const textSizes = await probeSettledTextSizes(cdp, sessionId, fps, readyInfo.hasSetFrame);
       const textPaths = await evalValue(cdp, sessionId, TEXT_PATH_PROBE_JS);
+      const fontsUsed = await probeFontsUsed(cdp, sessionId);
       const elapsedMs = Date.now() - startedAt;
       if (!quiet) {
         console.error(
@@ -1233,6 +1279,7 @@ async function renderSingleJob(
         mode: "sequence",
         textSizes,
         textPaths,
+        fontsUsed,
         out: outPath,
         frames: totalFrames,
         fps,

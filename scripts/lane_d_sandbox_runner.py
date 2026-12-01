@@ -61,7 +61,7 @@ except Exception:  # pragma: no cover - optional fallback to PIL
     _cv2 = None
 
 
-VERSION = "9.0.0"
+VERSION = "10.0.0"
 SCRIPTS_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPTS_DIR.parent
 WEB_ENGINE_MJS = SCRIPTS_DIR / "web_cinema_plate_engine.mjs"
@@ -1330,7 +1330,7 @@ def run_self_test() -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Pro-FilmCraft Director v9.0 — Tier-4 Lane D Sandbox Runner & Promotion Gate"
+        description="Pro-FilmCraft Director v10.0.0 — Tier-4 Lane D Sandbox Runner & Promotion Gate"
     )
     parser.add_argument("--lint", type=Path, help="Run static AST/regex sandbox lint on an HTML file.")
     parser.add_argument("--probe", type=Path, help="Run 3-frame headless QA probe on an HTML file.")

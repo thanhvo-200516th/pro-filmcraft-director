@@ -37,7 +37,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-VERSION = "9.5.0"
+VERSION = "10.0.0"
 PROBE_TIMEOUT_S = 120  # ffprobe
 FFMPEG_TIMEOUT_S = 1800  # decode / encode passes
 SCHEMA_VERSION = "9.5.0"
@@ -956,7 +956,7 @@ def _run_self_test() -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="v9.5.0 OpenCV 5.0 Native 3-Mode Subject Motion Tracker")
+    parser = argparse.ArgumentParser(description="v10.0.0 OpenCV 5.0 Native 3-Mode Subject Motion Tracker")
     parser.add_argument("--video", type=str, help="Input video file (.mp4/.mov)")
     parser.add_argument("--out", type=str, default=None, help="Output track JSON path")
     parser.add_argument("--hz", type=float, default=10.0, help="Sampling frequency in Hz (default: 10.0)")

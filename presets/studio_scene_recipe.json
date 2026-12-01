@@ -101,6 +101,8 @@
       "min_text_box_frac": 0.033,
       "min_font_px": 64,
       "min_word_gap_em": 0.25,
+      "min_contrast_ratio": 3.0,
+      "warn_contrast_ratio": 4.5,
       "d1_static": 1.0,
       "first_text_lead_ms": [-50, 250],
       "keyword_lead_ms": [100, 250],

@@ -57,7 +57,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-VERSION = "9.5.0"
+VERSION = "10.0.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
 TOOLS_DIR = SCRIPTS_DIR / "tools"
@@ -3219,7 +3219,7 @@ def _run_self_test() -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="v9.5 Vietnamese Rough-Cut & Zero-Drift Mapper")
+    parser = argparse.ArgumentParser(description="v10.0.0 Vietnamese Rough-Cut & Zero-Drift Mapper")
     parser.add_argument("--input", type=str, help="Path to raw video (.mp4/.mov), multi-clip folder, or .fcproj seed")
     parser.add_argument("--out", type=str, help="Output work directory")
     parser.add_argument("--words-tl", type=str, default=None, help="Optional words_tl.json path")

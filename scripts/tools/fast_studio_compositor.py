@@ -1235,6 +1235,61 @@ def _despeckle_wall(photo_f32: np.ndarray, person_a: np.ndarray) -> np.ndarray:
     return out
 
 
+SOURCE_BAND_EXTRA_PX = 14   # [DO] v5 K2: the dark side band's soft inner edge spans ~10 px; paint this much wider than the band
+DESPECKLE_SRC_DARK = 14     # [DO] v5 K2: a wall-fixture leftover only 22-28 levels under its local median survives SPECK_DARK 28
+DESPECKLE_SRC_AREA = (8, 2500)
+
+
+def clean_bands_wide(clean: np.ndarray, alpha: np.ndarray, extra: int = SOURCE_BAND_EXTRA_PX) -> tuple[np.ndarray, dict[str, int]]:
+    """v10.0.2 port of v5lib.clean_bands_wide: `_clean_source_bands` detection, painted `extra` px wider with the per-row wall
+    colour just inside the band (person pixels, alpha >= 128, untouched). Returns (new frame, bands); the input is not mutated."""
+    _, bands = _clean_source_bands(clean, alpha)
+    if not any(bands.values()):
+        return clean, bands
+    out = clean.copy()
+    wall = alpha < 128
+    for side, w in bands.items():
+        if not w:
+            continue
+        ww = w + extra
+        o = {"left": out, "right": out[:, ::-1], "top": out.transpose(1, 0, 2), "bottom": out[::-1].transpose(1, 0, 2)}[side]
+        m = {"left": wall, "right": wall[:, ::-1], "top": wall.T, "bottom": wall[::-1].T}[side]
+        fill = np.median(o[:, ww + 2:ww + 26].astype(np.float32), axis=1)
+        fill = cv2.GaussianBlur(fill[:, None, :], (0, 0), sigmaX=0.1, sigmaY=9.0)[:, 0, :]
+        band = np.broadcast_to(np.clip(fill + 0.5, 0, 255).astype(np.uint8)[:, None, :], o[:, :ww].shape)
+        sub = o[:, :ww]
+        sub[m[:, :ww]] = band[m[:, :ww]]
+    return out, bands
+
+
+def despeckle_src(clean: np.ndarray, alpha: np.ndarray, dark: int = DESPECKLE_SRC_DARK,
+                  area: tuple[int, int] = DESPECKLE_SRC_AREA) -> tuple[np.ndarray, int]:
+    """v10.0.2 port of v5lib.despeckle_src: dark wall dots on the SOURCE (half-res 31 px median, person alpha > 12 dilated 25 px
+    excluded) more than `dark` levels under the local median and of `area` px are filled with the local median.
+    Returns (new frame, filled px); the input is not mutated."""
+    g = cv2.cvtColor(clean, cv2.COLOR_BGR2GRAY)
+    hw = (g.shape[1], g.shape[0])
+    small = cv2.resize(clean, (hw[0] // 2, hw[1] // 2), interpolation=cv2.INTER_AREA)
+    med_g = cv2.resize(cv2.medianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), 31), hw, interpolation=cv2.INTER_LINEAR)
+    person = cv2.dilate((alpha > 12).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (51, 51)))
+    cand = (((med_g.astype(np.int16) - g.astype(np.int16)) > dark) & (person == 0)).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(cand, connectivity=8)
+    ids = [i for i in range(1, n) if area[0] <= st[i, cv2.CC_STAT_AREA] <= area[1]]
+    if not ids:
+        return clean, 0
+    m = cv2.dilate(np.isin(lab, ids).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    fill = cv2.resize(cv2.medianBlur(small, 31), hw, interpolation=cv2.INTER_LINEAR)
+    out = clean.copy()
+    out[m] = fill[m]
+    return out, int(m.sum())
+
+
+def clean_wall_v5(clean: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """v10.0.2 (R10c) A1 card / pop-out source pre-clean, ported from v5lib: wide side-band paint, then the dark-dot fill."""
+    c, _ = clean_bands_wide(clean, alpha)
+    return despeckle_src(c, alpha)[0]
+
+
 def _guided_filter(I: np.ndarray, p: np.ndarray, r: int, eps: float) -> np.ndarray:
     """He et al. grey guided filter (box filters only, no opencv-contrib)."""
     k = (2 * r + 1, 2 * r + 1)
@@ -1992,8 +2047,8 @@ def pipe_encode_single_plate_fast(
         if not proc.stdin.closed:
             try:
                 proc.stdin.close()
-            except OSError:
-                pass
+            except OSError as exc:   # the encoder already exited; its rc / stderr tail carry the real error
+                print(f"fast_studio_compositor: plate encode stdin close: {exc}", file=sys.stderr)
         err_log.close()
         if not ok:
             tmp_mp4.unlink(missing_ok=True)
@@ -2953,27 +3008,18 @@ def _resolve_overlay_blend_mode(ov: dict[str, Any], mov_path: Path) -> str:
     return "normal"
 
 
-def _append_rgba_overlay_or_blend_stage(
-    *,
-    cmd: list[str],
-    filter_parts: list[str],
-    cur_v: str,
-    inp_idx: int,
-    stage_tag: str,
-    ov: dict[str, Any],
-    gear: RenderGear,
-    is_behind: bool = False,
-) -> tuple[str, int]:
-    """
-    Appends ONE RGBA `.mov` overlay stage (`Z1` behind-subject or `Z3` front) supporting:
-      - `blend_mode == "normal"`          : direct sub-pixel RGBA `overlay`
-      - `blend_mode == "difference"`      : zero-identity black-premultiplied `blend=all_mode=difference`
-      - `blend_mode == "exclusion"`       : zero-identity black-premultiplied `blend=all_mode=exclusion`
-      - `blend_mode == "screen"`          : zero-identity black-premultiplied `blend=all_mode=screen`
-      - `blend_mode == "overlay_guarded"` : `32%` normal backing + `68%` optical `overlay` masked strictly to glyph alpha!
-    """
+def overlay_geometry(ov: dict[str, Any], gear: RenderGear, *, is_behind: bool | None = None) -> dict[str, Any]:
+    """Placement of one RGBA `.mov` overlay exactly as the master compose draws it (SPEC 2.1; shared by compose and master_gate).
+
+    Returns {x, y, w, h, scale, opacity, alpha_mul, behind_subject, fps, at, dur, end, blend_mode, src} in gear pixels (full res
+    for the master gear): the plate is scaled to w x h (bicubic) and its top-left is (x, y); it is drawn for t in [at, end] at `fps`.
+    `opacity` is the effective alpha multiplier compose applies (`alpha_mul`, else `opacity`, percent values / 100, clamped 0..1);
+    `alpha_mul` is an extra factor kept at 1.0, so visible ink = plate alpha x opacity x alpha_mul. `is_behind` defaults to the
+    overlay's resolved z_plane (behind_subject plates default to a 1080x680 plate centred at y 660)."""
     s_xy = gear.scale_xy
     mov_p = Path(ov.get("src") or ov["path"]).resolve()
+    if is_behind is None:
+        is_behind = _resolve_overlay_z_plane(ov, mov_p) == "behind_subject"
     at_s = max(0.0, float(ov["at"]))
     dur_s = max(0.02, float(ov["dur"]))
     end_s = at_s + dur_s
@@ -2995,9 +3041,38 @@ def _append_rgba_overlay_or_blend_stage(
     ox = int(round(cx * s_xy - mw * 0.5))
     oy = int(round(cy * s_xy - mh * 0.5))
 
-    blend_mode = _resolve_overlay_blend_mode(ov, mov_p)
     op_mul = float(ov.get("alpha_mul", ov.get("opacity", 1.0)))
     op_mul = _clamp(op_mul / 100.0 if op_mul > 1.5 else op_mul, 0.0, 1.0)
+    return {"x": ox, "y": oy, "w": mw, "h": mh, "scale": sc, "opacity": op_mul, "alpha_mul": 1.0, "behind_subject": bool(is_behind),
+            "fps": gear.fps, "at": at_s, "dur": dur_s, "end": end_s, "blend_mode": _resolve_overlay_blend_mode(ov, mov_p),
+            "src": str(mov_p)}
+
+
+def _append_rgba_overlay_or_blend_stage(
+    *,
+    cmd: list[str],
+    filter_parts: list[str],
+    cur_v: str,
+    inp_idx: int,
+    stage_tag: str,
+    ov: dict[str, Any],
+    gear: RenderGear,
+    is_behind: bool = False,
+) -> tuple[str, int]:
+    """
+    Appends ONE RGBA `.mov` overlay stage (`Z1` behind-subject or `Z3` front) supporting:
+      - `blend_mode == "normal"`          : direct sub-pixel RGBA `overlay`
+      - `blend_mode == "difference"`      : zero-identity black-premultiplied `blend=all_mode=difference`
+      - `blend_mode == "exclusion"`       : zero-identity black-premultiplied `blend=all_mode=exclusion`
+      - `blend_mode == "screen"`          : zero-identity black-premultiplied `blend=all_mode=screen`
+      - `blend_mode == "overlay_guarded"` : `32%` normal backing + `68%` optical `overlay` masked strictly to glyph alpha!
+    """
+    geo = overlay_geometry(ov, gear, is_behind=is_behind)
+    mov_p = Path(geo["src"])
+    at_s, dur_s, end_s = geo["at"], geo["dur"], geo["end"]
+    mw, mh, ox, oy = geo["w"], geo["h"], geo["x"], geo["y"]
+    blend_mode = geo["blend_mode"]
+    op_mul = geo["opacity"]
 
     cmd.extend(["-i", str(mov_p)])
     lbl_next = f"v_{stage_tag}"
@@ -3077,6 +3152,9 @@ def _append_rgba_overlay_or_blend_stage(
         f"enable='between(t,{at_s:.4f},{end_s:.4f})'[{lbl_next}]"
     )
     return lbl_next, inp_idx + 1
+
+
+COMPOSE_LUMA_LIMIT = (16, 232)   # v10.0.2 R11a: compose Y limiter (16..232 leaves x264 overshoot headroom under 235)
 
 
 def compose_master_depth_sandwich_ffmpeg(
@@ -3247,11 +3325,13 @@ def compose_master_depth_sandwich_ffmpeg(
             inp_idx += 1
 
     # Clean BT.709 TV-Range Conversion + Fine Monochromatic 35mm Grain (NO buggy duplicate lutyuv clip!)
-    # grain is added after the TV-range scale, so clamp luma back to legal 16..235 (measured: c0s=12 reached Y 240)
-    grain_flt = (f",noise=c0s={int(grain_c0s)}:c0f=t+u,limiter=min=16:max=235:planes=1"
-                 if int(grain_c0s) > 0 else "")
+    # v10.0.2 R11a: the luma limiter always runs (grain or not) with headroom under 235: x264 overshoot reached Y 252 on
+    # demo_v10 (1,966 of 2,448 frames above 235) when only the grain path was clamped at 16..235
+    grain_flt = f",noise=c0s={int(grain_c0s)}:c0f=t+u" if int(grain_c0s) > 0 else ""
+    lim_lo, lim_hi = COMPOSE_LUMA_LIMIT
     filter_parts.append(
         f"[{cur_v}]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p{grain_flt},"
+        f"limiter=min={lim_lo}:max={lim_hi}:planes=1,"
         f"setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[vout]"
     )
 
@@ -3329,7 +3409,7 @@ def _build_arg_parser() -> "argparse.ArgumentParser":
     ap = argparse.ArgumentParser(
         prog="fast_studio_compositor.py",
         description=(
-            "Universal Studio Director v7.9.0 — Fast Studio Framing & FFmpeg Compositor. This CLI is a plain re-encode "
+            "Universal Studio Director v10.0.0 — Fast Studio Framing & FFmpeg Compositor. This CLI is a plain re-encode "
             "at the chosen gear; the studio look is the Python API or the Look S driver look_s_render.py (scenes.json -> master MP4)."
         ),
     )

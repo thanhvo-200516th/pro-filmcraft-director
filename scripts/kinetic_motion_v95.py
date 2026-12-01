@@ -2058,7 +2058,7 @@ def run_self_test() -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v9.5.0 — Subject-Tracked Kinetic & Mask Templates (kt29..kt34)")
+    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v10.0.0 — Subject-Tracked Kinetic & Mask Templates (kt29..kt34)")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args(argv)
     if args.self_test:

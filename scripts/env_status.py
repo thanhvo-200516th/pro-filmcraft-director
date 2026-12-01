@@ -10,6 +10,8 @@ REQUIRED: compile gates 4/5 drive FilmCraft through the vendored craftctl. The P
 checked by importing them, the ffmpeg encoders (libx264, prores_ks, qtrle) by name, and the default whisper model
 ('small') in the Hugging Face cache (HF_HUB_CACHE > HF_HOME/hub > ~/.cache/huggingface/hub). A missing u2netp is
 reported as BLOCKING for Look S studio cutouts. Exit code is 1 only when `--strict` is given AND a required check is MISSING.
+v10.0.2: `rvm_model` (R10a: $PFD_RVM_MODEL must name the RVM .onnx; B / S / N / pop-out scenes never fall back to u2netp) and
+`fonts_manifest` (R8a: font_manifest.resolve_all(strict=True) over presets/fonts_manifest.json) are REQUIRED checks.
 """
 from __future__ import annotations
 
@@ -125,6 +127,38 @@ def _ffmpeg_encoders() -> set[str]:
     return {ln.split()[1] for ln in out.splitlines() if len(ln.split()) > 1 and re.fullmatch(r"[VAS.][F.][S.][X.][B.][D.]", ln.split()[0])}
 
 
+def _tools_import(name: str):
+    tools = str(SKILL_ROOT / "scripts" / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import importlib  # noqa: PLC0415
+
+    return importlib.import_module(name)
+
+
+def rvm_check() -> dict[str, object]:
+    """R10a: $PFD_RVM_MODEL resolves to the RVM model (matte_rvm.resolve_model)."""
+    matte_rvm = _tools_import("matte_rvm")
+    try:
+        detail, ok = str(matte_rvm.resolve_model()), True
+    except matte_rvm.InputError as exc:
+        detail, ok = str(exc), False
+    return _check("rvm_model", ok, detail, "set PFD_RVM_MODEL=/path/to/rvm_mobilenetv3_fp32.onnx (RobustVideoMatting, GPL-3.0; keep "
+                  "the model outside this repo): B / S / N / pop-out scenes need it, u2netp is not a fallback (R10a)")
+
+
+def fonts_manifest_check() -> dict[str, object]:
+    """R8a: every required presets/fonts_manifest.json family (or its Vietnamese-complete fallback) resolves."""
+    fm = _tools_import("font_manifest")
+    try:
+        items = fm.resolve_all(strict=True)
+    except fm.FontError as exc:
+        return _check("fonts_manifest", False, str(exc)[:600], "install the missing families (or set PFD_FONT_DIR) per "
+                      "presets/fonts_manifest.json; required families must resolve (R8a)")
+    subs = [f"{it['family']}->{it['fallback_used']}" for it in items if it.get("fallback_used")]
+    return _check("fonts_manifest", True, f"{len(items)} families resolve" + (f"; fallbacks: {', '.join(subs)}" if subs else ""), "")
+
+
 def gather() -> list[dict[str, object]]:
     checks: list[dict[str, object]] = []
 
@@ -191,6 +225,8 @@ def gather() -> list[dict[str, object]]:
     if not u2_ok:
         u2["blocking_for"] = "Look S studio cutouts"
     checks.append(u2)
+    checks.append(rvm_check())
+    checks.append(fonts_manifest_check())
 
     hay = _font_names()
     for fam, req in (("Be Vietnam Pro", True), ("Playfair Display", True)):

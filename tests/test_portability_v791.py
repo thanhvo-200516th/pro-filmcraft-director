@@ -20,7 +20,6 @@ Synthetic inputs only (ffmpeg lavfi / PIL). Plain asserts with a `__main__` runn
 
 from __future__ import annotations
 
-import ast
 import hashlib
 import inspect
 import json
@@ -45,10 +44,6 @@ if not Path(PY).is_file():
 for _p in (str(SCRIPTS_DIR), str(TOOLS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-
-OWNED_PY = ("scripts/tools/web_plate_builder.py", "scripts/tools/typography_composer.py", "scripts/dviet_motion_canvas_engine.py",
-            "scripts/tools/visual_blocks.py", "scripts/tools/broll_from_video.py")
-
 
 def _json(rel: str):
     return json.loads((SKILL_ROOT / rel).read_text(encoding="utf-8"))
@@ -232,7 +227,7 @@ def test_06_engine_runner() -> None:
             def fake_partial(cmd, **kw):
                 jobs = json.loads(Path(cmd[cmd.index("--batch-json") + 1]).read_text(encoding="utf-8"))["jobs"]
                 calls.append(int(cmd[cmd.index("--concurrency") + 1]))
-                res = [{"ok": True, "out": j["out"]} for j in jobs]
+                res = [{"ok": True, "out": j["out"], "fontsUsed": []} for j in jobs]   # v10.0.2 R8b: the engine reports fonts
                 res[-1] = {"ok": False, "out": jobs[-1]["out"], "error": "Page crashed", "index": len(jobs) - 1}
                 return subprocess.CompletedProcess(cmd, 0, json.dumps({"ok": False, "failed": 1, "results": res}) + "\n", "")
 
@@ -259,7 +254,8 @@ def test_06_engine_runner() -> None:
 
             def fake_small_text(cmd, **kw):
                 jobs = json.loads(Path(cmd[cmd.index("--batch-json") + 1]).read_text(encoding="utf-8"))["jobs"]
-                res = [{"ok": True, "out": j["out"], "textSizes": [{"label": "x", "effPx": 20, "text": "nhỏ"}]} for j in jobs]
+                res = [{"ok": True, "out": j["out"], "textSizes": [{"label": "x", "effPx": 20, "text": "nhỏ"}], "fontsUsed": []}
+                       for j in jobs]
                 res[0] = {"ok": False, "out": jobs[0]["out"], "error": "boom"}
                 return subprocess.CompletedProcess(cmd, 0, json.dumps({"ok": False, "results": res}) + "\n", "")
 
@@ -267,8 +263,8 @@ def test_06_engine_runner() -> None:
             try:
                 wpb.render_web_plates_batch(jobs, strip_meta=False, quiet=True)
                 raise AssertionError("undersized rendered text stays a hard block next to a failed job")
-            except wpb.UndersizedTextError:
-                pass
+            except wpb.UndersizedTextError as exc:
+                assert "legibility floor" in str(exc), exc
 
             # Chrome worker cap: workspace_context.json (studio tier = 2), PFD_CHROME_WORKERS, default 4
             ctx = Path(td) / "workspace_context.json"
@@ -480,13 +476,16 @@ def test_10_no_personal_or_cross_repo_paths() -> None:
 
 # ----------------------------------------------------------------------------- 11 banners
 def test_11_help_banners() -> None:
+    import sync_version
     import web_plate_builder as wpb
+
+    cur = re.escape(sync_version.skill_version())   # v10.0.2 R7b: --help banners carry SKILL metadata.version
 
     assert re.search(r"v7\.9\.\d", (TOOLS_DIR / "web_plate_builder.py").read_text(encoding="utf-8").split("\n", 3)[2])
     r = subprocess.run([PY, str(TOOLS_DIR / "web_plate_builder.py"), "--help"], capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=120)
     h = " ".join(r.stdout.split())
-    assert r.returncode == 0 and re.search(r"v7\.9\.\d", h) and "v7.1" not in h, h[:400]
+    assert r.returncode == 0 and re.search(rf"v{cur}", h) and "v7.1" not in h, h[:400]
     assert f"List all {len(wpb.TEMPLATE_DEFAULTS)} built-in" in h, h
     assert "/tmp/test_v71_web_plates" not in h and "temp" in h.lower()
     assert "/tmp/test_v71_web_plates" not in (TOOLS_DIR / "web_plate_builder.py").read_text(encoding="utf-8")
@@ -496,29 +495,26 @@ def test_11_help_banners() -> None:
                            timeout=180)
         out = r.stdout + r.stderr
         assert r.returncode == 0, (rel, args, out[-600:])
-        assert "v6.0" not in out and re.search(r"v?7\.9\.\d", out), (rel, args, out[:600])
-    print(f"[PASS] 11 banners 7.9.x (web_plate_builder, visual_blocks --help/--list, canvas engine), --list counts "
+        want = r"7\.9\.\d" if args == ["--list"] else rf"v?{cur}"   # --list carries the primitives catalog version (7.9.1)
+        assert "v6.0" not in out and re.search(want, out), (rel, args, out[:600])
+    print(f"[PASS] 11 banners = metadata.version (web_plate_builder, visual_blocks --help/--list, canvas engine), --list counts "
           f"{len(wpb.TEMPLATE_DEFAULTS)} templates, --self-test default dir is a temp dir")
 
 
 # ----------------------------------------------------------------------------- 12 subprocess hygiene
 def test_12_subprocess_encoding_and_timeouts() -> None:
+    """v10.0.2 (R6): every scripts/**/*.py and *.mjs file, not a 5-file list, via the alias-aware hygiene scanner."""
+    from hygiene_scan import current_files, scan
+
     bad = []
-    for rel in OWNED_PY:
-        tree = ast.parse((SKILL_ROOT / rel).read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                    and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess"
-                    and node.func.attr in ("run", "Popen", "check_output")):
-                continue
-            kw = {k.arg: k.value for k in node.keywords if k.arg}
-            text = isinstance(kw.get("text"), ast.Constant) and kw["text"].value is True
-            if text and not ("encoding" in kw and "errors" in kw):
-                bad.append(f"{rel}:{node.lineno} text=True without encoding/errors")
-            if node.func.attr != "Popen" and "timeout" not in kw:
-                bad.append(f"{rel}:{node.lineno} subprocess.{node.func.attr} without timeout")
+    files = current_files()
+    for rel in files:
+        c = scan(rel, (SKILL_ROOT / rel).read_text(encoding="utf-8", errors="replace"))
+        for k in ("subprocess_no_timeout", "text_no_encoding", "os_shell", "node_sync_no_timeout", "parse_error"):
+            if c.get(k):
+                bad.append(f"{rel}: {k} = {c[k]}")
     assert not bad, "\n".join(bad)
-    print(f"[PASS] 12 every subprocess call in {len(OWNED_PY)} owned files has encoding/errors (text) and a timeout (run)")
+    print(f"[PASS] 12 every subprocess call in {len(files)} scripts files has a timeout and encoding/errors (text)")
 
 
 def main() -> int:

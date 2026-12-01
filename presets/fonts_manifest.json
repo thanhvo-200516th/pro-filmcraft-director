@@ -1,0 +1,99 @@
+{
+  "_doc": "v10.0.2 R8a / R8b: every font family a web plate or template can request (the CSS family name), its files (weight / style as registered by web_plate_builder.build_font_face_css), licence, whether it must be installed, whether a substitution is fatal, and the ordered fallback_chain of Vietnamese-complete (font_vietnamese_guard 134/134) OFL families used when a non-required (proprietary) family is not installed. A proprietary family that is missing is registered under its own CSS name with the files of the first installed fallback; the plate engine reports every platform font per text node (CDP CSS.getPlatformFontsForNode) and web_plate_builder fails any family outside requested + fallback_chain. brand_critical: a substitution always fails; brand_critical_profiles: it fails under those compile profiles (Q7 default: none for Look S, DFVN West West + SVN-Aaron Script for --profile dviet). Lookup order per file: $PFD_FONT_DIR, search_dirs, fontconfig (fc-list; a timeout or failure is an error).",
+  "manifest_version": 1,
+  "search_dirs": [
+    "~/.local/share/fonts/tnedit",
+    "~/.local/share/fonts/TNEDIT_DViet/Lien_ket_thu_vien_co_san",
+    "~/.local/share/fonts/Montserrat_Static",
+    "~/.local/share/fonts/apple-sf-mono",
+    "~/.local/share/fonts"
+  ],
+  "families": [
+    {
+      "family": "Be Vietnam Pro", "license": "OFL", "required": true, "brand_critical": false, "brand_critical_profiles": [],
+      "fallback_chain": [],
+      "files": [
+        {"file": "BeVietnamPro-ExtraLight.ttf", "weight": "200", "style": "normal"},
+        {"file": "BeVietnamPro-Light.ttf", "weight": "300 400", "style": "normal"},
+        {"file": "BeVietnamPro-Italic.ttf", "weight": "400", "style": "italic"},
+        {"file": "BeVietnamPro-Medium.ttf", "weight": "500", "style": "normal"},
+        {"file": "BeVietnamPro-Bold.ttf", "weight": "600 700", "style": "normal"},
+        {"file": "BeVietnamPro-BoldItalic.ttf", "weight": "600 700", "style": "italic"},
+        {"file": "BeVietnamPro-ExtraBold.ttf", "weight": "800", "style": "normal"},
+        {"file": "BeVietnamPro-ExtraBoldItalic.ttf", "weight": "800", "style": "italic"},
+        {"file": "BeVietnamPro-Black.ttf", "weight": "900", "style": "normal"},
+        {"file": "BeVietnamPro-BlackItalic.ttf", "weight": "900", "style": "italic"}
+      ]
+    },
+    {
+      "family": "Playfair Display", "license": "OFL", "required": true, "brand_critical": false, "brand_critical_profiles": [],
+      "fallback_chain": [],
+      "files": [
+        {"file": "PlayfairDisplay[wght].ttf", "weight": "400 900", "style": "normal"},
+        {"file": "PlayfairDisplay-Italic[wght].ttf", "weight": "400 900", "style": "italic"},
+        {"file": "PlayfairDisplay-BoldItalic.ttf", "weight": "700", "style": "italic"}
+      ]
+    },
+    {
+      "family": "Inter", "license": "OFL", "required": true, "brand_critical": false, "brand_critical_profiles": [],
+      "fallback_chain": [],
+      "files": [
+        {"file": "Inter[opsz,wght].ttf", "weight": "100 900", "style": "normal"},
+        {"file": "Inter-Italic[opsz,wght].ttf", "weight": "100 900", "style": "italic"}
+      ]
+    },
+    {
+      "family": "Montserrat", "license": "OFL", "required": true, "brand_critical": false, "brand_critical_profiles": [],
+      "fallback_chain": [],
+      "files": [
+        {"file": "Montserrat-Medium.ttf", "weight": "400 500", "style": "normal"},
+        {"file": "Montserrat-ExtraBold.ttf", "weight": "700 800", "style": "normal"},
+        {"file": "Montserrat-Black.otf", "weight": "900", "style": "normal"}
+      ]
+    },
+    {
+      "family": "JetBrains Mono", "license": "OFL", "required": true, "brand_critical": false, "brand_critical_profiles": [],
+      "fallback_chain": [],
+      "files": [
+        {"file": "JetBrainsMono-Variable.ttf", "weight": "100 800", "style": "normal"}
+      ]
+    },
+    {
+      "family": "Barlow Condensed", "license": "OFL", "required": true, "brand_critical": false, "brand_critical_profiles": [],
+      "fallback_chain": [],
+      "files": [
+        {"file": "BarlowCondensed-Regular.ttf", "weight": "400", "style": "normal"},
+        {"file": "BarlowCondensed-Medium.ttf", "weight": "500", "style": "normal"},
+        {"file": "BarlowCondensed-SemiBold.ttf", "weight": "600", "style": "normal"},
+        {"file": "BarlowCondensed-Bold.ttf", "weight": "700", "style": "normal"},
+        {"file": "BarlowCondensed-ExtraBold.ttf", "weight": "800", "style": "normal"}
+      ]
+    },
+    {
+      "family": "SVN-Aaron Script", "license": "proprietary", "required": false, "brand_critical": false,
+      "brand_critical_profiles": ["dviet"],
+      "fallback_chain": ["Playfair Display"],
+      "files": [
+        {"file": "SVN-Aaron Script.otf", "weight": "400 700", "style": "normal"},
+        {"file": "SVN-Aaron Script.otf", "weight": "400 700", "style": "italic"}
+      ]
+    },
+    {
+      "family": "DFVN West West", "license": "proprietary", "required": false, "brand_critical": false,
+      "brand_critical_profiles": ["dviet"],
+      "fallback_chain": ["Barlow Condensed"],
+      "files": [
+        {"file": "DFVN West West Condensed.ttf", "weight": "400 800", "style": "normal"}
+      ]
+    },
+    {
+      "family": "Studio Mono", "license": "proprietary", "required": false, "brand_critical": false, "brand_critical_profiles": [],
+      "_doc": "SF Mono x2 (Liga SFMono Nerd Font Bold + Light Italic)",
+      "fallback_chain": ["JetBrains Mono"],
+      "files": [
+        {"file": "LigaSFMonoNerdFont-Bold.otf", "weight": "600 700", "style": "normal"},
+        {"file": "LigaSFMonoNerdFont-LightItalic.otf", "weight": "400", "style": "italic"}
+      ]
+    }
+  ]
+}

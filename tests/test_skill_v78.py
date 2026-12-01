@@ -266,7 +266,8 @@ def test_09_motion_gate_video_file_and_cli() -> None:
         wr.release()
         ser = mg.bg_diff_series(str(p), fps=30)
         assert len(ser) >= 50 and max(d for _, d in ser) < 2.0
-        r = subprocess.run([sys.executable, str(TOOLS_DIR / "motion_gate.py"), str(p), "--t1", "2.0"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(TOOLS_DIR / "motion_gate.py"), str(p), "--t1", "2.0"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=300)
         assert r.returncode == 1, (r.returncode, r.stdout, r.stderr)
         doc = json.loads(r.stdout)
         assert doc["ok"] is False and "max_static_run_s" in doc and "share_below_1" in doc
@@ -351,8 +352,8 @@ def test_12_hero_lockup_lines_band_and_legacy_default() -> None:
     # a block taller than the band cannot be clamped: raise
     try:
         wpb.render_hero_lockup(lines, plate_size=(W, H), target_w=800, text_band=(100, 200))
-    except ValueError:
-        pass
+    except ValueError as exc:
+        assert "does not fit" in str(exc), exc
     else:
         raise AssertionError("an impossible band must raise ValueError")
     # glyph height floor
@@ -361,22 +362,28 @@ def test_12_hero_lockup_lines_band_and_legacy_default() -> None:
 
 
 # ---------------------------------------------------------------------------------------------- (5) wiring + versions
-def test_13_hook_gates_flag_is_optional_and_wired() -> None:
-    src = (TOOLS_DIR / "compile_and_verify.py").read_text(encoding="utf-8")
-    assert '"--hook-gates"' in src and '"--preview"' in src and "motion_gate" in src
+def test_13_hook_gates_flag_moved_to_master_gate() -> None:
+    """v10.0.2 (R4a): compile has no hook gate; --hook-gates / --preview / --hook-mask exit 2 ("moved to master_gate")."""
+    import contextlib
+    import io
+
     import compile_and_verify as cv
     old = sys.argv
     try:
-        sys.argv = ["x", "--spec", "a.json", "--out", "b.fcproj", "--work", "w"]
-        a = cv.parse_args()
-        assert a.hook_gates is False and a.preview is None
-        sys.argv = ["x", "--spec", "a.json", "--out", "b.fcproj", "--work", "w", "--hook-gates", "--preview", "p.mp4"]
-        a = cv.parse_args()
-        assert a.hook_gates is True and a.preview == "p.mp4"
+        for flag in (["--hook-gates"], ["--preview", "p.mp4"], ["--hook-mask", "0,0,1,1"]):
+            sys.argv = ["x", "--spec", "a.json", "--out", "b.fcproj", "--work", "w", *flag]
+            err = io.StringIO()
+            try:
+                with contextlib.redirect_stderr(err):
+                    cv.parse_args()
+            except SystemExit as exc:
+                assert exc.code == 2, (flag, exc.code)
+            else:
+                raise AssertionError(f"{flag[0]} must exit 2")
+            assert "moved to master_gate" in err.getvalue(), err.getvalue()
     finally:
         sys.argv = old
-    assert hasattr(cv, "run_hook_gates")
-    print("[PASS] 13: --hook-gates is off by default and wired to motion_gate.check_motion")
+    print("[PASS] 13: --hook-gates / --preview / --hook-mask exit 2: the hook motion gate runs in master_gate (R4a)")
 
 
 def test_14_stale_versions_are_gone() -> None:
@@ -386,7 +393,9 @@ def test_14_stale_versions_are_gone() -> None:
         assert "7.6.0" not in txt and "7.4.0" not in txt, rel
     front = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
     current = re.search(r"\bv(\d+\.\d+\.\d+)", front).group(1)  # shared source: SKILL.md frontmatter
-    assert f"v{current}" in (SKILL_ROOT / "install.sh").read_text(encoding="utf-8"), f"install.sh must carry v{current}"
+    # R7b (v10.0.2): install.sh hardcodes no version; it reads SKILL.md metadata.version at runtime (sync_version.py checks it)
+    assert re.search(r"^PFD_VERSION=.*SKILL\.md", (SKILL_ROOT / "install.sh").read_text(encoding="utf-8"), re.M), \
+        "install.sh must read the version from SKILL.md at runtime"
     assert f"v{current}" in (SKILL_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()[0], f"requirements.txt line 1 must carry v{current}"
     # PROVENANCE line 1 records the release that vendored ovs_core (history, pinned to 7.9.0 by test_portability_v791):
     # it must name a real release that is not newer than the current one.
@@ -398,8 +407,8 @@ def test_14_stale_versions_are_gone() -> None:
     import dviet_smooth_camera_engine as eng
     assert eng.ENGINE_VERSION == current, eng.ENGINE_VERSION
     inst = (SKILL_ROOT / "install.sh").read_text(encoding="utf-8")
-    assert "tests/test_*.py" in inst and "test_studio_recipe.py" not in inst
-    print("[PASS] 14: stale 7.6.0 / 7.4.0 strings replaced; install.sh runs every tests/test_*.py")
+    assert "tests/run_all.py" in inst and "test_studio_recipe.py" not in inst      # run_all.py globs every tests/test_*.py (M7)
+    print("[PASS] 14: stale 7.6.0 / 7.4.0 strings replaced; install.sh reads the version at runtime and runs tests/run_all.py")
 
 
 def main() -> int:

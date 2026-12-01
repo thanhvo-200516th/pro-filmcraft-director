@@ -69,6 +69,10 @@ from typing import Any, Sequence
 
 THIS_FILE = Path(__file__).resolve()
 SCRIPTS_DIR = THIS_FILE.parent.parent
+if str(THIS_FILE.parent) not in sys.path:
+    sys.path.insert(0, str(THIS_FILE.parent))
+import font_manifest as _fm  # noqa: E402  (v10.0.2 R8a / R8b: presets/fonts_manifest.json)
+from font_manifest import FontError  # noqa: E402,F401  (re-exported: render_web_plates_batch raises it)
 ENGINE_MJS = SCRIPTS_DIR / "web_cinema_plate_engine.mjs"
 
 NODE_CANDIDATES = [
@@ -92,8 +96,6 @@ FONT_ROOTS_TNEDIT: tuple[Path, ...] = (
     Path.home() / ".local/share/fonts/TNEDIT_DViet/Lien_ket_thu_vien_co_san",
 )
 FONT_ROOT_TNEDIT = FONT_ROOTS_TNEDIT[0]  # back-compat alias: the primary folder
-FONT_ROOT_MONT = Path.home() / ".local/share/fonts/Montserrat_Static"
-FONT_ROOT_MONO = Path.home() / ".local/share/fonts/apple-sf-mono"
 FONT_ROOT_BASE = Path.home() / ".local/share/fonts"
 
 # 4-Act Jewel Palette (plus semantic studio aliases)
@@ -693,7 +695,7 @@ def resolve_jewel_palette(accent: str | None, *, theme: str = "dark") -> dict[st
                 "pill_border": f"rgba({r}, {g}, {b}, 0.44)",
             }
         except ValueError:
-            pass
+            return dict(pal_table["gold"])  # not a hex colour: the gold palette (same as an unknown name)
     return dict(pal_table["gold"])
 
 
@@ -768,8 +770,9 @@ def strip_media_metadata(file_path: str | Path, *, keep_icc: bool = True) -> str
                                    text=True, encoding="utf-8", errors="replace", timeout=METADATA_STRIP_TIMEOUT_S, check=False)
                 if r.returncode == 0:
                     return "strip-media-metadata"
-            except (OSError, subprocess.SubprocessError):
-                pass
+            except (OSError, subprocess.SubprocessError) as exc:
+                print(f"[WARN] strip-media-metadata failed on {p.name} ({type(exc).__name__}: {exc}); using the built-in strip",
+                      file=sys.stderr)
             break
     if p.suffix.lower() in IMAGE_SUFFIXES:
         try:
@@ -936,29 +939,8 @@ def env_font_dirs() -> list[Path]:
     return [Path(d).expanduser() for d in os.environ.get("PFD_FONT_DIR", "").split(os.pathsep) if d.strip()]
 
 
-@functools.lru_cache(maxsize=1)
-def _fc_list_files() -> dict[str, str]:
-    """Basename -> path of every font fontconfig knows (`fc-list`); {} without fontconfig. Cached per process."""
-    try:  # Popen, not run(): callers that stub subprocess.run for the engine must not see this probe
-        with subprocess.Popen(["fc-list", "--format", "%{file}\n"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
-                              encoding="utf-8", errors="replace") as proc:
-            try:
-                stdout, _ = proc.communicate(timeout=30)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                warnings.warn("fc-list timed out after 30 s: fontconfig fonts are not searched (set PFD_FONT_DIR)", stacklevel=2)
-                return {}
-    except FileNotFoundError:
-        return {}  # no fontconfig installed: only $PFD_FONT_DIR / the TNEDIT folders are searched
-    except (OSError, subprocess.SubprocessError) as exc:
-        warnings.warn(f"fc-list failed ({exc}): fontconfig fonts are not searched (set PFD_FONT_DIR)", stacklevel=2)
-        return {}
-    out: dict[str, str] = {}
-    for line in sorted((stdout or "").splitlines()):
-        f = line.strip()
-        if f:
-            out.setdefault(Path(f).name, f)
-    return out
+# v10.0.2 R8a: basename -> path of every fontconfig font; a fc-list timeout or failure raises FontError (no silent empty map)
+_fc_list_files = _fm.fc_list_files
 
 
 def find_font_file(name: str, extra_dirs: Sequence[Path] = ()) -> Path | None:
@@ -1004,56 +986,22 @@ def build_font_face_css() -> str:
     """
     Maps verified local `.ttf`/`.otf` font files directly via `file://` URIs so Chrome
     never falls back to wrong fontconfig aliases (such as SVN-Helvetica masquerading as Be Vietnam Pro).
+    v10.0.2 R8a: the faces come from presets/fonts_manifest.json (`font_manifest.resolve_all`): a missing required family raises
+    FontError; a missing proprietary family (SF Mono, DFVN) is registered under its own name with its declared Vietnamese-complete
+    fallback's files, so the substitution is the declared one and the plate engine reports it (R8b).
     """
     rules: list[str] = []
 
     def add_face(family: str, file_path: Path, weight: str = "400", style: str = "normal") -> None:
-        uri = _font_uri(file_path)
-        if not uri:
-            return
         ext = file_path.suffix.lower()
         fmt = "opentype" if ext == ".otf" else "truetype"
         rules.append(
-            f"@font-face {{ font-family: '{family}'; src: url('{uri}') format('{fmt}'); "
+            f"@font-face {{ font-family: '{family}'; src: url('{file_path.as_uri()}') format('{fmt}'); "
             f"font-weight: {weight}; font-style: {style}; font-display: block; }}"
         )
 
-    # Be Vietnam Pro (Full clean Vietnamese diacritic geometry)
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-ExtraLight.ttf"), "200", "normal")
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-Light.ttf"), "300 400", "normal")
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-Italic.ttf"), "400", "italic")
-    add_face("Be Vietnam Pro", _font_file(FONT_ROOT_BASE, "Inter-Medium.ttf"), "500", "normal")
-    # Also register dedicated Be Vietnam Pro Bold/ExtraBold/Black
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-Bold.ttf"), "600 700", "normal")
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-BoldItalic.ttf"), "600 700", "italic")
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-ExtraBold.ttf"), "800", "normal")
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-ExtraBoldItalic.ttf"), "800", "italic")
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-Black.ttf"), "900", "normal")
-    add_face("Be Vietnam Pro", _tnedit_font("BeVietnamPro-BlackItalic.ttf"), "900", "italic")
-
-    # Playfair Display (Editorial Luxury Serif & Swash Italic)
-    add_face("Playfair Display", _tnedit_font("PlayfairDisplay[wght].ttf"), "400 900", "normal")
-    add_face("Playfair Display", _tnedit_font("PlayfairDisplay-Italic[wght].ttf"), "400 900", "italic")
-    add_face("Playfair Display", _font_file(FONT_ROOT_BASE, "PlayfairDisplay-BoldItalic.ttf"), "700", "italic")
-
-    # SVN-Aaron Script (Signature Vietnamese Calligraphy)
-    add_face("SVN-Aaron Script", _tnedit_font("SVN-Aaron Script.otf"), "400 700", "normal")
-    add_face("SVN-Aaron Script", _tnedit_font("SVN-Aaron Script.otf"), "400 700", "italic")
-
-    # DFVN West West (Condensed Editorial Display)
-    add_face("DFVN West West", _tnedit_font("DFVN West West Condensed.ttf"), "400 800", "normal")
-
-    # Inter & Montserrat
-    add_face("Inter", _tnedit_font("Inter[opsz,wght].ttf"), "100 900", "normal")
-    add_face("Inter", _tnedit_font("Inter-Italic[opsz,wght].ttf"), "100 900", "italic")
-    add_face("Montserrat", _font_file(FONT_ROOT_MONT, "Montserrat-Medium.ttf"), "400 500", "normal")
-    add_face("Montserrat", _font_file(FONT_ROOT_MONT, "Montserrat-ExtraBold.ttf"), "700 800", "normal")
-    add_face("Montserrat", _font_file(FONT_ROOT_MONT, "Montserrat-Black.otf"), "900", "normal")
-
-    # Studio Monospace
-    add_face("Studio Mono", _font_file(FONT_ROOT_MONO, "LigaSFMonoNerdFont-Bold.otf"), "600 700", "normal")
-    add_face("Studio Mono", _font_file(FONT_ROOT_MONO, "LigaSFMonoNerdFont-LightItalic.otf"), "400", "italic")
-
+    for family, path, weight, style in _fm.css_faces(_fm.resolve_all_cached()):
+        add_face(family, Path(path), weight, style)
     return "\n".join(rules)
 
 
@@ -7948,7 +7896,7 @@ def _normalize_podcast_word_onsets(
                 try:
                     parsed.append(max(0.0, float(item)))
                 except (TypeError, ValueError):
-                    pass
+                    continue  # not a number: that onset is ignored
 
     n_lead = len(lead_words)
     n_hero = len(hero_words)
@@ -11641,7 +11589,7 @@ def css_face_file(family: str = "Be Vietnam Pro", weight: int = 800, italic: boo
     elif w >= 600:
         cands = ["BeVietnamPro-Bold.ttf"]
     elif w == 500:
-        cands = ["Inter-Medium.ttf", "BeVietnamPro-Medium.ttf"]
+        cands = ["BeVietnamPro-Medium.ttf"]  # v10.0.2: the 500 face is Be Vietnam Pro Medium (was Inter-Medium, an undeclared substitute)
     else:
         cands = ["BeVietnamPro-Light.ttf", "BeVietnamPro-Regular.ttf"]
     for name in cands:
@@ -11916,24 +11864,16 @@ def _registered_font_families() -> set[str]:
     return {m.lower() for m in re.findall(r"font-family:\s*'([^']+)'", build_font_face_css())}
 
 
-def _system_has_font(family: str) -> bool:
-    try:
-        r = subprocess.run(["fc-match", "-f", "%{family}", family], capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=5, check=False)
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return family.lower() in {p.strip().lower() for p in (r.stdout or "").replace(",", "\n").split("\n")}
-
-
 def resolve_layout_font(requested: str | None, default: str = LAYOUT_FALLBACK_SANS, *, serif: bool = False) -> str:
     """
-    CSS `font-family` stack for a layout template. If the requested family is neither registered by
-    `build_font_face_css()` nor installed, falls back to Be Vietnam Pro (sans) / Playfair Display (serif)
-    and PRINTS a warning (once per family) to stderr.
+    CSS `font-family` stack for a layout template. If the requested family is not registered by
+    `build_font_face_css()` (presets/fonts_manifest.json), falls back to Be Vietnam Pro (sans) / Playfair Display (serif)
+    and PRINTS a warning (once per family) to stderr. v10.0.2 R8b: an installed system font outside the manifest is no longer
+    used (the plate engine would report it as an undeclared family).
     """
     fallback = LAYOUT_FALLBACK_SERIF if serif else LAYOUT_FALLBACK_SANS
     family = nfc(requested or default).strip() or default
-    if family.lower() in _registered_font_families() or _system_has_font(family):
+    if family.lower() in _registered_font_families():
         base = family
     else:
         base = fallback
@@ -12220,7 +12160,7 @@ def render_layout_templates_self_test(out_dir: Path) -> dict[str, Any]:
                 raise AssertionError(f"{p.name} looks empty (stddev={spread:.1f}, alpha_max={alpha_max})")
             info["stddev"] = round(spread, 1)
         except ImportError:
-            pass
+            info["pixel_check"] = "not run: PIL not installed"
         pngs[job["template"]] = info
     return {"ok": True, "pngs": pngs, "slots": LAYOUT_TEMPLATE_SLOTS}
 
@@ -12514,6 +12454,7 @@ def render_web_plates_batch(
     quiet: bool = False,
     workspace_context: Any = None,
     work_dir: str | Path | None = None,
+    font_profile: str = "default",
 ) -> list[dict[str, Any]]:
     """
     Renders multiple Studio plates (`.png` RGBA stills and/or `.mov` ProRes 4444 / qtrle clips)
@@ -12530,9 +12471,15 @@ def render_web_plates_batch(
     v7.9.1: `concurrency` (None = the cap) goes through `resolve_chrome_workers` (env PFD_CHROME_WORKERS, workspace context /
     work dir `max_chrome_workers`). A job the engine fails to render comes back as {ok: False, failed: True, error} (warned) and
     the others are kept; UndersizedTextError / TextPathOverflowError stay fatal for the whole batch.
+    v10.0.2 R8a: every family of presets/fonts_manifest.json resolves BEFORE Chrome starts (FontError otherwise). R8b: the engine
+    reports the platform fonts of every text node (CDP CSS.getPlatformFontsForNode, `fontsUsed`); each rendered plate is audited
+    (`font_manifest.audit_fonts_used`, `font_profile` selects brand_critical_profiles), the result goes to
+    <plate dir>/fonts_report.json (plate sha256 after the metadata strip) and any undeclared family or brand-critical
+    substitution raises FontError for the batch.
     """
     if not jobs:
         return []
+    resolved_fonts = _fm.resolve_all_cached()  # R8a: FontError before Chrome starts
     resolve_node_binary()
     if not ENGINE_MJS.is_file():
         raise FileNotFoundError(f"Engine script missing: {ENGINE_MJS}")
@@ -12664,7 +12611,27 @@ def render_web_plates_batch(
                 if p.is_file() and res.get("ok") is not False:
                     strip_media_metadata(p)
 
+        _audit_plate_fonts(results, out_paths, resolved_fonts, font_profile)
         return results
+
+
+def _audit_plate_fonts(results: Sequence[dict[str, Any]], out_paths: Sequence[Path], resolved_fonts: list[dict], profile: str) -> None:
+    """v10.0.2 R8b: audit the `fontsUsed` of every rendered (non-probe, ok) plate, write <plate dir>/fonts_report.json, then raise
+    FontError when any plate drew an undeclared family or substituted a brand-critical one."""
+    rows = []
+    for res, p in zip(results, out_paths):
+        if res.get("ok") is False or res.get("mode") == "probe":
+            continue
+        audit = _fm.audit_fonts_used(res.get("fontsUsed"), resolved_fonts, profile)
+        res["fonts_audit"] = audit
+        rows.append({"path": str(p), "audit": audit})
+    if not rows:
+        return
+    reports = _fm.write_fonts_report(rows, _fm.load()["_sha256"])
+    bad = [f"{Path(r['path']).name}: {'; '.join(r['audit']['violations'])}" for r in rows if not r["audit"]["ok"]]
+    if bad:
+        raise FontError(f"R8b.rendered_fonts_declared: {len(bad)} plate(s) drew undeclared fonts (report: "
+                        f"{', '.join(str(r) for r in reports)}): " + " | ".join(bad))
 
 
 def probe_word_gaps(
@@ -13425,7 +13392,7 @@ def _verify_png_rgba(png_path: Path) -> dict[str, Any]:
                 )
             info["alpha_extrema"] = [amin, amax]
     except ImportError:
-        pass
+        info["alpha_check"] = "not run: PIL not installed"
     return info
 
 
@@ -13702,7 +13669,7 @@ def _load_props_arg(raw_props: str | None) -> dict[str, Any]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Universal Studio Director v7.9.1 — Web-Cinema Studio RGBA Plate & 60fps Kinetic Typography Builder"
+        description="Universal Studio Director v10.0.0 — Web-Cinema Studio RGBA Plate & 60fps Kinetic Typography Builder"
     )
     parser.add_argument("--list", action="store_true",
                         help=f"List all {len(TEMPLATE_DEFAULTS)} built-in Studio & Kinetic Typography templates "

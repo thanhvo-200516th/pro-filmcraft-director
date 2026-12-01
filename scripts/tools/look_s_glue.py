@@ -13,7 +13,11 @@ Turns the `spec_from_plan.py` spec into the one that mirrors the Look S master:
   * `--scenes` + `--sfx-root`: one `transition` cue per scene cut goes through `sfx_auto.plan`; the clips are packed into
     non-overlapping audio lanes `A<n> · SFX <k>` (src = sfx-root / catalog path);
   * `--bgm`: one `A<n> · Nhạc nền (BGM)` track (replaces any BGM track of the input), gain `--bgm-gain`, length capped at the video;
-  * meta: look = "S", glue = this tool, base_render, plus every `--meta KEY=VALUE` (VALUE parsed as JSON when it is JSON).
+  * meta: look = "S", audio_profile_required = "studio_14" (R3d: compile refuses any other --audio-profile), glue = this tool,
+    base_render, the base manifest's waivers (M3), plus every `--meta KEY=VALUE` (VALUE parsed as JSON when it is JSON;
+    `look` / `audio_profile_required` cannot be overridden).
+R7e.render_manifest_contract: `--base` must carry its `<base>.render.json` (look_s_render writes it) with a matching sha256,
+kind "base" and overlays_count 0; otherwise exit 2 (a render with burned-in overlays is never a base).
 The input spec is not modified. Prints a JSON summary; exit 0 ok, 2 bad input.
 """
 from __future__ import annotations
@@ -28,8 +32,17 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+_TOOLS = Path(__file__).resolve().parent
+if str(_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_TOOLS))
+
+import render_manifest  # noqa: E402
+import rules_ledger  # noqa: E402
+from gate_api import Finding, InputError  # noqa: E402
+
 VERSION = "10.0.0"
 SKILL_ROOT = Path(__file__).resolve().parents[2]
+LOOK_S_AUDIO_PROFILE = "studio_14"  # R3d: the profile compile must use for a Look S spec
 DEFAULT_CATALOG = SKILL_ROOT / "presets" / "sfx_catalog.json"
 PROBE_TIMEOUT_S = 120
 LANE_GAP_S = 0.01  # two SFX on one lane keep at least this gap
@@ -48,6 +61,22 @@ def _load_json(path: Path, what: str) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise GlueError(f"cannot read {what} {path}: {exc}") from exc
+
+
+def check_base(base: Path) -> tuple[list[Finding], dict[str, Any] | None]:
+    """R7e: (findings, manifest). The base render must be bound to its manifest: present, same sha256, kind "base", 0 overlays."""
+    try:
+        man = render_manifest.read_and_verify(base)
+    except InputError as exc:
+        f = rules_ledger.report("R7e.render_manifest_contract", False, str(exc))
+        return ([f] if f else []), None
+    out = [
+        rules_ledger.report("R7e.render_manifest_contract", man["kind"] == "base",
+                            f"--base {base.name} is a {man['kind']!r} render, not 'base'"),
+        rules_ledger.report("R7e.render_manifest_contract", man["overlays_count"] == 0,
+                            f"--base {base.name} has {man['overlays_count']} overlay(s) burned in (render the base with no overlay flag)"),
+    ]
+    return [f for f in out if f is not None], man
 
 
 def probe_duration(path: Path) -> float:
@@ -141,6 +170,7 @@ def glue(spec_in: dict[str, Any], overlays: list[dict[str, Any]], base: Path, ba
     warnings: list[str] = []
     duration = float(spec.get("duration") or base_dur)
     if abs(base_dur - duration) > 0.1:
+        # M2: diagnostic: build note; master_gate G0.fidelity / R9a measure the delivered duration on the master
         warnings.append(f"base render is {base_dur:.3f} s but the spec is {duration:.3f} s long")
     v1["name"] = V1_NAME
     v1["clips"] = [{"name": "Look S base", "src": str(base), "in": 0.0, "at": 0.0, "dur": round(base_dur, 3), "audio": False}]
@@ -162,14 +192,17 @@ def glue(spec_in: dict[str, Any], overlays: list[dict[str, Any]], base: Path, ba
         ordered = sorted(t.get("clips", []), key=lambda c: float(c.get("at", 0.0)))
         for a, b in zip(ordered, ordered[1:]):
             if float(a["at"]) + float(a["dur"]) > float(b["at"]) + 1e-6:
+                # M2: diagnostic: build note; overlapping plates are measured on the master by R1a / R9b
                 warnings.append(f"{t.get('name')}: '{a.get('name')}' overlaps '{b.get('name')}' after placement")
     unused = sorted(set(by_name) - placed)
     if unused:
+        # M2: diagnostic: build note; a missing plate is caught on the master by G0.fidelity / R9b
         warnings.append(f"{len(unused)} overlay(s) have no plate clip in the spec: {unused[:5]}")
 
     if bgm is not None:
         old = [t for t in tracks if t.get("type") == "audio" and BGM_RE.search(str(t.get("name", "")))]
         if old:
+            # M2: diagnostic: build note (BGM replaced by --bgm); R3b measures the mix
             warnings.append(f"replaced BGM track(s) {[t.get('name') for t in old]} with --bgm")
         tracks[:] = [t for t in tracks if not any(t is o for o in old)]
     next_a = max([_a_number(str(t.get("name", ""))) for t in tracks if t.get("type") == "audio"] or [0]) + 1
@@ -181,7 +214,11 @@ def glue(spec_in: dict[str, Any], overlays: list[dict[str, Any]], base: Path, ba
         tracks.append({"type": "audio", "name": f"A{next_a} · {BGM_TRACK}", "clips": [
             {"name": "BGM", "src": str(bgm), "in": 0.0, "at": 0.0, "dur": round(min(bgm_dur, duration), 3), "gain_db": float(bgm_gain)}]})
 
-    spec.setdefault("meta", {}).update({"look": "S", "glue": f"look_s_glue {VERSION}", "base_render": str(base), **(meta or {})})
+    locked = {"look": "S", "audio_profile_required": LOOK_S_AUDIO_PROFILE}
+    clash = {k: (meta or {})[k] for k in locked if k in (meta or {}) and (meta or {})[k] != locked[k]}
+    if clash:
+        raise GlueError(f"--meta cannot override {clash} (R3d: a Look S spec is compiled with --audio-profile {LOOK_S_AUDIO_PROFILE})")
+    spec.setdefault("meta", {}).update({"glue": f"look_s_glue {VERSION}", "base_render": str(base), **(meta or {}), **locked})
     summary = {"plates_placed": len(placed), "overlays_unused": unused, "sfx_clips": sum(len(ln) for ln in lanes),
                "sfx_lanes": len(lanes), "bgm": bgm is not None, "tracks": [t.get("name") for t in tracks], "warnings": warnings}
     return spec, summary
@@ -223,6 +260,9 @@ def main(argv: list[str] | None = None) -> int:
             raise GlueError(f"spec {args.spec} is not a JSON object")
         overlays = load_overlays(_load_json(Path(args.overlays), "overlays"))
         base = Path(args.base).resolve()
+        base_findings, base_man = check_base(base)
+        if base_findings:
+            raise GlueError("; ".join(f"{f.rule}: {f.detail}" for f in base_findings))
         base_dur = probe_duration(base)
         duration = float(spec_in.get("duration") or base_dur)
         sfx_clips: list[dict[str, Any]] = []
@@ -235,6 +275,13 @@ def main(argv: list[str] | None = None) -> int:
         bgm_dur = probe_duration(bgm) if bgm else 0.0
         spec, summary = glue(spec_in, overlays, base, base_dur, sfx_clips=sfx_clips, bgm=bgm, bgm_dur=bgm_dur,
                              bgm_gain=args.bgm_gain, meta=meta)
+        waivers = list(spec["meta"].get("waivers") or [])
+        for w in (base_man or {}).get("waivers") or []:   # M3: the base render's waiver flags reach compile_summary
+            if w not in waivers:
+                waivers.append(w)
+        if waivers:
+            spec["meta"]["waivers"] = waivers
+        spec["meta"]["base_render_sha256"] = (base_man or {}).get("video_sha256")
     except GlueError as exc:
         print(f"look_s_glue: {exc}", file=sys.stderr)
         return 2

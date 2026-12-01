@@ -11,14 +11,16 @@ Root-cause tests v7.9.3 (synthetic media only, fast): B-roll reuse, transient B-
   04 explicit per-scene `broll` / `broll_ss` overrides are kept
   05 CLI dry-run: unavoidable reuse exits 2 naming --allow-broll-reuse, the flag turns it into a warning; a hook window with a
      transient is shifted to the nearest clean window (`broll_artifacts`), --no-broll-artifact-scan keeps ss 0
-  06 probe_and_align: a 320x568 @ 30 fps raw video gets an early Look S source warning (1080p re-export / upscale) in
-     audit_warnings and workspace_context.look_s_source; exit 0
+  06 probe_and_align: a 320x568 @ 30 fps raw video is refused (v10.0.2 R11b: exit 2 naming the 1080p / 60 fps re-export;
+     formerly an early warning with exit 0)
 
 Plain asserts with a `__main__` runner: `python3 tests/test_rootcause_broll_v793.py`.
 """
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -234,14 +236,13 @@ def test_06_probe_low_res_low_fps_warning() -> None:
         tdp = Path(td)
         vid = tdp / "small.mp4"
         _ff("-f", "lavfi", "-i", "testsrc=size=320x568:rate=30:duration=1.5", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(vid))
-        rc = pa.main(["--input", str(vid), "--work", str(tdp / "work"), "--skip-whisper", "--tier", "fast"])
-        assert rc == 0, rc
-        ctx = json.loads((tdp / "work" / "workspace_context.json").read_text(encoding="utf-8"))
-        ls = ctx["look_s_source"]
-        assert ls["low_res"] and ls["low_fps"] and not ls["ok"], ls
-        hits = [w for w in ctx["audit_warnings"] if "Look S" in w]
-        assert len(hits) == 2 and any("1080p" in w for w in hits) and any("60" in w for w in hits), ctx["audit_warnings"]
-    print("[PASS] 06 probe_and_align: early Look S low-res / low-fps warning in audit_warnings + workspace_context, exit 0")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = pa.main(["--input", str(vid), "--work", str(tdp / "work"), "--skip-whisper", "--tier", "fast"])
+        msg = err.getvalue()
+        # v10.0.2 R11b: a below-spec source is no longer a warning but exit 2 (SPEC 1.10, Q2 default)
+        assert rc == 2 and "R11b.source_spec" in msg and "1080p" in msg and "60 fps" in msg, (rc, msg[-600:])
+    print("[PASS] 06 probe_and_align: a 320x568 @ 30 fps source -> R11b exit 2 naming the 1080p / 60 fps re-export")
 
 
 if __name__ == "__main__":

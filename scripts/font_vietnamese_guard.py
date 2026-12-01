@@ -257,6 +257,21 @@ def _extract_cmap_codepoints(font_path_str: str) -> frozenset[int]:
 # ---------------------------------------------------------------------------
 # 4. Public Verification, Discovery & Offline @font-face CSS API
 # ---------------------------------------------------------------------------
+def font_family_names(font_path: str | Path) -> list[str]:
+    """v10.0.2 R8b: the distinct family names a renderer may report for a font file, in order: typographic family (name ID 16),
+    legacy family (ID 1, e.g. 'Be Vietnam Pro ExtraBold' for a static weight) and full name (ID 4). OSError / ValueError when the
+    file is unreadable or not an sfnt font."""
+    data = Path(font_path).expanduser().read_bytes()
+    tables = _read_sfnt_tables(data, face_index=0)
+    names = _parse_name_table(data, *tables[b"name"]) if b"name" in tables else {}
+    out: list[str] = []
+    for nid in (16, 1, 4):
+        v = names.get(nid)
+        if v and v not in out:
+            out.append(v)
+    return out
+
+
 def verify_font_vietnamese_134(font_path: str | Path) -> dict[str, Any]:
     """Verify a `.ttf`/`.otf`/`.ttc` font file for exact 134/134 Vietnamese NFC `cmap` coverage."""
     p = Path(font_path).expanduser()
@@ -495,7 +510,7 @@ def run_self_test() -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v9.5.0 — 134/134 Vietnamese Font Guard")
+    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v10.0.0 — 134/134 Vietnamese Font Guard")
     parser.add_argument("--self-test", action="store_true", help="Run pure-Python cmap & blacklist self-test")
     parser.add_argument("--verify", type=str, default=None, help="Verify a single .ttf/.otf/.ttc font path")
     parser.add_argument("--discover", action="store_true", help="List discovered verified 134/134 Vietnamese fonts")

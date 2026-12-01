@@ -1,0 +1,3 @@
+23
+# M6.no_silent_skip ratchet (tests/run_all.py). Metric: the number of source lines containing the literal "[SKIP]" across
+# tests/test_*.py. Snapshotted at 691ba93. It may only go down; lower this number in the same change that removes a skip.

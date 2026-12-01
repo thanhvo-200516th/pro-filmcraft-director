@@ -61,7 +61,7 @@ except Exception:  # pragma: no cover
     _cv2 = None
 
 
-VERSION = "9.5.0"
+VERSION = "10.0.0"
 TICKS_PER_SEC = 254_016_000_000
 TOOLS_DIR = Path(__file__).resolve().parent
 SCRIPTS_DIR = TOOLS_DIR.parent
@@ -4967,6 +4967,9 @@ def compile_scene_graph_v9(
         "canvas": {"width": width, "height": height, "fps": fps},
         "scene_graph_path": str(sg_path),
         "master_mp4": str(master_mp4),
+        "input_mp4": str(raw_video),
+        "aroll_mp4": str(src_video),
+        "audio_master_wav": str(master_audio_wav),
         "fcproj_path": str(exported_fcproj) if exported_fcproj else None,
         "qa_contact_sheet": str(qa_sheet) if qa_sheet else None,
         "style_id": sg["style_dna"].get("style_id"),
@@ -5219,9 +5222,28 @@ def run_self_test() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def gate_track_a(res: dict[str, Any], args: argparse.Namespace) -> int:
+    """v10.0.2 M4: a compiled master is deliverable only when master_gate --track A accepts it. Writes the Track A provenance
+    (render_manifest.write_track_a: mix.wav, compile_summary.json, the render manifest, the report's master sha256), then runs
+    master_gate on the master. -> master_gate's exit code (0 ok, 1 REJECTED, 2 input / binding, 3 WAIVED)."""
+    import master_gate  # noqa: PLC0415
+    import rules_ledger  # noqa: PLC0415
+
+    master = Path(res["master_mp4"])
+    work = master.parent
+    cv = res["canvas"]
+    doc, code = master_gate.finalize_track_a(
+        master, work, tool="scene_graph_compiler.py", spec=Path(res["scene_graph_path"]), mix_wav=Path(res["audio_master_wav"]),
+        aroll=Path(res["aroll_mp4"]), input_path=Path(res["input_mp4"]), gear=res["gear"], width=cv["width"], height=cv["height"],
+        fps=cv["fps"], waivers=rules_ledger.collect_waivers("scene_graph_compiler.py", args), fcproj=res.get("fcproj_path"))
+    print(f"[scene_graph_compiler] master_gate --track A: {doc['verdict']} (exit {code}, see {work / 'master_gate.json'})"
+          + ("" if code == 0 else ": the master is NOT deliverable"), file=sys.stderr)
+    return code
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Pro-FilmCraft Director v9.5 — Unified Cross-Industry Scene-Graph Compiler"
+        description="Pro-FilmCraft Director v10.0.0 — Unified Cross-Industry Scene-Graph Compiler"
     )
     parser.add_argument("--input", type=Path, help="Input A-roll video file or directory of clips.")
     parser.add_argument("--out-dir", type=Path, help="Output directory for scene_graph.v9.json, MP4, .fcproj, and QA sheet.")
@@ -5297,7 +5319,9 @@ def main(argv: list[str] | None = None) -> int:
         export_fcproj=bool(args.export_fcproj),
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res.get("ok") else 1
+    if not res.get("ok"):
+        return 1
+    return gate_track_a(res, args)
 
 
 if __name__ == "__main__":

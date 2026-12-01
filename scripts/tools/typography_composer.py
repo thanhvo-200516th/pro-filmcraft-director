@@ -657,6 +657,67 @@ def _resolve_color_world(world_id: str | None = None, video_seed: int = 0) -> tu
     )
 
 
+def _rules_ledger() -> Any:
+    """rules_ledger (lazy, same folder): every rule violation is reported through the ledger (M2)."""
+    if str(Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import rules_ledger as mod
+    return mod
+
+
+def _explicit_polarity(bd: dict[str, Any]) -> str | None:
+    """A beat's own polarity (`polarity` / `bg_polarity` "light" | "dark", or a boolean `is_light_bg`); None when it has none.
+    Any other polarity value is a ValueError (no silent coercion to dark)."""
+    raw = bd.get("polarity") if bd.get("polarity") is not None else bd.get("bg_polarity")
+    if raw is not None:
+        pol = str(raw).strip().lower()
+        if pol not in ("light", "dark"):
+            raise ValueError(f"beat polarity {raw!r} must be 'light' or 'dark'")
+        return pol
+    if isinstance(bd.get("is_light_bg"), bool):
+        return "light" if bd["is_light_bg"] else "dark"
+    return None
+
+
+def _resolve_beat_polarities(beats: Sequence[dict[str, Any]]) -> list[str]:
+    """v10.0.2 R2b: the polarity of every beat; RuleViolation (R2b.polarity_derived) listing each beat that has none. There is no
+    default: beats_from_words (--scenes) or plan_dviet_kinetic_beat_schedule(scenes=...) derive it from scenes.json."""
+    rl = _rules_ledger()
+    out: list[str] = []
+    findings = []
+    for idx, bd in enumerate(beats):
+        pol = _explicit_polarity(bd)
+        if pol is None:
+            findings.append(rl.report("R2b.polarity_derived", False, f"beat {idx} ({str(bd.get('text') or bd.get('main_text') or '')[:40]!r}) "
+                                      "has no polarity: pass scenes= (or beats_from_words --scenes) so it is derived from its scene"))
+        out.append(pol or "")
+    rl.raise_if_error(findings)
+    return out
+
+
+def _derive_polarities_from_scenes(beats: Sequence[dict[str, Any]], scenes: Any) -> list[dict[str, Any]]:
+    """v10.0.2 R2b: new beats whose `polarity` = text_layout.polarity_for(their scene); a beat whose own polarity disagrees with
+    its scene is a RuleViolation. Beats without a time (`at` / `start_s`) or outside every scene keep their own value."""
+    import text_layout as tl  # same folder (sys.path set by _rules_ledger)
+
+    rl = _rules_ledger()
+    rows = tl.scene_rows(_json_arg(scenes))
+    findings, out = [], []
+    for idx, bd in enumerate(beats):
+        t = bd.get("at") if bd.get("at") is not None else bd.get("start_s")
+        sc = tl.scene_at(rows, float(t)) if t is not None else None
+        if sc is None:
+            out.append(bd)
+            continue
+        derived, own = tl.scene_polarity(sc), _explicit_polarity(bd)
+        if own is not None and own != derived:
+            findings.append(rl.report("R2b.polarity_derived", False, f"beat {idx} at {float(t):.2f} s says polarity {own!r} but scene "
+                                      f"{sc.get('id')!r} (mode {sc.get('mode')}) derives {derived!r}", t=float(t), scene=str(sc.get("id"))))
+        out.append({**bd, "polarity": derived})
+    rl.raise_if_error(findings)
+    return out
+
+
 def plan_color_world_for_video(
     beats: Sequence[dict[str, Any] | str],
     world_id: str | None = None,
@@ -736,9 +797,9 @@ def plan_color_world_for_video(
     total_sup_words = 0
     neutral_sup_words = 0
 
+    polarities = _resolve_beat_polarities(norm_beats)
     for idx, bd in enumerate(norm_beats):
-        pol_raw = str(bd.get("polarity") or bd.get("bg_polarity") or ("light" if bd.get("is_light_bg") else "dark")).strip().lower()
-        polarity = "light" if pol_raw == "light" else "dark"
+        polarity = polarities[idx]
         bg_hex = world["light_bg"] if polarity == "light" else world["dark_bg"]
         neutral_text_hex = world["text_on_light"] if polarity == "light" else world["text_on_dark"]
         prim_for_pol = world["primary_dark_ink"] if polarity == "light" else world["primary_hex"]
@@ -6832,6 +6893,8 @@ def plan_dviet_kinetic_beat_schedule(
     if face_zone is not None and cz_source is None:
         cz_hair, cz_chin, cz_source = face_zone["hair_top_y"], face_zone["chin_y"], "workspace_context"
     scene_spans = _scene_spans(scenes) if scenes is not None else []
+    if scenes is not None:  # v10.0.2 R2b: polarity from the scene each beat lands in (no default)
+        norm_beats = _derive_polarities_from_scenes(norm_beats, scenes)
     face_aware = face_zone is not None or bool(scene_spans)
     chest_usable_with_face = bool(face_zone and face_zone["chest_rail_usable"])
     dropped_all: list[dict[str, Any]] = []
@@ -7073,7 +7136,7 @@ def plan_dviet_kinetic_beat_schedule(
                     swap_words_aligned.append({"word": cand_txt, "at_s": cand_at, "abs_onset_s": cand_abs})
 
         # Chromatic resolution (`semantic_4act_jewel` vs `color_world_polarity`)
-        polarity = str(bd.get("polarity") or cw_plan["beats"][idx]["polarity"] or "dark").strip().lower()
+        polarity = cw_plan["beats"][idx]["polarity"]  # v10.0.2 R2b: resolved (or raised) by plan_color_world_for_video
         is_pain_beat = bool(bd.get("is_pain") is True or tpl_id == "kt09_strike_myth_laser_2phase" or cw_plan["beats"][idx]["accent_role"] == "pain")
         if pol_mode == "semantic_4act_jewel":
             prog = idx / float(max(1, n - 1)) if n > 1 else 0.0
@@ -7620,6 +7683,7 @@ def _run_self_tests_v71() -> int:
         {"main_text": "mẫu câu prompt", "badge_text": "PROMPT", "role": "tech"},
         {"main_text": "bình luận", "accent_text": "prompt", "role": "cta"},
     ]
+    raw_test_beats = [{**b, "polarity": "dark"} for b in raw_test_beats]  # v10.0.2 R2b: no default polarity
 
     plan = plan_dviet_kinetic_beat_schedule(
         raw_test_beats,
@@ -7768,7 +7832,7 @@ def _run_self_tests() -> int:
 
 def _cli(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Universal Studio Director v7.9.0 — Syllable-Locked @__dviet Kinetic Beat Planner, Dual-Rail Cranial Lock & 4-Act Jewel Toolkit"
+        description="Universal Studio Director v10.0.0 — Syllable-Locked @__dviet Kinetic Beat Planner, Dual-Rail Cranial Lock & 4-Act Jewel Toolkit"
     )
     ap.add_argument("--list", dest="flag_list", action="store_true", help="Print JSON catalog of all v7.1 kinetic templates, palettes, presets, and camera/J-cut modes")
     ap.add_argument("--self-test", action="store_true", help="Run built-in v7.0 + v7.1 typography physics & Cranial Lock self-tests")

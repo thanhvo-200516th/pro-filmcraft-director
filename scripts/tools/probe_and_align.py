@@ -71,6 +71,11 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
+_TOOLS_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+import rules_ledger  # noqa: E402  (v10.0.2: R11b.source_spec findings)
+
 VERSION = "10.0.0"
 SKILL_ROOT = Path(__file__).resolve().parents[2]
 HAAR_CASCADE_XML = SKILL_ROOT / "data" / "haarcascade_frontalface_default.xml"
@@ -4647,7 +4652,7 @@ def _abort_run(code: int) -> None:
             try:
                 os.kill(pid, signal.SIGKILL)
             except OSError:
-                pass
+                continue  # the child already exited
     os._exit(code)
 
 
@@ -4655,8 +4660,9 @@ def release_lock(lock: Path) -> None:
     try:
         if int(json.loads(lock.read_text(encoding="utf-8")).get("pid", -1)) == os.getpid():
             lock.unlink(missing_ok=True)
-    except (OSError, ValueError, json.JSONDecodeError):
-        pass
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"probe_and_align: lock {lock} not released ({type(exc).__name__}: {exc}); remove it or rerun with --force",
+              file=sys.stderr)
 
 
 def resolve_whisper_threads(requested: int | None = None, load: float | None = None, cpus: int | None = None) -> int:
@@ -4735,18 +4741,28 @@ def detect_visual_cuts(media_path: Path, threshold: float = VISUAL_SCENE_THRESHO
     }
 
 
-# v7.9.3: Look S (the default look) is drawn at 1080x1920 and mastered at 60 fps; flag a smaller / slower source at probe time
-LOOK_S_MIN_SHORT_SIDE = 1080
-LOOK_S_MIN_FPS = 60.0
-_FPS_TOL = 0.1  # 59.94 counts as 60
+# v7.9.3: Look S (the default look) is drawn at 1080x1920 and mastered at 60 fps.
+# v10.0.2 R11b.source_spec: the A-roll and every B-roll need a short side >= 1080 px (after rotation) and >= 59.94 fps; a
+# below-spec source makes probe_and_align exit 2 (no waiver until the user decides otherwise, SPEC Q2).
+SOURCE_MIN_SHORT_SIDE = 1080
+SOURCE_MIN_FPS = 59.94
+LOOK_S_MIN_SHORT_SIDE = SOURCE_MIN_SHORT_SIDE
+LOOK_S_MIN_FPS = SOURCE_MIN_FPS
+_FPS_TOL = 1e-3  # 60000/1001 = 59.9401 passes
+# A rendered plate (web_plate_builder: ProRes 4444 / qtrle .mov) is never a source, but ONLY a .mov inside a `plates` directory with
+# exactly the plate codec + pix_fmt is exempt: any other alpha pix_fmt (yuva420p, rgba, ...), any other path or codec is a source.
+_PLATE_DIR = "plates"
+_PLATE_CODECS = ("prores", "qtrle")
+_PLATE_PIX_FMTS = ("yuva444p10le", "yuva444p12le", "argb")
 
 
 def look_s_source_check(width: int | None, height: int | None, fps: float | None) -> dict[str, Any]:
-    """Early Look S source check: short side < 1080 (below 1080p) or fps < 60 -> warnings with the remedy (warn only, never fail)."""
+    """Look S source check: short side < 1080 (below 1080p) or fps < 59.94 -> `ok` False plus the remedy text (R11b turns a
+    not-ok source into exit 2 via source_spec_findings)."""
     w, h, f = int(width or 0), int(height or 0), float(fps or 0.0)
     short = min(w, h)
-    low_res = 0 < short < LOOK_S_MIN_SHORT_SIDE
-    low_fps = 0.0 < f and f + _FPS_TOL < LOOK_S_MIN_FPS
+    low_res = short < LOOK_S_MIN_SHORT_SIDE
+    low_fps = f + _FPS_TOL < LOOK_S_MIN_FPS
     warns = []
     if low_res:
         warns.append(f"Look S source is {w}x{h} (below 1080p): the 1080x1920 master upscales it and looks softer; re-export the "
@@ -4756,6 +4772,34 @@ def look_s_source_check(width: int | None, height: int | None, fps: float | None
                      "(or frame-interpolate) if motion must be smooth")
     return {"width": w, "height": h, "fps": f, "min_short_side": LOOK_S_MIN_SHORT_SIDE, "min_fps": LOOK_S_MIN_FPS,
             "low_res": low_res, "low_fps": low_fps, "ok": not (low_res or low_fps), "warnings": warns}
+
+
+def source_spec_findings(label: str, width: int | None, height: int | None, fps: float | None) -> list:
+    """R11b.source_spec findings (error) for one video source; unknown size / fps fail closed."""
+    chk = look_s_source_check(width, height, fps)
+    f = rules_ledger.report("R11b.source_spec", bool(chk["ok"]),
+                            f"{label}: {chk['width']}x{chk['height']} @ {chk['fps']:g} fps is below the source spec (short side >= "
+                            f"{SOURCE_MIN_SHORT_SIDE} px, >= {SOURCE_MIN_FPS} fps): " + "; ".join(chk["warnings"]))
+    return [f] if f is not None else []
+
+
+def _is_rendered_plate(key: str, info: dict[str, Any]) -> bool:
+    p = Path(key)
+    return (p.suffix.lower() == ".mov" and _PLATE_DIR in (d.lower() for d in p.parts[:-1])
+            and str(info.get("video_codec") or "").lower() in _PLATE_CODECS
+            and str(info.get("pix_fmt") or "").lower() in _PLATE_PIX_FMTS)
+
+
+def _is_source_video(key: str, info: dict[str, Any]) -> bool:
+    return bool(info.get("has_video")) and Path(key).suffix.lower() in VIDEO_EXTS and not _is_rendered_plate(key, info)
+
+
+def raise_on_source_spec(probed: dict[str, dict[str, Any]]) -> None:
+    """R11b: ProbeMediaError (exit 2) listing every below-spec video source of `probed` (key -> probe_single_media info)."""
+    bad = [f for key, info in probed.items() if _is_source_video(key, info)
+           for f in source_spec_findings(key, info.get("w"), info.get("h"), info.get("fps_num"))]
+    if bad:
+        raise ProbeMediaError("R11b.source_spec: " + " | ".join(f.detail for f in bad))
 
 
 def loudness_audit_warnings(lufs: float | None, true_peak: float | None) -> list[str]:
@@ -5174,6 +5218,8 @@ def probe_and_align(
         early_probe_path = out_dir / "media_probe.json"
         early_probe_path.write_text(json.dumps({key: pinfo}, ensure_ascii=False, indent=2), encoding="utf-8")
         artifacts["media_probe"] = str(early_probe_path)
+        if has_video:
+            raise_on_source_spec({key: pinfo})
         _progress(f"media_probe.json written ({key}: {duration_sec:.2f}s, audio={has_audio}, video={has_video})")
 
         audio_telemetry: dict[str, Any] = {
@@ -5501,6 +5547,7 @@ def probe_and_align(
     early_probe = out_dir / "media_probe.json"
     early_probe.write_text(json.dumps(probed, ensure_ascii=False, indent=2), encoding="utf-8")
     artifacts["media_probe"] = str(early_probe)
+    raise_on_source_spec(probed)
     _progress(f"media_probe.json written ({len(probed)} file(s))")
 
     # Audit `.fcproj` if present (now with exact ffprobe durations for EOF overrun detection!)
@@ -6153,7 +6200,7 @@ def run_v6_self_tests() -> int:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="probe_and_align.py",
-        description="Universal Stateless Ingest, Probe, Audit, Alignment, 10x8 Industry Routing & Safe-Zone Engine v7.9.0.",
+        description="Universal Stateless Ingest, Probe, Audit, Alignment, 10x8 Industry Routing & Safe-Zone Engine v10.0.0.",
     )
     parser.add_argument(
         "--input",

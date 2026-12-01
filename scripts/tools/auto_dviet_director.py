@@ -59,7 +59,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-VERSION = "8.1.0"
+VERSION = "10.0.0"
 SKILL_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
 TOOLS_DIR = SCRIPTS_DIR / "tools"
@@ -153,8 +153,8 @@ def hex_to_bgr(hex_str: str, default: tuple[int, int, int] = (234, 244, 238)) ->
             g = int(s[2:4], 16)
             b = int(s[4:6], 16)
             return (b, g, r)
-        except ValueError:
-            pass
+        except ValueError:   # not a hex colour: the default (same result as before, no bare `pass`)
+            return default
     return default
 
 
@@ -2919,6 +2919,11 @@ def run_autonomous_dviet_director(
             "voice_sync_r": last_s4_res["mix_report"]["voice_sync"]["pearson_r"],
         },
         "master_mp4": str(master_mp4),
+        "out_dir": str(out_p),
+        "audio_master_wav": str(last_s4_res["master_wav"]),
+        "aroll_mp4": str(roughcut_aroll_mp4),
+        "input_mp4": str(in_p) if in_p.is_file() else None,
+        "canvas": {"width": gear.width, "height": gear.height, "fps": gear.fps},
         "fcproj_path": str(fcproj_out) if export_fcproj else None,
         "director_plan_json": str(plan_path),
         "contact_sheet_16frames_jpg": str(contact_sheet_jpg),
@@ -2979,7 +2984,7 @@ def _run_self_test() -> int:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Pro FilmCraft Director v8.1 — 1-Command Autonomous @__dviet & Podcast Amber Orbit Video Editor"
+        description="Pro FilmCraft Director v10.0.0 — 1-Command Autonomous @__dviet & Podcast Amber Orbit Video Editor"
     )
     parser.add_argument("--input", type=Path, help="Input raw video (.mp4/.mov), multi-clip directory, or .fcproj seed")
     parser.add_argument("--out-dir", type=Path, help="Output directory for Master MP4, .fcproj, plan, and discriminator logs")
@@ -3044,10 +3049,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         voice_wav=args.voice_wav,
         output_mp4=args.output_mp4,
     )
+    # v10.0.2 M4: a master is deliverable only when master_gate --track A accepts it (provenance written first)
+    import master_gate  # noqa: PLC0415
+    import rules_ledger  # noqa: PLC0415
+
+    master = Path(summary["master_mp4"])
+    cv = summary["canvas"]
+    gate_doc, gate_rc = master_gate.finalize_track_a(
+        master, Path(summary["out_dir"]), tool="auto_dviet_director.py", spec=Path(summary["director_plan_json"]),
+        mix_wav=Path(summary["audio_master_wav"]), aroll=Path(summary["aroll_mp4"]),
+        input_path=Path(summary["input_mp4"]) if summary.get("input_mp4") else None, gear=args.gear, width=cv["width"],
+        height=cv["height"], fps=cv["fps"], waivers=rules_ledger.collect_waivers("auto_dviet_director.py", args),
+        fcproj=summary.get("fcproj_path"))
+    print(f"[auto_dviet_director] master_gate --track A: {gate_doc['verdict']} (exit {gate_rc})"
+          + ("" if gate_rc == 0 else ": the master is NOT deliverable"), file=sys.stderr)
     print(
         json.dumps(
             {
-                "ok": True,
+                "ok": gate_rc == 0,
+                "master_gate": {"verdict": gate_doc["verdict"], "exit": gate_rc},
                 "slug": summary["slug"],
                 "master_mp4": summary["master_mp4"],
                 "fcproj_path": summary["fcproj_path"],
@@ -3061,7 +3081,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             indent=2,
         )
     )
-    return 0
+    return gate_rc
 
 
 if __name__ == "__main__":

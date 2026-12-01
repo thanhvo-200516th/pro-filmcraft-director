@@ -1,0 +1,17 @@
+{
+  "_doc": "R7b exceptions owned by the meta group (scripts/tools/sync_version.py): (path, symbol, value) literals that may differ from SKILL metadata.version. A pin holds only while the literal equals `value`; every entry needs a reason. The ledger's version_historical list works the same way.",
+  "pins": [
+    {
+      "path": "scripts/tools/look_s_render.py",
+      "symbol": "epilog",
+      "value": "10.0.2",
+      "reason": "epilog written for the 10.0.2 release while metadata.version is still 10.0.0 (SPEC Phase 4 bump); equals metadata.version after `sync_version.py --write --version 10.0.2`, so the pin can then be deleted"
+    },
+    {
+      "path": "scripts/web_cinema_plate_engine.mjs",
+      "symbol": "header",
+      "value": "7.9.1",
+      "reason": "title banner of the Chrome plate engine file, owned by the plate group: bump it to metadata.version and delete this pin"
+    }
+  ]
+}

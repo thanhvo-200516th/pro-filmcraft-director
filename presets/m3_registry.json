@@ -1,0 +1,289 @@
+{
+ "_doc": "M3 review registry (scripts/tools/meta_checks.py). bool_flags: plain argparse switches (store_true / store_false) that are reviewed as NOT escaping a ledger rule; escape-shaped flags (--no-*, --allow-*, --skip-*, --force*, --raw*, --quick, --fast, --bypass*, --ignore*, --disable*, ...) must be in presets/rules_ledger.json flags instead. A new switch fails the M3 test until it is classified here or in the ledger. env: every environment variable the scripts read (python, mjs, shell PFD_*) with its kind and why it cannot waive a rule; a rule-switch-shaped name can never be registered.",
+ "bool_flags": {
+  "assets_3d_icon_library.py": [
+   "--self-test"
+  ],
+  "audio_levels.py": [
+   "--bgm-chain"
+  ],
+  "audit_sfx.py": [
+   "--measure"
+  ],
+  "auto_dviet_director.py": [
+   "--export-fcproj",
+   "--self-test"
+  ],
+  "auto_roughcut_vi.py": [
+   "--self-test"
+  ],
+  "cinema_widgets_v8.py": [
+   "--list-templates"
+  ],
+  "compile_and_verify.py": [
+   "--open-app",
+   "--self-test",
+   "--strict-rules"
+  ],
+  "composable_primitives_engine.py": [
+   "--list-packs",
+   "--self-test"
+  ],
+  "dviet_7706_typography_choreography.py": [
+   "--self-test"
+  ],
+  "dviet_motion_canvas_engine.py": [
+   "--list"
+  ],
+  "dviet_smooth_camera_engine.py": [
+   "--self-test"
+  ],
+  "dviet_state_machine_planner.py": [
+   "--self-test"
+  ],
+  "edit_rules.py": [
+   "--json",
+   "--lane-b-plates"
+  ],
+  "env_status.py": [
+   "--json",
+   "--strict"
+  ],
+  "fast_studio_compositor.py": [
+   "--draft",
+   "--list-options",
+   "--master"
+  ],
+  "font_manifest.py": [
+   "--json"
+  ],
+  "font_vietnamese_guard.py": [
+   "--discover",
+   "--self-test"
+  ],
+  "kinetic_motion_v95.py": [
+   "--self-test"
+  ],
+  "lane_d_sandbox_runner.py": [
+   "--opaque-canvas",
+   "--self-test"
+  ],
+  "look_s_render.py": [
+   "--clean-wall",
+   "--draft",
+   "--dry-run",
+   "--master"
+  ],
+  "luxury_typo_3d_shaders.py": [
+   "--self-test",
+   "--with-perched-icon"
+  ],
+  "motion_gate.py": [
+   "--flash"
+  ],
+  "pfd_recipe.py": [
+   "--check",
+   "--print",
+   "--write"
+  ],
+  "probe_and_align.py": [
+   "--backup",
+   "--music-only",
+   "--self-test"
+  ],
+  "rules_ledger.py": [
+   "--check",
+   "--ids"
+  ],
+  "scene_graph_compiler.py": [
+   "--self-test"
+  ],
+  "silence_cut.py": [
+   "--protect-short-words"
+  ],
+  "skill_structure.py": [
+   "--check",
+   "--structure-only"
+  ],
+  "spec_lint.py": [
+   "--json"
+  ],
+  "studio_audio_sfx_engine.py": [
+   "--ensure-sfx-pack",
+   "--self-test"
+  ],
+  "subject_motion_tracker.py": [
+   "--self-test"
+  ],
+  "sync_version.py": [
+   "--check",
+   "--write"
+  ],
+  "typography_composer.py": [
+   "--list",
+   "--self-test",
+   "--self-test-v71"
+  ],
+  "v8_compositor_fx.py": [
+   "--dry-run",
+   "--self-test"
+  ],
+  "vietanh_35_typography_engine.py": [
+   "--self-test"
+  ],
+  "visual_blocks.py": [
+   "--list"
+  ],
+  "web_plate_builder.py": [
+   "--demo",
+   "--list",
+   "--self-test"
+  ]
+ },
+ "env": {
+  "CHROME_BIN": {
+   "kind": "binary",
+   "reason": "Chrome executable path"
+  },
+  "CRAFT_BIN_DIR": {
+   "kind": "path",
+   "reason": "FilmCraft binary directory"
+  },
+  "CRAFT_DISPLAY": {
+   "kind": "display",
+   "reason": "X display used to drive FilmCraft"
+  },
+  "CRAFT_HANDOFF_TOOLS_DIR": {
+   "kind": "path",
+   "reason": "FilmCraft craft-handoff tools folder"
+  },
+  "CRAFT_START_WAIT_S": {
+   "kind": "tuning",
+   "reason": "seconds to wait for FilmCraft to start"
+  },
+  "CRAFT_X_SERVER": {
+   "kind": "display",
+   "reason": "X server used to drive FilmCraft"
+  },
+  "FFMPEG_BIN": {
+   "kind": "binary",
+   "reason": "ffmpeg executable path"
+  },
+  "FFPROBE_BIN": {
+   "kind": "binary",
+   "reason": "ffprobe executable path"
+  },
+  "FILMCRAFT_VENV_PYTHON": {
+   "kind": "binary",
+   "reason": "python interpreter for the skill venv"
+  },
+  "HF_HOME": {
+   "kind": "path",
+   "reason": "Hugging Face cache dir (model location probe)"
+  },
+  "HF_HUB_CACHE": {
+   "kind": "path",
+   "reason": "Hugging Face hub cache dir (model location probe)"
+  },
+  "HOME": {
+   "kind": "path",
+   "reason": "user home dir used to build default venv / cache locations in run_director.sh"
+  },
+  "NODE_BIN": {
+   "kind": "binary",
+   "reason": "node executable path"
+  },
+  "OPA_VIDEO_STUDIO_DIR": {
+   "kind": "path",
+   "reason": "legacy alias of PFD_OVS_DIR: opa-video-studio root"
+  },
+  "PATH": {
+   "kind": "path",
+   "reason": "executable search path (Chrome lookup)"
+  },
+  "PFD_CACHE_DIR": {
+   "kind": "path",
+   "reason": "cache directory; measurement results are keyed by content, not skipped"
+  },
+  "PFD_CHROME_WORKERS": {
+   "kind": "tuning",
+   "reason": "Chrome plate renderer parallelism"
+  },
+  "PFD_DECODE_TIMEOUT_S": {
+   "kind": "tuning",
+   "reason": "decode timeout in seconds"
+  },
+  "PFD_ENGINE_TIMEOUT_S": {
+   "kind": "tuning",
+   "reason": "Chrome engine timeout in seconds"
+  },
+  "PFD_FONT_DIR": {
+   "kind": "path",
+   "reason": "font directory; missing required families still fail R8a"
+  },
+  "PFD_GLOW_SCALE": {
+   "kind": "tuning",
+   "reason": "glow strength multiplier of web plates; contrast / legibility rules measure the rendered result"
+  },
+  "PFD_LOOK_S_POPOUT": {
+   "kind": "visual_ab",
+   "reason": "A/B switch for the Look S pop-out look (default off); changes the picture, not any rule threshold"
+  },
+  "PFD_MATTE_MODEL": {
+   "kind": "path",
+   "reason": "matte model file; R10a measures the matte it produces"
+  },
+  "PFD_OVS_DIR": {
+   "kind": "path",
+   "reason": "vendored ovs_core directory"
+  },
+  "PFD_PROBE_TIMEOUT_S": {
+   "kind": "tuning",
+   "reason": "ffprobe timeout in seconds"
+  },
+  "PFD_RVM_CHECKPOINT": {
+   "kind": "path",
+   "reason": "RVM checkpoint file"
+  },
+  "PFD_RVM_DIR": {
+   "kind": "path",
+   "reason": "RVM model directory"
+  },
+  "PFD_RVM_MODEL": {
+   "kind": "path",
+   "reason": "RVM ONNX model file (kept outside the repo); R10a measures the matte it produces"
+  },
+  "PFD_RVM_PYTHON": {
+   "kind": "binary",
+   "reason": "python interpreter for RVM"
+  },
+  "PFD_VENV": {
+   "kind": "path",
+   "reason": "skill venv directory"
+  },
+  "PFD_VENV_PYTHON": {
+   "kind": "binary",
+   "reason": "python interpreter of the skill venv"
+  },
+  "PFD_WHISPER_THREADS": {
+   "kind": "tuning",
+   "reason": "whisper thread count"
+  },
+  "PRO_FILMCRAFT_POLICY_PRIORS": {
+   "kind": "path",
+   "reason": "policy priors file location"
+  },
+  "PRO_FILMCRAFT_SFX_CACHE": {
+   "kind": "path",
+   "reason": "SFX pack cache directory"
+  },
+  "TRANSCRIPT_MS_JSON": {
+   "kind": "path",
+   "reason": "transcript JSON input path for the typography self-test"
+  },
+  "U2NETP_ONNX_PATH": {
+   "kind": "path",
+   "reason": "u2netp matte model file"
+  }
+ }
+}

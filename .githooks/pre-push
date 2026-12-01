@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# pro-filmcraft-director pre-push hook (rule M7): a push runs the fast suite through the one runner; any failure blocks it.
+# Installed by install.sh (git config core.hooksPath .githooks).
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+PY="${FILMCRAFT_VENV_PYTHON:-$HOME/.venvs/video-skills/bin/python3}"
+if [ ! -x "$PY" ]; then
+  PY="$(command -v python3)"
+fi
+# breach 4: the interpreter must be a real Python that imports numpy and cv2 (FILMCRAFT_VENV_PYTHON=/bin/true must not skip the tests)
+if [ "$("$PY" -c 'import numpy, cv2; print("pfd-python-ok")' 2>/dev/null)" != "pfd-python-ok" ]; then
+  echo "pre-push: $PY cannot import numpy and cv2; set FILMCRAFT_VENV_PYTHON to the video-skills venv python" >&2
+  exit 1
+fi
+exec "$PY" "$ROOT/tests/run_all.py" --fast </dev/null

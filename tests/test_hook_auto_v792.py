@@ -8,12 +8,13 @@ Tests for the v7.9.2 hook automation of look_s_render.py (synthetic media only, 
      scene and an explicit `cam` get no auto motion
   02 `fast_studio_compositor.product_bbox_from_frame`: a bright bottle-shaped blob is boxed by the u2netp saliency matte and by the
      luminance / edge fallback; a blank frame has no product in the fallback
-  03 `place_product_safe`: a hook overlay whose text box overlaps the product moves to the nearest clear band (no overlap with the
-     product or the PiP, inside the 50..1030 x 140..1760 safe zone); other overlays are untouched, the input is not mutated, an
-     impossible case is reported and left in place
+  03 v10.0.2 R1d `text_layout.place_text_safe` with look_s_render's layers: a hook overlay whose text box overlaps the product
+     moves to the nearest legal slot (no overlap with the product or the PiP, inside the 50..1030 x 140..1760 safe zone); other
+     overlays are untouched, the input is not mutated, an impossible case raises InputError naming the overlay
   04 CLI: --no-hook-motion / --no-product-safe-text switch both off; the dry-run summary carries `product_bbox` and the moved
      overlays; a --draft render of a static hook passes the motion gate with the default and fails it with --no-hook-motion
-  05 stage fallback: a full-height product leaves the hook text unresolved (--no-stage-fallback); by default the scene falls back to
+  05 stage fallback: a full-height product leaves the hook text without a slot (--no-stage-fallback: exit 2, R1d); by default the
+     scene falls back to
      the product stage (s 0.72), the product box is re-detected on the staged frame and the text clears it; the render passes the gate
   06 a staged hook predicted under the 2.0 floor gets snap-punch zoom steps (>= 4 %, one per 0.6-1.0 s, push * punch <= +25 %):
      prediction and render reach >= 2.0, the flash gate holds, the product stays in frame and the text clear
@@ -157,33 +158,37 @@ def test_02_product_bbox_from_frame() -> None:
 
 
 # ---------------------------------------------------------------------------------------------- (3) overlay placement
-def test_03_place_product_safe() -> None:
+def test_03_place_text_safe() -> None:
     import look_s_render as lsr
+    import text_layout as tl
+    from gate_api import InputError
 
     ink = (406, 108, 673, 321)                 # kt plate glyph box (plate px)
     base = {"src": "a.mov", "at": 0.1, "dur": 0.7, "cx": 540.0, "orig_w": 1080, "orig_h": 440, "scale": 1.0}
     ov_hit, ov_clear, ov_late = {**base, "cy": 900.0}, {**base, "cy": 300.0}, {**base, "at": 5.0, "cy": 900.0}
     prod = (300, 500, 780, 1500)
-    pip = lsr.PIP_RECTS["br"]
-    hooks = [{"id": "H", "t0": 0.0, "t1": 3.48, "product_bbox": prod, "obstacles": [prod, pip]}]
+    scenes = [{"id": "H", "mode": "H", "t0": 0.0, "t1": 3.48, "pip": "br"}, {"id": "A", "mode": "A2", "t0": 3.48, "t1": 6.0, "pip": "bl"}]
+    layers = lambda sc: lsr._text_layers(sc, {"H": prod})   # noqa: E731
     src = [ov_hit, ov_clear, ov_late]
     snap = json.dumps(src, sort_keys=True)
-    new, moved, unresolved = lsr.place_product_safe(src, hooks, ink_boxes=[ink, ink, ink])
+    new, moved = tl.place_text_safe(src, scenes, layers, {"a.mov": ink})
     assert json.dumps(src, sort_keys=True) == snap, "input overlays must not be mutated"
-    assert len(moved) == 1 and moved[0]["index"] == 0 and not unresolved, (moved, unresolved)
+    assert len(moved) == 1 and moved[0]["at"] == 0.1 and "PRODUCT" in moved[0]["layer"], moved
     assert new[1] == ov_clear and new[2] == ov_late, new
-    box = lsr._overlay_box(new[0], ink)
+    box = tl.overlay_frame_box(new[0], ink)
+    pip = layers(scenes[0])["PIP"]
     assert _overlap(box, prod) == 0 and _overlap(box, pip) == 0, (box, prod)
     assert SAFE[0] <= box[0] and box[2] <= SAFE[2] and SAFE[1] <= box[1] and box[3] <= SAFE[3], box
     assert new[0]["cy"] < 900 and box[3] <= prod[1], ("nearest clear band is above the product", box)
-    assert moved[0]["from_cy"] == 900.0 and moved[0]["to_cy"] == new[0]["cy"], moved
 
     full = (256, 99, 822, 1653)                # the e2e bottle: no band of 213 px above or below it inside the safe zone
-    hooks2 = [{"id": "H", "t0": 0.0, "t1": 3.48, "product_bbox": full, "obstacles": [full, pip]}]
-    new2, moved2, unresolved2 = lsr.place_product_safe([ov_clear], hooks2, ink_boxes=[ink])
-    assert not moved2 and len(unresolved2) == 1 and unresolved2[0]["overlap_px2"] > 0, (moved2, unresolved2)
-    assert new2[0] == ov_clear, "an overlay that cannot be cleared stays where it is"
-    print(f"[PASS] 03 place_product_safe: cy 900 -> {new[0]['cy']} (box {box}), clear / late overlays untouched, impossible case reported")
+    try:
+        tl.place_text_safe([ov_clear], scenes, lambda sc: lsr._text_layers(sc, {"H": full}), {"a.mov": ink})
+        raise AssertionError("no legal slot must raise InputError (R1d: no silent keep)")
+    except InputError as exc:
+        assert "a.mov" in str(exc), exc
+    print(f"[PASS] 03 place_text_safe (R1d): cy 900 -> {new[0]['cy']} (box {box}), clear / late overlays untouched, impossible case "
+          "-> InputError naming the overlay")
 
 
 # ---------------------------------------------------------------------------------------------- (4) CLI + render
@@ -246,7 +251,7 @@ def test_04_cli_flags_and_render() -> None:
         sc0 = ha["scenes"][0]
         assert sc0["id"] == "H1" and sc0["static"] and sc0["motion"] and sc0["motion"]["zmax"] <= 0.25 + 1e-9, sc0
         assert doc["product_bbox"] and _iou(doc["product_bbox"], BOTTLE) > 0.3, doc["product_bbox"]
-        assert len(ha["moved_overlays"]) == 1 and ha["moved_overlays"][0]["to_cy"] < 1000, ha
+        assert len(ha["moved_overlays"]) == 1 and "PRODUCT" in ha["moved_overlays"][0]["layer"], ha   # R1d: nearest legal slot
         box = ha["moved_overlays"][0]["box_after"]
         assert _overlap(box, doc["product_bbox"]) == 0 and SAFE[1] <= box[1] and box[3] <= SAFE[3], (box, doc["product_bbox"])
 
@@ -289,6 +294,16 @@ def _full_height_clip(d: Path, grain_std: float = 10.0, drops: int = 90) -> Path
     return clip
 
 
+def _wide_plate(d: Path) -> str:
+    """A 480 px wide glyph box (x 300..780): unlike plate.mov it fits beside neither side of the full-height product, so only the
+    product stage frees a band for it (v10.0.2 R1d place_text_safe also tries sideways slots)."""
+    plate = np.zeros((440, 1080, 4), np.uint8)
+    plate[108:322, 300:780] = (255, 255, 255, 255)
+    cv2.imwrite(str(d / "wide.png"), plate)
+    _ff("-loop", "1", "-i", str(d / "wide.png"), "-t", "0.5", "-r", "30", "-c:v", "qtrle", "-pix_fmt", "argb", str(d / "wide.mov"))
+    return "wide.mov"
+
+
 def test_05_stage_fallback() -> None:
     import motion_gate as mg
 
@@ -302,13 +317,15 @@ def test_05_stage_fallback() -> None:
         scs = json.loads((d / "scenes.json").read_text(encoding="utf-8"))
         scs["scenes"][0]["broll"] = "full.mp4"
         (d / "scenes.json").write_text(json.dumps(scs), encoding="utf-8")
-        (d / "overlays.json").write_text(json.dumps([{"src": "plate.mov", "at": 0.1, "dur": 0.5, "cx": 540.0, "cy": 354.0,
+        (d / "overlays.json").write_text(json.dumps([{"src": _wide_plate(d), "at": 0.1, "dur": 0.5, "cx": 540.0, "cy": 354.0,
                                                        "orig_w": 1080, "orig_h": 440, "scale": 1.0}]), encoding="utf-8")
         ovs = ["--overlays", str(d / "overlays.json")]
 
         rc, off, err = _run(*base, *ovs, "--work", str(d / "w0"), "--out", str(d / "m0.mp4"), "--dry-run", "--no-stage-fallback")
-        assert rc == 0 and off.get("ok"), (rc, off, err[-800:])
-        assert len(off["hook_auto"]["unresolved_overlays"]) == 1 and off["hook_auto"]["stage_fallback_scenes"] == [], off["hook_auto"]
+        assert rc == 2 and not off.get("ok") and "wide.mov" in off.get("error", ""), (rc, off, err[-800:])   # R1d: no silent keep
+        rc, off, err = _run(*base, *ovs, "--work", str(d / "w0"), "--out", str(d / "m0.mp4"), "--dry-run", "--no-stage-fallback",
+                            "--no-product-safe-text")
+        assert rc == 0 and off["hook_auto"]["stage_fallback_scenes"] == [], (rc, off.get("hook_auto"), err[-800:])
 
         rc, doc, err = _run(*base, *ovs, "--work", str(d / "w1"), "--out", str(d / "m1.mp4"))
         assert rc == 0 and doc.get("ok"), (rc, json.dumps(doc)[:1500], err[-1500:])
@@ -318,13 +335,13 @@ def test_05_stage_fallback() -> None:
         assert row["stage"] == 0.72 and row["product_bbox"][1] >= 560, row          # cap top of the stage ~ 613 (0.32 H)
         assert row["motion"] and row["motion"]["zmax"] <= 0.25 + 1e-9, row
         assert 0 <= row["product_bbox"][0] and row["product_bbox"][2] <= W, ("product left the frame", row)
-        ink_box = (406, 354 - 220 + 108, 674, 354 - 220 + 322)
+        ink_box = (300, 354 - 220 + 108, 780, 354 - 220 + 322)
         box = next((m["box_after"] for m in ha["moved_overlays"]), ink_box)
         assert _overlap(box, row["product_bbox"]) == 0, (box, row["product_bbox"])
         assert off["scenes"][0]["segment"] != doc["scenes"][0]["segment"], "the stage must be part of the segment cache key"
         gate = mg.check_motion(str(d / "m1.mp4"), mask_rects=[PIP_MASK], t0=0.0, t1=2.3, fps=30)
         assert gate["ok"] and gate["mean"] >= 2.0, gate
-    print(f"[PASS] 05 stage fallback: full-height product -> unresolved without it; with it the scene is staged (product top "
+    print(f"[PASS] 05 stage fallback: full-height product + wide text -> exit 2 without it; with it the scene is staged (product top "
           f"{row['product_bbox'][1]} px), 0 px overlap, masked diff {gate['mean']}")
 
 
@@ -340,7 +357,7 @@ def test_06_staged_hook_below_floor_gets_punches() -> None:
         scs = json.loads((d / "scenes.json").read_text(encoding="utf-8"))
         scs["scenes"][0]["broll"] = "full.mp4"
         (d / "scenes.json").write_text(json.dumps(scs), encoding="utf-8")
-        (d / "overlays.json").write_text(json.dumps([{"src": "plate.mov", "at": 0.1, "dur": 0.5, "cx": 540.0, "cy": 354.0,
+        (d / "overlays.json").write_text(json.dumps([{"src": _wide_plate(d), "at": 0.1, "dur": 0.5, "cx": 540.0, "cy": 354.0,
                                                        "orig_w": 1080, "orig_h": 440, "scale": 1.0}]), encoding="utf-8")
         ovs = ["--overlays", str(d / "overlays.json")]
 
@@ -357,7 +374,7 @@ def test_06_staged_hook_below_floor_gets_punches() -> None:
         assert all(0.0 < t < 2.4 for t in ts) and all(0.6 - 1e-9 <= b - a <= 1.0 + 1e-9 for a, b in zip(ts, ts[1:])), ts
         assert 0 <= row["product_bbox"][0] and row["product_bbox"][2] <= W, ("product left the frame", row)
         assert doc["hook_auto"]["unresolved_overlays"] == [], doc["hook_auto"]
-        ink_box = (406, 354 - 220 + 108, 674, 354 - 220 + 322)
+        ink_box = (300, 354 - 220 + 108, 780, 354 - 220 + 322)
         box = next((mv["box_after"] for mv in doc["hook_auto"]["moved_overlays"]), ink_box)
         assert _overlap(box, row["product_bbox"]) == 0, (box, row["product_bbox"])
         gate = mg.check_motion(str(d / "m1.mp4"), mask_rects=[PIP_MASK], t0=0.0, t1=2.3, fps=30)
@@ -375,7 +392,7 @@ if __name__ == "__main__":
     test_01_static_hook_broll_gets_motion()
     test_01b_measure_static_source()
     test_02_product_bbox_from_frame()
-    test_03_place_product_safe()
+    test_03_place_text_safe()
     test_04_cli_flags_and_render()
     test_05_stage_fallback()
     test_06_staged_hook_below_floor_gets_punches()

@@ -29,7 +29,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-VERSION = "8.1.0"
+VERSION = "10.0.0"
 
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm"}
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"}
@@ -119,18 +119,18 @@ def _probe_media(path: Path) -> dict[str, Any]:
     if fmt_dur is not None:
         try:
             fd = float(fmt_dur)
-            if math.isfinite(fd) and fd > 0:
-                cands.append(fd)
         except ValueError:
-            pass
+            fd = math.nan                      # unparsable duration: ignored below
+        if math.isfinite(fd) and fd > 0:
+            cands.append(fd)
     for st in streams:
         if st.get("codec_type") in ("video", "audio") and st.get("duration") is not None:
             try:
                 sd = float(st["duration"])
-                if math.isfinite(sd) and sd > 0:
-                    cands.append(sd)
             except ValueError:
-                pass
+                sd = math.nan                  # unparsable duration: ignored below
+            if math.isfinite(sd) and sd > 0:
+                cands.append(sd)
     dur = min(cands) if cands else 0.0
     return {
         "dur": dur,

@@ -57,6 +57,8 @@ CTX = {
 BEATS = [
     {"main_text": f"ý chính {i}", "accent_text": f"phần phụ {i}", "at": i * 2.4, "dur": 1.8} for i in range(9)
 ]
+# v10.0.2 R2b: a plan built without scenes= needs an explicit polarity on every beat (no silent dark default)
+DARK_BEATS = [dict(b, polarity="dark") for b in BEATS]
 
 
 def _overlaps_band(bbox) -> bool:
@@ -73,14 +75,14 @@ def test_01_face_zone_scaled_to_sequence() -> None:
 
 
 def test_02_planner_uses_real_face() -> None:
-    plan = tc.plan_dviet_kinetic_beat_schedule(BEATS, None, workspace_context=CTX)
+    plan = tc.plan_dviet_kinetic_beat_schedule(DARK_BEATS, None, workspace_context=CTX)
     st = plan["stats"]
     assert st["cranial_lock_status"] == "verified", st
     assert st["chest_rail_face_beats"] == 0, st
     for b in plan["beats"]:
         assert b["face_visible"] is True and b["rail"] != "chest_tactile_rail", b
         assert not _overlaps_band(b["ink_bbox_screen"]), (b["template"], b["ink_bbox_screen"])
-    old = tc.plan_dviet_kinetic_beat_schedule(BEATS, None)
+    old = tc.plan_dviet_kinetic_beat_schedule(DARK_BEATS, None)
     assert old["stats"]["cranial_lock_status"] == "assumed_default", old["stats"]
     assert any(b["rail"] == "chest_tactile_rail" for b in old["beats"]), "no context = old alternation kept"
     print("[PASS] 02 workspace_context: 0 chest beats with face, real band cleared; no context = assumed_default")
@@ -150,18 +152,18 @@ def test_06_dropped_text_detected_and_batch_refuses() -> None:
 
 
 def test_07_planner_reports_and_fails_on_drop() -> None:
-    plan = tc.plan_dviet_kinetic_beat_schedule(BEATS, None, workspace_context=CTX)
+    plan = tc.plan_dviet_kinetic_beat_schedule(DARK_BEATS, None, workspace_context=CTX)
     assert plan["stats"]["dropped_text"] == [], plan["stats"]["dropped_text"]
     real = wpb.kt_dropped_text
     wpb.kt_dropped_text = lambda tpl, props: [{"field": "accent_text", "text": props.get("accent_text", "")}] if props.get("accent_text") else []
     try:
         try:
-            tc.plan_dviet_kinetic_beat_schedule(BEATS[:2], None)
+            tc.plan_dviet_kinetic_beat_schedule(DARK_BEATS[:2], None)
         except ValueError as exc:
             assert "allow_drop_accent" in str(exc), exc
         else:
             raise AssertionError("planner must fail on a dropped accent_text")
-        ok = tc.plan_dviet_kinetic_beat_schedule([dict(b, allow_drop_accent=True) for b in BEATS[:2]], None)
+        ok = tc.plan_dviet_kinetic_beat_schedule([dict(b, allow_drop_accent=True) for b in DARK_BEATS[:2]], None)
         assert len(ok["stats"]["dropped_text"]) == 2 and ok["batch_jobs"][0]["dropped_text"], ok["stats"]["dropped_text"]
     finally:
         wpb.kt_dropped_text = real

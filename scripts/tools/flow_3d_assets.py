@@ -635,8 +635,8 @@ def lint_plan(plan: dict[str, Any], script_override: str | None = None) -> list[
                 script_parts.append(str(s.get("display_text") or ""))
             for s in src_data.get("slots", []):
                 script_parts.append(str(s.get("anchor_quote") or ""))
-        except (OSError, ValueError, KeyError):
-            pass
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"[WARN] source_path {src_path} không đọc được, bỏ qua khi khớp anchor_quote: {exc!r}", file=sys.stderr)
     norm_script = _norm_lower(" ".join(script_parts))
 
     for idx, a in enumerate(assets):
@@ -901,8 +901,8 @@ def render_sheet(
                 layer = Image.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
                 layer.paste(fg, (ox, oy))
                 checker = Image.alpha_composite(checker, layer)
-            except OSError:
-                pass
+            except OSError as exc:
+                print(f"[WARN] không mở được ảnh {p}: {exc}", file=sys.stderr)
         canvas.paste(checker.convert("RGB"), (x0, y0))
         if not p or not p.is_file():
             draw.text((x0 + 20, y0 + cell_h // 2 - 10), "Chưa có file ảnh", font=font_sm, fill=(220, 40, 40))

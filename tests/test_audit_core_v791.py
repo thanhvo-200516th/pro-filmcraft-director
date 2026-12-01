@@ -121,7 +121,9 @@ def test_04_no_audio_writes_empty_words_tl() -> None:
     with tempfile.TemporaryDirectory(prefix="pfd791_") as td:
         tdp = Path(td)
         vid = tdp / "silent_video.mp4"
-        _ffmpeg("-f", "lavfi", "-i", "testsrc=size=320x568:rate=30:duration=1.5", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(vid))
+        # v10.0.2 R11b: a source at the Look S spec (1080 px short side, 60 fps); below it probe_and_align exits 2
+        _ffmpeg("-f", "lavfi", "-i", "testsrc=size=1080x1920:rate=60:duration=1.5", "-an", "-c:v", "libx264", "-preset", "ultrafast",
+                "-pix_fmt", "yuv420p", str(vid))
         work = tdp / "work"
         ctx = pa.probe_and_align(input_path=vid, work_dir=work, tier="fast", skip_whisper=True)
         wt = work / "words_tl.json"
