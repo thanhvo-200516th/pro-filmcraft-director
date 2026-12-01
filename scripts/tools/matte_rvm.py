@@ -90,6 +90,24 @@ def make_session(model: Path, threads: int):
     return ort.InferenceSession(str(model), sess_options=o, providers=["CPUExecutionProvider"])
 
 
+def _filter_alpha_islands(alpha_u8: np.ndarray, *, thresh: int = 16, pad_px: int = 4) -> np.ndarray:
+    """Keep the largest connected person component (plus a soft pad_px feather halo) and zero detached background islands."""
+    import cv2  # noqa: PLC0415
+
+    mask = (alpha_u8 >= thresh).astype(np.uint8)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    if n <= 2:
+        return alpha_u8
+    main_lbl = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    keep = (labels == main_lbl).astype(np.uint8)
+    if pad_px > 0:
+        k = pad_px * 2 + 1
+        keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    out = alpha_u8.copy()
+    out[keep == 0] = 0
+    return out
+
+
 def run_matte(aroll: Path, out_npy: Path, session, *, fps: float, size: tuple[int, int], n_max: int,
               downsample_ratio: float) -> int:
     """Decode `aroll` at fps / size, run RVM frame by frame with its recurrent state, write uint8 alpha to out_npy.
@@ -116,7 +134,8 @@ def run_matte(aroll: Path, out_npy: Path, session, *, fps: float, size: tuple[in
             src = (np.frombuffer(buf, np.uint8).reshape(h, w, 3).astype(np.float32) / 255.0).transpose(2, 0, 1)[None]
             _fgr, pha, *rec = session.run(None, {"src": src, "r1i": rec[0], "r2i": rec[1], "r3i": rec[2], "r4i": rec[3],
                                                  "downsample_ratio": dr})
-            alpha[i] = np.clip(np.asarray(pha)[0, 0] * 255.0 + 0.5, 0, 255).astype(np.uint8)
+            a_u8 = np.clip(np.asarray(pha)[0, 0] * 255.0 + 0.5, 0, 255).astype(np.uint8)
+            alpha[i] = _filter_alpha_islands(a_u8)
             i += 1
             if i % 100 == 0:
                 print(f"matte_rvm {i}/{n_max} {i / max(1e-6, time.time() - t0):.1f} fps", flush=True)

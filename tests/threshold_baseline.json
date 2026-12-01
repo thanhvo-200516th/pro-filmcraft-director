@@ -36,8 +36,8 @@
   },
   "CARD_SPECK_MAX": 0,
   "COMPOSE_LUMA_LIMIT": [
-   16,
-   232
+   20,
+   228
   ],
   "CONTRAST_CUT_GUARD_S": 0.1,
   "CONTRAST_RING_PX": [

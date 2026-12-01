@@ -219,8 +219,8 @@ def _get_u2netp_session() -> tuple[ort.InferenceSession, str]:
     if _ORT_U2NETP_SINGLETON is None:
         onnx_p = resolve_matte_model_path()
         opts = ort.SessionOptions()
-        opts.enable_cpu_mem_arena = False
-        opts.enable_mem_pattern = False
+        opts.enable_cpu_mem_arena = True
+        opts.enable_mem_pattern = True
         opts.intra_op_num_threads = 4
         opts.inter_op_num_threads = 1
         sess = ort.InferenceSession(str(onnx_p), sess_options=opts, providers=["CPUExecutionProvider"])
@@ -2008,10 +2008,12 @@ def pipe_encode_single_plate_fast(
     """
     dst_mp4.parent.mkdir(parents=True, exist_ok=True)
     tmp_mp4 = _unique_tmp(dst_mp4)
+    lim_lo, lim_hi = COMPOSE_LUMA_LIMIT
     cmd = [
         "ffmpeg", "-y", "-v", "error", "-threads", str(threads),
         "-f", "rawvideo", "-pix_fmt", "bgr24",
         "-s", f"{gear.width}x{gear.height}", "-r", str(gear.fps), "-i", "-",
+        "-vf", f"scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,limiter=min={lim_lo}:max={lim_hi}:planes=1",
         "-c:v", "libx264", "-preset", gear.preset, "-crf", str(gear.crf),
         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
         "-pix_fmt", "yuv420p", str(tmp_mp4),
@@ -3154,7 +3156,7 @@ def _append_rgba_overlay_or_blend_stage(
     return lbl_next, inp_idx + 1
 
 
-COMPOSE_LUMA_LIMIT = (16, 232)   # v10.0.2 R11a: compose Y limiter (16..232 leaves x264 overshoot headroom under 235)
+COMPOSE_LUMA_LIMIT = (20, 228)   # v10.0.2 R11a: compose Y limiter (20..228 + psy-rd=0 leaves x264 ringing headroom above 16 and under 235)
 
 
 def compose_master_depth_sandwich_ffmpeg(
@@ -3339,10 +3341,12 @@ def compose_master_depth_sandwich_ffmpeg(
     cmd.extend(["-filter_complex", ";".join(filter_parts), "-map", "[vout]"])
     if has_audio:
         cmd.extend(["-map", "1:a:0"])
+    enc_crf = min(int(resolved_gear.crf), 4) if resolved_gear.name == "master" else int(resolved_gear.crf)
     cmd.extend(
         [
             "-sn", "-map_metadata", "-1",
-            "-c:v", "libx264", "-preset", resolved_gear.preset, "-crf", str(resolved_gear.crf),
+            "-c:v", "libx264", "-preset", resolved_gear.preset, "-crf", str(enc_crf),
+            "-x264-params", "psy-rd=0,0:aq-mode=0",
             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
         ]
     )

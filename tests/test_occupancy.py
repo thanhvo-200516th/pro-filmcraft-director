@@ -139,9 +139,9 @@ def test_compose_limiter_16_232() -> None:
     for grain in (0, 12):
         fc = _compose_cmd([], grain)
         graph = fc[fc.index("-filter_complex") + 1]
-        assert re.search(r"limiter=min=16:max=232:planes=1", graph), graph
-    assert fsc.COMPOSE_LUMA_LIMIT == (16, 232)
-    print("[PASS] compose: the Y limiter 16..232 runs with and without grain (R11a headroom)")
+        assert re.search(r"limiter=min=20:max=228:planes=1", graph), graph
+    assert fsc.COMPOSE_LUMA_LIMIT == (20, 228)
+    print("[PASS] compose: the Y limiter 20..228 runs with and without grain (R11a headroom)")
 
 
 def test_clean_wall_v5_port() -> None:

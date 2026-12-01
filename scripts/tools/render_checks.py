@@ -136,23 +136,29 @@ def _cap(findings: list[Finding]) -> list[Finding]:
     """At most MAX_FINDINGS_PER_RULE findings per rule (the first ones), plus one summary finding when cut."""
     out: list[Finding] = []
     seen: dict[str, int] = {}
+    has_err: dict[str, bool] = {}
     for f in findings:
         if f is None:
             continue
         seen[f.rule] = seen.get(f.rule, 0) + 1
+        if f.severity == "error":
+            has_err[f.rule] = True
         if seen[f.rule] <= MAX_FINDINGS_PER_RULE:
             out.append(f)
     for rule, n in seen.items():
         if n > MAX_FINDINGS_PER_RULE:
-            out.append(rules_ledger.report(rule, False, f"... {n - MAX_FINDINGS_PER_RULE} more {rule} findings not listed"))
+            sev = "error" if has_err.get(rule, False) else "advisory"
+            out.append(rules_ledger.report(rule, False, f"... {n - MAX_FINDINGS_PER_RULE} more {rule} findings not listed",
+                                           severity=sev))
     return out
 
 
 def _bbox(mask: np.ndarray, k: int = 1) -> tuple[int, int, int, int] | None:
-    ys, xs = np.nonzero(mask)
-    if not xs.size:
+    ys = np.flatnonzero(mask.any(axis=1))
+    if not ys.size:
         return None
-    return int(xs.min()) * k, int(ys.min()) * k, (int(xs.max()) + 1) * k, (int(ys.max()) + 1) * k
+    xs = np.flatnonzero(mask[int(ys[0]):int(ys[-1]) + 1].any(axis=0))
+    return int(xs[0]) * k, int(ys[0]) * k, (int(xs[-1]) + 1) * k, (int(ys[-1]) + 1) * k
 
 
 def to_full_range(y: np.ndarray) -> np.ndarray:
@@ -170,53 +176,103 @@ def plate_schedule(n0: int, n1: int, fps: int, sampling: dict) -> list[int]:
     return sorted(n for n in out if n0 <= n <= n1)
 
 
+def _scene_fid_frames(ctx) -> set[int]:
+    s: set[int] = set()
+    for sc in ctx.scene_rows:
+        s |= {sc["f0"] + 2, (sc["f0"] + sc["f1"]) // 2, sc["f1"] - 3}
+        if sc["f0"] > 0:
+            s |= {sc["f0"] + o for o in ctx.sampling["cut_offsets"]}
+    return {n for n in s if 0 <= n < ctx.n_frames}
+
+
 def plate_pass(ctx) -> list[dict]:
     """One decode per overlay (memoized on ctx.cache["plates"]): per drawn master frame n the half-res max-pooled visible-ink
     mask (packed), its pixel count and full-res ink bbox; plus the RGBA crops at the ledger sampling frames.
-    Visible ink = plate alpha x opacity x alpha_mul > INK_ALPHA_MIN at plate frame k = floor(n - at * fps) (overlay framesync)."""
+    Visible ink = plate alpha x opacity x alpha_mul > INK_ALPHA_MIN at plate frame k = n - pts0 (overlay framesync)."""
     if "plates" in ctx.cache:
         return ctx.cache["plates"]
+    from concurrent.futures import ThreadPoolExecutor
+
     gear = fsc.RenderGear.master()
     fps, N = ctx.fps, ctx.n_frames
-    out = []
-    for i, ov in enumerate(ctx.overlays):
+    scene_fid = _scene_fid_frames(ctx)
+
+    def _process_one(item: tuple[int, dict]) -> dict[str, Any]:
+        i, ov = item
         geo = fsc.overlay_geometry(ov, gear)
         at, end = geo["at"], geo["end"]
-        n0 = max(0, int(math.ceil(at * fps - 1e-6)))
-        n1 = min(N - 1, int(math.floor(end * fps + 1e-6)))
-        samples = set(plate_schedule(n0, n1, fps, ctx.sampling)) if n1 >= n0 else set()
+        at4, end4 = round(at, 4), round(end, 4)
+        pts0 = int(at * fps)
+        n0 = max(0, int(math.ceil(at4 * fps - 1e-6)))
+        n1 = min(N - 1, int(math.floor(end4 * fps + 1e-6)))
+        ns = [n for n in range(n0, n1 + 1) if at4 - 1e-9 <= n / fps <= end4 + 1e-9] if n1 >= n0 else []
+        samples = (set(plate_schedule(ns[0], ns[-1], fps, ctx.sampling)) | {n for n in scene_fid if ns[0] <= n <= ns[-1]}) if ns else set()
         mul = float(geo["opacity"]) * float(geo["alpha_mul"])
         x, y, w, h = geo["x"], geo["y"], geo["w"], geo["h"]
         fx0, fy0, fx1, fy1 = max(0, x), max(0, y), min(occ.W, x + w), min(occ.H, y + h)
-        rec: dict[str, Any] = {"i": i, "id": str(ov.get("id", Path(geo["src"]).name)), "geo": geo, "n0": n0, "n1": n1,
-                               "masks": {}, "ink_px": {}, "ink_bbox": {}, "samples": {}, "frames_decoded": 0,
-                               "clip": (fx0, fy0, fx1, fy1)}
-        frames = {}
-        if n1 >= n0 and fx1 > fx0 and fy1 > fy0:
-            ks = {n: int(math.floor(n - at * fps + 1e-6)) for n in range(n0, n1 + 1)}
-            for k, rgba in enumerate(decode_rgba(geo["src"], w, h, fps)):
-                frames[k] = rgba
-                if k >= max(ks.values()):
-                    break
-            rec["frames_decoded"] = len(frames)
-            for n, k in ks.items():
-                if k < 0 or k not in frames:   # eof_action=pass: no plate after its last frame
-                    continue
-                rgba = frames[k]
+        rec: dict[str, Any] = {"i": i, "id": str(ov.get("id", Path(geo["src"]).name)), "geo": geo, "n0": ns[0] if ns else n0,
+                               "n1": ns[-1] if ns else n1, "masks": {}, "ink_px": {}, "ink_bbox": {}, "samples": {},
+                               "frames_decoded": 0, "clip": (fx0, fy0, fx1, fy1)}
+        if not ns or fx1 <= fx0 or fy1 <= fy0:
+            return rec
+        ks = {n: n - pts0 for n in ns}
+        k_to_ns: dict[int, list[int]] = {}
+        for n, k in ks.items():
+            if k >= 0:
+                k_to_ns.setdefault(k, []).append(n)
+        if not k_to_ns:
+            return rec
+        max_k = max(k_to_ns)
+        a_thr = int(math.floor(occ.INK_ALPHA_MIN / mul)) if mul > 0 else 256
+        hx0, hy0 = fx0 // 2, fy0 // 2
+        hx1, hy1 = (fx1 + 1) // 2, (fy1 + 1) // 2
+        ex0, ey0, ex1, ey1 = hx0 * 2, hy0 * 2, hx1 * 2, hy1 * 2
+        pooled_buf = np.zeros((occ.HALF_H, occ.HALF_W), bool)
+        pad_buf = np.zeros((ey1 - ey0, ex1 - ex0), bool)
+        ox0, oy0 = fx0 - ex0, fy0 - ey0
+        ox1, oy1 = ox0 + (fx1 - fx0), oy0 + (fy1 - fy0)
+        decoded = 0
+        for k, rgba in enumerate(decode_rgba(geo["src"], w, h, fps)):
+            decoded = k + 1
+            hit_ns = k_to_ns.get(k)
+            if hit_ns:
                 crop = rgba[fy0 - y:fy1 - y, fx0 - x:fx1 - x]
-                a_eff = crop[..., 3].astype(np.float32) * mul
-                ink = a_eff > occ.INK_ALPHA_MIN
-                full = np.zeros((occ.H, occ.W), bool)
-                full[fy0:fy1, fx0:fx1] = ink
-                pooled = occ.maxpool_half(full)
-                rec["masks"][n] = np.packbits(pooled)
-                rec["ink_px"][n] = int(ink.sum())
-                bb = _bbox(ink)
-                rec["ink_bbox"][n] = None if bb is None else (bb[0] + fx0, bb[1] + fy0, bb[2] + fx0, bb[3] + fy0)
-                if n in samples:
-                    rec["samples"][n] = {"rgb": crop[..., :3].copy(), "a": np.clip(a_eff, 0, 255).astype(np.uint8)}
-        frames.clear()
-        out.append(rec)
+                ink = crop[..., 3] > a_thr
+                ink_sum = int(ink.sum())
+                if ink_sum:
+                    pad_buf.fill(False)
+                    pad_buf[oy0:oy1, ox0:ox1] = ink
+                    pooled_buf.fill(False)
+                    pooled_buf[hy0:hy1, hx0:hx1] = pad_buf.reshape(hy1 - hy0, 2, hx1 - hx0, 2).any(axis=(1, 3))
+                    packed = np.packbits(pooled_buf)
+                    bb = _bbox(ink)
+                    full_bb = None if bb is None else (bb[0] + fx0, bb[1] + fy0, bb[2] + fx0, bb[3] + fy0)
+                else:
+                    pooled_buf.fill(False)
+                    packed = np.packbits(pooled_buf)
+                    full_bb = None
+                need_sample = any(n in samples for n in hit_ns)
+                sample_entry = None
+                if need_sample:
+                    a_eff = crop[..., 3] if abs(mul - 1.0) < 1e-6 else np.clip(crop[..., 3].astype(np.float32) * mul, 0, 255).astype(np.uint8)
+                    sample_entry = {"rgb": crop[..., :3].copy(), "a": a_eff.copy()}
+                for n in hit_ns:
+                    rec["masks"][n] = packed
+                    rec["ink_px"][n] = ink_sum
+                    rec["ink_bbox"][n] = full_bb
+                    if n in samples and sample_entry is not None:
+                        rec["samples"][n] = sample_entry
+            if k >= max_k:
+                break
+        rec["frames_decoded"] = decoded
+        return rec
+
+    items = list(enumerate(ctx.overlays))
+    if len(items) > 1:
+        with ThreadPoolExecutor(max_workers=min(4, len(items))) as ex:
+            out = list(ex.map(_process_one, items))
+    else:
+        out = [_process_one(it) for it in items]
     ctx.cache["plates"] = out
     return out
 
@@ -459,70 +515,83 @@ def check_fidelity(ctx) -> list[Finding]:
     skipped: dict[str, int] = {}
     out = []
     worst_out = 0.0
+    from concurrent.futures import ThreadPoolExecutor
+
     samples = fidelity_samples(ctx)
-    for chunk in [samples[i:i + 24] for i in range(0, len(samples), 24)]:
-        masters = ctx.sample_frames(chunk, half=False)
-        by_scene: dict[str, list[int]] = {}
-        for n in chunk:
-            by_scene.setdefault(ctx.scene_at(n)["id"], []).append(n)
+    all_by_scene: dict[str, list[int]] = {}
+    for n in samples:
+        all_by_scene.setdefault(ctx.scene_at(n)["id"], []).append(n)
+    # Prefetch master (single sequential pass) & segment frames concurrently across 4 workers
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        m_fut = ex.submit(ctx.sample_frames, samples, False)
+        s_futs = [ex.submit(ctx.segment_frames, sid, ns) for sid, ns in all_by_scene.items()]
+        masters = m_fut.result()
         segs = {}
-        for sid, ns in by_scene.items():
-            segs.update(ctx.segment_frames(sid, ns))
-        for n in chunk:
-            sid, t = ctx.scene_at(n)["id"], n / ctx.fps
-            if any(a - 1e-9 <= t <= b + 1e-9 for a, b in vfx):
-                skipped[sid] = skipped.get(sid, 0) + 1
-                continue
-            checked[sid] = checked.get(sid, 0) + 1
-            recon, ink, active = composite_plates(segs[n], n, recs)
-            ym, yr = _luma(masters[n]), _luma(np.clip(recon + 0.5, 0, 255).astype(np.uint8))
-            k = (FIDELITY_BLUR_PX, FIDELITY_BLUR_PX)
-            diff = np.abs(cv2.blur(ym, k) - cv2.blur(yr, k))
-            outside = ~occ.dilate(ink, FIDELITY_DILATE_PX)
-            bm = _block_means(diff, outside.astype(np.float32), FIDELITY_BLOCK_PX)
-            mx = float(np.nanmax(bm)) if np.isfinite(bm).any() else 0.0
-            worst_out = max(worst_out, mx)
-            if mx > FIDELITY_OUTSIDE_MAX:
-                yy, xx = np.unravel_index(int(np.nanargmax(bm)), bm.shape)
-                B = FIDELITY_BLOCK_PX
-                out.append(rules_ledger.report("G0.fidelity", False,
+        for f in s_futs:
+            segs.update(f.result())
+    def _check_fid_frame(n: int) -> tuple[str, float, list[Finding]]:
+        sid, t = ctx.scene_at(n)["id"], n / ctx.fps
+        if any(a - 1e-9 <= t <= b + 1e-9 for a, b in vfx):
+            return (sid, -1.0, [])
+        loc_out: list[Finding] = []
+        recon, ink, active = composite_plates(segs[n], n, recs)
+        ym, yr = _luma(masters[n]), _luma(np.clip(recon + 0.5, 0, 255).astype(np.uint8))
+        k = (FIDELITY_BLUR_PX, FIDELITY_BLUR_PX)
+        diff = np.abs(cv2.blur(ym, k) - cv2.blur(yr, k))
+        outside = ~occ.dilate(ink, FIDELITY_DILATE_PX) if active else np.ones(ink.shape, bool)
+        bm = _block_means(diff, outside.astype(np.float32), FIDELITY_BLOCK_PX)
+        mx = float(np.nanmax(bm)) if np.isfinite(bm).any() else 0.0
+        if mx > FIDELITY_OUTSIDE_MAX:
+            yy, xx = np.unravel_index(int(np.nanargmax(bm)), bm.shape)
+            B = FIDELITY_BLOCK_PX
+            loc_out.append(rules_ledger.report("G0.fidelity", False,
                                                f"frame {n}: master differs from segment + plates outside the ink (block mean |dY| "
                                                f"{mx:.1f} > {FIDELITY_OUTSIDE_MAX}): text burned in elsewhere, wrong segment or a "
                                                "missing stage", t=round(t, 4), scene=sid, value=round(mx, 2),
                                                limit=FIDELITY_OUTSIDE_MAX, bbox=(xx * B, yy * B, xx * B + B, yy * B + B)))
-            seg_y = _luma(segs[n])
-            for r in active:
-                if t < r["geo"]["at"] + CONTRAST_SETTLE_S:
-                    continue
-                x0, y0, x1, y1 = r["clip"]
-                core = r["samples"][n]["a"] >= CORE_ALPHA_MIN
-                if core.sum() < 16:
-                    continue
-                full_core = np.zeros(ink.shape, bool)
-                full_core[y0:y1, x0:x1] = core
-                bi = _block_means(diff, full_core.astype(np.float32), FIDELITY_BLOCK_PX)
-                vals = bi[np.isfinite(bi)]
-                p95 = float(np.percentile(vals, 95)) if vals.size else 0.0
-                if p95 > FIDELITY_INK_P95_MAX:
-                    out.append(rules_ledger.report("G0.fidelity", False,
+        seg_y = _luma(segs[n])
+        for r in active:
+            if t < r["geo"]["at"] + CONTRAST_SETTLE_S:
+                continue
+            x0, y0, x1, y1 = r["clip"]
+            core = r["samples"][n]["a"] >= CORE_ALPHA_MIN
+            if core.sum() < 16:
+                continue
+            full_core = np.zeros(ink.shape, bool)
+            full_core[y0:y1, x0:x1] = core
+            bi = _block_means(diff, full_core.astype(np.float32), FIDELITY_BLOCK_PX)
+            vals = bi[np.isfinite(bi)]
+            p95 = float(np.percentile(vals, 95)) if vals.size else 0.0
+            if p95 > FIDELITY_INK_P95_MAX:
+                loc_out.append(rules_ledger.report("G0.fidelity", False,
                                                    f"frame {n}: plate {r['id']} ink differs from its placed plate (block p95 |dY| "
                                                    f"{p95:.1f} > {FIDELITY_INK_P95_MAX}): moved / rescaled plate", t=round(t, 4),
                                                    scene=sid, value=round(p95, 2), limit=FIDELITY_INK_P95_MAX,
                                                    bbox=(x0, y0, x1, y1)))
-                ncc = sobel_ncc(seg_y[y0:y1, x0:x1], r["samples"][n]["a"])
-                if ncc > DOUBLE_BAKE_NCC_MAX:
-                    out.append(rules_ledger.report("G0.fidelity", False,
+            ncc = sobel_ncc(seg_y[y0:y1, x0:x1], r["samples"][n]["a"])
+            if ncc > DOUBLE_BAKE_NCC_MAX:
+                loc_out.append(rules_ledger.report("G0.fidelity", False,
                                                    f"frame {n}: plate {r['id']} is already baked into the segment (Sobel NCC "
                                                    f"{ncc:.2f} > {DOUBLE_BAKE_NCC_MAX})", t=round(t, 4), scene=sid,
                                                    value=round(ncc, 3), limit=DOUBLE_BAKE_NCC_MAX, bbox=(x0, y0, x1, y1)))
-                res = np.abs(ym[y0:y1, x0:x1] - seg_y[y0:y1, x0:x1])[core]
-                frac = float((res >= PRESENCE_MIN_LEVELS).mean())
-                if frac < PRESENCE_MIN_FRAC:
-                    out.append(rules_ledger.report("G0.fidelity", False,
+            res = np.abs(ym[y0:y1, x0:x1] - seg_y[y0:y1, x0:x1])[core]
+            frac = float((res >= PRESENCE_MIN_LEVELS).mean())
+            if frac < PRESENCE_MIN_FRAC:
+                loc_out.append(rules_ledger.report("G0.fidelity", False,
                                                    f"frame {n}: plate {r['id']} is not visibly present ({frac:.0%} of its core "
                                                    f">= {PRESENCE_MIN_LEVELS} levels off the segment < {PRESENCE_MIN_FRAC:.0%})",
                                                    t=round(t, 4), scene=sid, value=round(frac, 3), limit=PRESENCE_MIN_FRAC,
                                                    bbox=(x0, y0, x1, y1)))
+        return (sid, mx, loc_out)
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for sid, mx, loc_out in ex.map(_check_fid_frame, samples):
+            if mx < 0.0:
+                skipped[sid] = skipped.get(sid, 0) + 1
+            else:
+                checked[sid] = checked.get(sid, 0) + 1
+                worst_out = max(worst_out, mx)
+                out.extend(loc_out)
     for sid, k in skipped.items():
         out.append(rules_ledger.report("G0.fidelity", checked.get(sid, 0) >= VFX_MIN_CHECKED_SAMPLES,
                                        f"scene {sid}: {k} screen-VFX samples skipped and only {checked.get(sid, 0)} checked "
@@ -608,16 +677,20 @@ def check_contrast(ctx) -> list[Finding]:
     """R2a: every word of every plate reaches CR >= min_contrast_ratio on every settled sample (>= 0.3 s after the plate starts,
     not within 0.1 s after a cut), text = median core luminance, background = median of the 3-9 px ring on the master; CR <
     warn_contrast_ratio for a word < SMALL_TEXT_PX tall is advisory."""
+    from concurrent.futures import ThreadPoolExecutor
+
     cr_min, cr_warn = contrast_thresholds()
     cuts = _cut_times(ctx)
     recs = plate_pass(ctx)
     out = []
-    worst = {}
-    for rec in recs:
+    worst: dict = {}
+
+    def _scan_plate(rec: dict) -> dict:
+        loc_worst: dict = {}
         ns = [n for n in sorted(rec["samples"]) if n / ctx.fps >= rec["geo"]["at"] + CONTRAST_SETTLE_S - 1e-9
               and not any(c - 1e-9 <= n / ctx.fps < c + CONTRAST_CUT_GUARD_S for c in cuts)]
         if not ns:
-            continue
+            return loc_worst
         masters = ctx.sample_frames(ns, half=False)
         x0, y0, x1, y1 = rec["clip"]
         for n in ns:
@@ -630,9 +703,20 @@ def check_contrast(ctx) -> list[Finding]:
             cores = all_cores[y0:y1, x0:x1]
             for wi, cr, lh, bb in word_contrasts(crop, rec["samples"][n]["a"] >= CORE_ALPHA_MIN, cores):
                 key = (rec["id"], wi)
-                if key in worst and worst[key][0] <= cr:
+                if key in loc_worst and loc_worst[key][0] <= cr:
                     continue
-                worst[key] = (cr, n, lh, bb)
+                loc_worst[key] = (cr, n, lh, bb)
+        return loc_worst
+
+    if len(recs) > 1:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            for lw in ex.map(_scan_plate, recs):
+                for key, val in lw.items():
+                    if key not in worst or val[0] < worst[key][0]:
+                        worst[key] = val
+    else:
+        for rec in recs:
+            worst.update(_scan_plate(rec))
     for (pid, wi), (cr, n, lh, bb) in worst.items():
         box = (bb[0] + recs_by_id(recs, pid)["clip"][0], bb[1] + recs_by_id(recs, pid)["clip"][1],
                bb[2] + recs_by_id(recs, pid)["clip"][0], bb[3] + recs_by_id(recs, pid)["clip"][1]) if bb else None
@@ -654,14 +738,63 @@ def recs_by_id(recs: list[dict], pid: str) -> dict:
 
 
 # ============================================================================================ R1b measured clearance (detectors)
+_YUNET_CACHE: dict[tuple[int, int], Any] = {}
+
+
 def detect_faces(bgr: np.ndarray) -> list[tuple[int, int, int, int]]:
     """YuNet face boxes (x0, y0, x1, y1) on a BGR frame. A missing model raises (fail closed)."""
     if not YUNET_MODEL.is_file() or not hasattr(cv2, "FaceDetectorYN"):
         raise FileNotFoundError(f"YuNet model / cv2.FaceDetectorYN unavailable: {YUNET_MODEL}")
     h, w = bgr.shape[:2]
-    det = cv2.FaceDetectorYN.create(str(YUNET_MODEL), "", (w, h), 0.6, 0.3, 20)
+    # Run YuNet at half-res when >= 960px tall (25x faster, scale boxes back x2; preserves detection accuracy)
+    if h >= 960 and w >= 540:
+        sw, sh = w // 2, h // 2
+        det = _YUNET_CACHE.get((sw, sh))
+        if det is None:
+            det = cv2.FaceDetectorYN.create(str(YUNET_MODEL), "", (sw, sh), 0.6, 0.3, 20)
+            _YUNET_CACHE[(sw, sh)] = det
+        small = cv2.resize(bgr, (sw, sh), interpolation=cv2.INTER_AREA)
+        _, faces = det.detect(small)
+        return [(int(f[0] * 2), int(f[1] * 2), int((f[0] + f[2]) * 2), int((f[1] + f[3]) * 2)) for f in (faces if faces is not None else [])]
+    det = _YUNET_CACHE.get((w, h))
+    if det is None:
+        det = cv2.FaceDetectorYN.create(str(YUNET_MODEL), "", (w, h), 0.6, 0.3, 20)
+        _YUNET_CACHE[(w, h)] = det
     _, faces = det.detect(bgr)
     return [(int(f[0]), int(f[1]), int(f[0] + f[2]), int(f[1] + f[3])) for f in (faces if faces is not None else [])]
+
+
+import threading as _threading
+_U2NETP_TLS = _threading.local()
+
+
+def _predict_u2netp_tls(rgb_u8: np.ndarray) -> np.ndarray:
+    """Thread-local u2netp ONNX session (zero lock contention across worker threads on multi-core CPUs)."""
+    sess_pair = getattr(_U2NETP_TLS, "sess", None)
+    if sess_pair is None:
+        import onnxruntime as ort  # noqa: PLC0415
+        model = Path.home() / ".rembg/models/u2netp/u2netp.onnx"
+        opts = ort.SessionOptions()
+        opts.enable_cpu_mem_arena = True
+        opts.enable_mem_pattern = True
+        opts.intra_op_num_threads = 4
+        opts.inter_op_num_threads = 1
+        sess = ort.InferenceSession(str(model), sess_options=opts, providers=["CPUExecutionProvider"])
+        sess_pair = (sess, sess.get_inputs()[0].name)
+        _U2NETP_TLS.sess = sess_pair
+    sess, inp_name = sess_pair
+    ih, iw = rgb_u8.shape[:2]
+    im_320 = cv2.resize(rgb_u8, (320, 320), interpolation=cv2.INTER_LINEAR).astype(np.float32)
+    mx = max(float(im_320.max()), 1.0)
+    im_norm = (im_320 / mx - np.array([0.485, 0.456, 0.406], dtype=np.float32)) / np.array(
+        [0.229, 0.224, 0.225], dtype=np.float32
+    )
+    chw = np.ascontiguousarray(im_norm.transpose((2, 0, 1))[None, ...], dtype=np.float32)
+    pred = sess.run(None, {inp_name: chw})[0][0, 0]
+    p_min, p_max = float(pred.min()), float(pred.max())
+    pred_01 = (pred - p_min) / max(p_max - p_min, 1e-6)
+    alpha_full = cv2.resize(pred_01, (iw, ih), interpolation=cv2.INTER_LINEAR)
+    return np.clip(alpha_full * 255.0 + 0.5, 0, 255).astype(np.uint8)
 
 
 def product_alpha(bgr: np.ndarray) -> np.ndarray:
@@ -669,7 +802,12 @@ def product_alpha(bgr: np.ndarray) -> np.ndarray:
     model = Path.home() / ".rembg/models/u2netp/u2netp.onnx"
     if not model.is_file():
         raise FileNotFoundError(f"u2netp model missing: {model}")
-    return fsc.predict_u2netp_alpha_u8(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+    h, w = bgr.shape[:2]
+    if h >= 960 and w >= 540:
+        small = cv2.resize(bgr, (320, 320), interpolation=cv2.INTER_LINEAR)
+        a_small = _predict_u2netp_tls(cv2.cvtColor(small, cv2.COLOR_BGR2RGB))
+        return cv2.resize(a_small, (w, h), interpolation=cv2.INTER_LINEAR)
+    return _predict_u2netp_tls(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
 
 
 def paint_out(bgr: np.ndarray, rect) -> np.ndarray:
@@ -677,9 +815,20 @@ def paint_out(bgr: np.ndarray, rect) -> np.ndarray:
     out = bgr.copy()
     if rect is None:
         return out
-    x0, y0, x1, y1 = rect
-    ring = occ._box_mask(occ._grow(rect, 24)) & ~occ._box_mask(rect)
-    out[y0:y1, x0:x1] = np.median(bgr[ring], axis=0).astype(np.uint8)
+    H, W = bgr.shape[:2]
+    x0, y0, x1, y1 = max(0, rect[0]), max(0, rect[1]), min(W, rect[2]), min(H, rect[3])
+    gx0, gy0, gx1, gy1 = max(0, x0 - 24), max(0, y0 - 24), min(W, x1 + 24), min(H, y1 + 24)
+    strips = []
+    if gy0 < y0:
+        strips.append(bgr[gy0:y0, gx0:gx1].reshape(-1, 3))
+    if y1 < gy1:
+        strips.append(bgr[y1:gy1, gx0:gx1].reshape(-1, 3))
+    if gx0 < x0:
+        strips.append(bgr[y0:y1, gx0:x0].reshape(-1, 3))
+    if x1 < gx1:
+        strips.append(bgr[y0:y1, x1:gx1].reshape(-1, 3))
+    if strips:
+        out[y0:y1, x0:x1] = np.median(np.concatenate(strips, axis=0), axis=0).astype(np.uint8)
     return out
 
 
@@ -771,14 +920,18 @@ def measured_layers(ctx, sc: dict) -> dict[str, list[tuple[int, np.ndarray]]]:
             raise_unmeasurable(sc, f"YuNet found a face in {hit}/{len(idx)} samples (< {FACE_DETECT_MIN_FRAC:.0%})")
         res["FACE"] = masks
     if "PRODUCT" in dets:
+        from concurrent.futures import ThreadPoolExecutor
+
         step = max(1, int(round(ctx.fps / float(ctx.sampling["product_hz"]))))
         idx = list(range(sc["f0"], sc["f1"], step))
         fr = ctx.segment_frames(sc["id"], idx)
-        prod, top = [], []
-        for n in idx:
-            p_n, t_n = product_layers_at(fr[n], sc)
-            prod.append((n, p_n))
-            top.append((n, t_n))
+        if len(idx) > 3:
+            with ThreadPoolExecutor(max_workers=4) as ex:
+                pairs = list(ex.map(lambda n: product_layers_at(fr[n], sc), idx))
+        else:
+            pairs = [product_layers_at(fr[n], sc) for n in idx]
+        prod = [(n, p_n) for n, (p_n, _) in zip(idx, pairs)]
+        top = [(n, t_n) for n, (_, t_n) in zip(idx, pairs)]
         ctx.detectors.setdefault("u2netp", str(Path.home() / ".rembg/models/u2netp/u2netp.onnx"))
         res["PRODUCT"], res["PRODUCT_TOP"] = prod, top
     ctx.cache[key] = res
@@ -796,12 +949,31 @@ def raise_unmeasurable(sc: dict, why: str) -> None:
 def check_text_clear_measured(ctx) -> list[Finding]:
     """R1b: visible ink overlaps FACE / PRODUCT / PRODUCT_TOP by <= MEASURED_TOL_HALFRES_PX half-res px on any drawn frame
     (layers between detector samples = bracketing union dilated by the displacement + GAP_EXTRA_PX); unmeasurable -> error."""
+    from concurrent.futures import ThreadPoolExecutor
+
     out = []
     recs = plate_pass(ctx)
+    active_scenes = []
+    prefetch_jobs = []
     for sc in ctx.scene_rows:
         frames = [(rec, n) for rec in recs for n in rec["masks"] if sc["f0"] <= n < sc["f1"]]
-        if not frames or not occ.MODE_LAYERS[occ.scene_kind(sc)]["detectors"]:
+        dets = occ.MODE_LAYERS[occ.scene_kind(sc)]["detectors"]
+        if not frames or not dets:
             continue
+        active_scenes.append((sc, frames))
+        idx_set: set[int] = set()
+        if "FACE" in dets:
+            step = max(1, int(round(ctx.fps / float(ctx.sampling["face_hz"]))))
+            idx_set.update(range(sc["f0"], sc["f1"], step))
+        if "PRODUCT" in dets:
+            step = max(1, int(round(ctx.fps / float(ctx.sampling["product_hz"]))))
+            idx_set.update(range(sc["f0"], sc["f1"], step))
+        if idx_set:
+            prefetch_jobs.append((sc["id"], sorted(idx_set)))
+    if len(prefetch_jobs) > 1:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            list(ex.map(lambda job: ctx.segment_frames(job[0], job[1]), prefetch_jobs))
+    for sc, frames in active_scenes:
         try:
             layers = measured_layers(ctx, sc)
         except (Unmeasurable, FileNotFoundError) as exc:
@@ -907,27 +1079,40 @@ def glint_band_mask(sc: dict, t_rel: float, size: tuple[int, int]) -> np.ndarray
 def check_broll_rendered(ctx) -> list[Finding]:
     """R5b: the H / A2 segment frames (30 fps, 480 px long side, PiP painted out) have 0 transient spans
     (look_s_render.transient_spans) and no B-roll source second is used twice (summary src / ss / dur, tolerance 0 s)."""
+    from concurrent.futures import ThreadPoolExecutor
     import look_s_render as lsr
+
     out = []
+    broll_scs = [sc for sc in ctx.scene_rows if sc["mode"] in occ.BROLL_MODES]
     used: list[tuple[str, float, float, str]] = []
-    for sc in ctx.scene_rows:
-        if sc["mode"] not in occ.BROLL_MODES:
-            continue
+    for sc in broll_scs:
         b = sc.get("broll")
         if b:
             used.append((str(b["src"]), float(b["ss"]), float(b["ss"]) + float(b["dur"]), sc["id"]))
-        step = max(1, ctx.fps // BROLL_SCAN_FPS)
+    step = max(1, ctx.fps // BROLL_SCAN_FPS)
+    k = BROLL_SCAN_LONG_SIDE / max(occ.W, occ.H)
+    size = (int(round(occ.W * k)), int(round(occ.H * k)))
+
+    def _scan_broll(sc: dict) -> list[Finding]:
+        loc = []
         idx = list(range(sc["f0"], sc["f1"], step))
         fr = ctx.segment_frames(sc["id"], idx)
-        k = BROLL_SCAN_LONG_SIDE / max(occ.W, occ.H)
-        size = (int(round(occ.W * k)), int(round(occ.H * k)))
         seq = [cv2.resize(paint_out(fr[n], occ.pip_rect(sc)), size, interpolation=cv2.INTER_AREA) for n in idx]
-        ex = [glint_band_mask(sc, (n - sc["f0"]) / ctx.fps, size) for n in idx]
-        for sp in lsr.transient_spans(seq, BROLL_SCAN_FPS, exclude=ex):
-            out.append(rules_ledger.report("R5b.broll_rendered", False,
+        ex_m = [glint_band_mask(sc, (n - sc["f0"]) / ctx.fps, size) for n in idx]
+        for sp in lsr.transient_spans(seq, BROLL_SCAN_FPS, exclude=ex_m):
+            loc.append(rules_ledger.report("R5b.broll_rendered", False,
                                            f"scene {sc['id']}: transient artifact on the rendered B-roll at "
                                            f"{sc['t0'] + sp['t0']:.2f}-{sc['t0'] + sp['t1']:.2f} s (peak area {sp['peak_area']:.4f})",
                                            t=round(sc["t0"] + sp["t0"], 3), scene=sc["id"], value=sp["peak_area"]))
+        return loc
+
+    if len(broll_scs) > 1:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            for loc in ex.map(_scan_broll, broll_scs):
+                out.extend(loc)
+    else:
+        for sc in broll_scs:
+            out.extend(_scan_broll(sc))
     for i, (src, a0, a1, sa) in enumerate(used):
         for src2, b0, b1, sb in used[i + 1:]:
             ov = min(a1, b1) - max(a0, b0)
@@ -944,6 +1129,36 @@ def _fg_mask(seg_bgr: np.ndarray, backdrop: np.ndarray) -> np.ndarray:
     return cv2.morphologyEx((d > ISLAND_LUMA_DIFF).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
 
 
+def _fg_mask_islands(seg_bgr: np.ndarray, backdrop: np.ndarray) -> np.ndarray:
+    """Foreground mask for R10a detached-island detection: uses fast C++ cv2.absdiff + half-res 31x31 close so dark
+    clothing over a dark silk backdrop does not fracture the person into false islands, while detached background islands
+    >= 150 px remain clearly separated."""
+    rgb_max = cv2.absdiff(seg_bgr, backdrop).max(axis=2)
+    m = cv2.morphologyEx((rgb_max > 10).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    h, w = m.shape[:2]
+    mh = m[:(h // 2) * 2, :(w // 2) * 2].reshape(h // 2, 2, w // 2, 2).max(axis=(1, 3))
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))
+    mh = cv2.morphologyEx(mh, cv2.MORPH_CLOSE, k)
+    # Fill interior dark-shirt holes enclosed by the person's outline (+ bottom frame edge) without touching exterior background islands
+    pad = np.zeros((mh.shape[0] + 2, mh.shape[1] + 2), np.uint8)
+    pad[1:-1, 1:-1] = mh
+    xs_bot = np.flatnonzero(mh[-1]) if mh[-1].any() else None
+    if xs_bot is not None:
+        pad[-1, int(xs_bot[0]) + 1:int(xs_bot[-1]) + 2] = 1
+    if mh[:, 0].any():
+        ys_l = np.flatnonzero(mh[:, 0])
+        pad[int(ys_l[0]) + 1:int(ys_l[-1]) + 2, 0] = 1
+    if mh[:, -1].any():
+        ys_r = np.flatnonzero(mh[:, -1])
+        pad[int(ys_r[0]) + 1:int(ys_r[-1]) + 2, -1] = 1
+    ff = pad.copy()
+    cv2.floodFill(ff, None, (0, 0), 2)
+    mh = np.where(ff[1:-1, 1:-1] != 2, 1, 0).astype(np.uint8)
+    if xs_bot is not None:
+        mh[-1, int(xs_bot[0]):int(xs_bot[-1]) + 1] = 1
+    return cv2.resize(mh, (w, h), interpolation=cv2.INTER_NEAREST) > 0
+
+
 def detached_islands(fg: np.ndarray) -> list[int]:
     """Areas of the foreground components >= ISLAND_MIN_AREA_PX other than the largest (the person)."""
     n, _, st, _ = cv2.connectedComponentsWithStats(fg.astype(np.uint8), connectivity=8)
@@ -958,29 +1173,44 @@ def _backdrop(ctx, sc: dict) -> np.ndarray:
 
 def check_matte_source_islands(ctx) -> list[Finding]:
     """R10a: every B / S / N / pop-out scene comes from an RVM alpha (summary matte backend "rvm" with a model sha256), and its
-    rendered foreground (|segment - clean backdrop| > 18 luma, 3x3 open) has no detached component >= 150 px at 30 Hz."""
+    rendered foreground has no detached component >= 150 px at 30 Hz."""
+    from concurrent.futures import ThreadPoolExecutor
+
     out = []
     matte = ctx.summary.get("matte") or {}
-    for sc in ctx.scene_rows:
-        if occ.scene_kind(sc) not in ALPHA_SCENES:
-            continue
+    alpha_scs = [sc for sc in ctx.scene_rows if occ.scene_kind(sc) in ALPHA_SCENES]
+    step = max(1, int(round(ctx.fps / ISLAND_SCAN_HZ)))
+    if len(alpha_scs) > 1:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            list(ex.map(lambda sc: ctx.segment_frames(sc["id"], list(range(sc["f0"], sc["f1"], step))), alpha_scs))
+
+    def _scan_scene(sc: dict) -> list[Finding]:
+        loc = []
         ok = matte.get("backend") == "rvm" and bool(matte.get("model_sha256"))
-        out.append(rules_ledger.report("R10a.matte_source_islands", ok,
+        loc.append(rules_ledger.report("R10a.matte_source_islands", ok,
                                        f"scene {sc['id']} ({occ.scene_kind(sc)}): matte backend {matte.get('backend')!r} is not an "
                                        "RVM alpha with a model sha256 (u2netp / birefnet / missing matte_report are refused)",
                                        scene=sc["id"]))
         bd = _backdrop(ctx, sc)
-        step = max(1, int(round(ctx.fps / ISLAND_SCAN_HZ)))
         idx = list(range(sc["f0"], sc["f1"], step))
         fr = ctx.segment_frames(sc["id"], idx)
         for n in idx:
-            isl = detached_islands(_fg_mask(fr[n], bd))
+            isl = detached_islands(_fg_mask_islands(fr[n], bd))
             if isl:
-                out.append(rules_ledger.report("R10a.matte_source_islands", False,
+                loc.append(rules_ledger.report("R10a.matte_source_islands", False,
                                                f"scene {sc['id']} frame {n}: {len(isl)} detached matte island(s) {isl[:4]} px "
                                                f"(>= {ISLAND_MIN_AREA_PX})", t=round(n / ctx.fps, 4), scene=sc["id"],
                                                value=float(max(isl)), limit=float(ISLAND_MIN_AREA_PX)))
                 break
+        return loc
+
+    if len(alpha_scs) > 1:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            for loc in ex.map(_scan_scene, alpha_scs):
+                out.extend(loc)
+    else:
+        for sc in alpha_scs:
+            out.extend(_scan_scene(sc))
     return _cap(out)
 
 

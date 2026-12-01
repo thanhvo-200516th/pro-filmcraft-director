@@ -348,10 +348,12 @@ class MasterContext:
         hook_n = int(round(render_checks.HOOK_WINDOW_S * self.fps))
         step = max(1, self.fps // render_checks.HOOK_PROXY_FPS)
         for n, y in self.y_frames():
-            lo.append(int(np.count_nonzero(y < render_checks.LUMA_MIN)))
-            hi.append(int(np.count_nonzero(y > render_checks.LUMA_MAX)))
-            mn.append(int(y.min()))
-            mx.append(int(y.max()))
+            ymin = int(y.min())
+            ymax = int(y.max())
+            lo.append(int(np.count_nonzero(y < render_checks.LUMA_MIN)) if ymin < render_checks.LUMA_MIN else 0)
+            hi.append(int(np.count_nonzero(y > render_checks.LUMA_MAX)) if ymax > render_checks.LUMA_MAX else 0)
+            mn.append(ymin)
+            mx.append(ymax)
             mean.append(float(render_checks.to_full_range(np.float32(y.mean()))))
             if n <= hook_n and n % step == 0:
                 small = cv2.resize(y, render_checks.HOOK_PROXY_SIZE, interpolation=cv2.INTER_AREA)
@@ -365,19 +367,39 @@ class MasterContext:
 
     def _select(self, path: Path, idx: Sequence[int], w: int, h: int) -> dict[int, np.ndarray]:
         """BGR frames `idx` (0-based frame numbers of `path`, 60 fps CFR) via an accurate seek + select (TV range, BT.709)."""
-        out: dict[int, np.ndarray] = {}
+        import threading
+        lock = self.cache.setdefault("_sel_lock", threading.Lock())
+        cache_key = (str(path), w, h)
         want = sorted(set(int(i) for i in idx))
-        for chunk in [want[i:i + 32] for i in range(0, len(want), 32)]:
-            base = max(0, chunk[0] - 1)
-            expr = "+".join(f"eq(n\\,{i - base})" for i in chunk)
-            vf = f"select='{expr}',scale={w}:{h}:in_color_matrix=bt709:in_range=tv:out_range=pc:flags=area,format=bgr24"
-            cmd = ["ffmpeg", "-v", "error", "-ss", f"{base / self.fps:.6f}", "-i", str(path), "-map", "0:v:0", "-vf", vf,
-                   "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
-            got = [np.frombuffer(b, np.uint8).reshape(h, w, 3) for b in render_checks.stream_raw(cmd, w * h * 3)]
-            if len(got) != len(chunk):
-                raise RuntimeError(f"{path.name}: selected {len(got)} of {len(chunk)} frames {chunk[:4]}..")
-            out.update(zip(chunk, got))
-        return out
+        with lock:
+            fcache: dict[int, np.ndarray] = self.cache.setdefault("_sel_cache", {}).setdefault(cache_key, {})
+            missing = [i for i in want if i not in fcache]
+        fetched: dict[int, np.ndarray] = {}
+        if len(missing) > 64:
+            miss_set = set(missing)
+            n_stop = max(missing) + 1
+            vf = f"scale={w}:{h}:in_color_matrix=bt709:in_range=tv:out_range=pc:flags=area,format=bgr24"
+            cmd = ["ffmpeg", "-v", "error", "-threads", "4", "-i", str(path), "-map", "0:v:0", "-vf", vf,
+                   "-frames:v", str(n_stop), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
+            for idx_f, raw_b in enumerate(render_checks.stream_raw(cmd, w * h * 3)):
+                if idx_f in miss_set:
+                    fetched[idx_f] = np.frombuffer(raw_b, np.uint8).reshape(h, w, 3)
+            if len(fetched) != len(missing):
+                raise RuntimeError(f"{path.name}: sequential decoded {len(fetched)} of {len(missing)} frames")
+        else:
+            for chunk in [missing[i:i + 48] for i in range(0, len(missing), 48)]:
+                base = max(0, chunk[0] - 1)
+                expr = "+".join(f"eq(n\\,{i - base})" for i in chunk)
+                vf = f"select='{expr}',scale={w}:{h}:in_color_matrix=bt709:in_range=tv:out_range=pc:flags=area,format=bgr24"
+                cmd = ["ffmpeg", "-v", "error", "-ss", f"{base / self.fps:.6f}", "-i", str(path), "-map", "0:v:0", "-vf", vf,
+                       "-frames:v", str(len(chunk)), "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
+                got = [np.frombuffer(b, np.uint8).reshape(h, w, 3) for b in render_checks.stream_raw(cmd, w * h * 3)]
+                if len(got) != len(chunk):
+                    raise RuntimeError(f"{path.name}: selected {len(got)} of {len(chunk)} frames {chunk[:4]}..")
+                fetched.update(zip(chunk, got))
+        with lock:
+            fcache.update(fetched)
+            return {i: fcache[i] for i in want}
 
     def sample_frames(self, idx: Sequence[int], half: bool = True) -> dict[int, np.ndarray]:
         """BGR master frames (540x960 when half, else full res)."""

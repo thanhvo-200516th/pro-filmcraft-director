@@ -1858,8 +1858,8 @@
     {
      "name": "COMPOSE_LUMA_LIMIT",
      "value": [
-      16,
-      232
+      20,
+      228
      ],
      "mirror": "scripts/tools/fast_studio_compositor.py::COMPOSE_LUMA_LIMIT"
     }

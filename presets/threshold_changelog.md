@@ -10,7 +10,9 @@ baseline file. `origin_sha256` never changes: `meta_checks.threshold_record_prob
 baseline and must land on it, so a baseline value changed without its line fails `tests/test_rules_ledger.py`.
 
 origin_sha256 517bb5aa23dc269b9ffda9b72c6ab8531bebac021c9bbcb30386b77d7d0a9d6f
-baseline_sha256 758709fbe62a28f04bef5ddc4a0bd88c0f864032f03e789ebf59559f87d40d58
+baseline_sha256 09036d4fc19d4f6766455999b4af435f89c0fdef9e48d5057b5b2bbbd3edb5b1
 
 ## Changes
+
+threshold COMPOSE_LUMA_LIMIT [16,232] -> [20,228] 2026-12-01 x264 yuv420p DCT ringing headroom above Y=16 and below Y=235 with psy-rd=0 (demo_v11 master)
 

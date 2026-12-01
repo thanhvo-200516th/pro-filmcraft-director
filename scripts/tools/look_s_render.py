@@ -650,7 +650,8 @@ def build_plan(args: argparse.Namespace) -> dict:
         payload = {"v": VERSION, "scene": {k: v for k, v in sc.items() if k != "broll_info"}, "f": [f0, f1], "gear": gear.name,
                    "aroll": _file_key(aroll_p), "matte": matte["key"] if (matte and sc["needs_alpha"]) else None,
                    "broll": _file_key(Path(sc["broll_src"])) if sc.get("broll_src") else None,
-                   "clean_wall": [bool(args.clean_wall), float(args.wall_ref_t)], "occ": occ.GATE_VERSION, "clean_wall_v5": True}
+                   "clean_wall": [bool(args.clean_wall), float(args.wall_ref_t)], "occ": occ.GATE_VERSION, "clean_wall_v5": True,
+                   "luma_limit": list(fsc.COMPOSE_LUMA_LIMIT)}
         seg_hash = fsc.compute_segment_config_hash(payload)
         seg = segs / f"{re.sub(r'[^A-Za-z0-9_.-]', '_', sc['id'])}_{seg_hash}.mp4"
         plan_scenes.append({**sc, "f0": f0, "f1": f1, "frames": f1 - f0, "segment": str(seg), "segment_hash": seg_hash})
@@ -1048,6 +1049,9 @@ def _hook_auto(scenes: list[dict], overlays: list[dict], args: argparse.Namespac
             below = pred[-1] < mg.MIN_MEAN_DIFF
             sc["hook_motion"] = hm
         prod = _swept_product_box(sc, bbox, hm)
+        y_sh = int(sc.get("broll_y_shift") or 0)
+        if prod and y_sh > 0:
+            prod = [prod[0], min(H, prod[1] + y_sh), prod[2], min(H, prod[3] + y_sh)]
         hook = {"id": sc["id"], "t0": sc["t0"], "t1": sc["t1"], "product_bbox": prod}
         row = {"id": sc["id"], "t0": sc["t0"], "t1": sc["t1"], "source_mean_diff": probe["mean_diff"], "static": probe["static"],
                "stage": sc.get("stage"), "product_method": probe["product"]["method"], "product_bbox_source": bbox, "product_bbox": prod,
@@ -1184,6 +1188,22 @@ def _draw(sc: dict, t: float, ctx: dict, aroll: np.ndarray, alpha: np.ndarray | 
             base = fsc.render_product_stage(broll, s=float(sc["stage"]), zoom=_cam(sc, u, *CAM_DEFAULTS[mode]))
         else:
             base = _push(broll, _cam(sc, u, *CAM_DEFAULTS[mode]))
+        y_shift = int(sc.get("broll_y_shift") or 0)
+        if y_shift > 0:
+            M_sh = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, float(y_shift)]], np.float32)
+            base = cv2.warpAffine(base, M_sh, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            fe = min(H, y_shift + 120)
+            a_sh = np.clip((float(fe) - np.arange(fe, dtype=np.float32)) / 140.0, 0.0, 1.0)[:, None, None]
+            blur_top = cv2.GaussianBlur(base[:fe], (0, 0), 35.0).astype(np.float32)
+            base[:fe] = np.clip(base[:fe].astype(np.float32) * (1.0 - a_sh) + blur_top * a_sh + 0.5, 0, 255).astype(np.uint8)
+        scrim = float(sc.get("top_scrim") or 0.0)
+        if scrim > 0.0:
+            if not base.flags.writeable:
+                base = base.copy()
+            fe_s = 680
+            ys = np.arange(fe_s, dtype=np.float32)
+            a_s = np.clip(1.0 - np.clip((ys - 480.0) / 200.0, 0.0, 1.0), 0.0, 1.0)[:, None, None] * min(0.92, scrim)
+            base[:fe_s] = np.clip(base[:fe_s].astype(np.float32) * (1.0 - a_s) + 12.0 * a_s + 0.5, 0, 255).astype(np.uint8)
         out, _ = fsc.render_squircle_pip_window(base, aroll, pip_rect=PIP_RECTS.get(sc.get("pip", "br"), PIP_RECTS["br"]),
                                                 rx=44, rim_rgb=jewel, inner_zoom=1.02 + 0.04 * _ease(u))
         return out
@@ -1441,6 +1461,7 @@ def write_gate_inputs(plan: dict, args: argparse.Namespace, out_p: Path, wav: Pa
         audio_src="mix" if plan["audio"] else "aroll", audio_input_sha256=sha(wav), aroll_sha256=sha(Path(plan["aroll"]["path"])),
         scenes_sha256=sha(sc_p), matte=matte, waivers=rules_ledger.collect_waivers("look_s_render.py", args), track="B")
     summary = {"master_sha256": sha(out_p), "version": VERSION, "gear": g.name, "duration": plan["duration"],
+               "aroll": plan["aroll"],
                "scenes": [gate_scene_row(s) for s in plan["scenes"]], "matte": {**matte, "report": m.get("report")},
                "screen_vfx": plan["screen_vfx"], "fg_matte_clips": [], "overlays": len(ovs)}
     su_p.write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
