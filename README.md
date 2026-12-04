@@ -265,6 +265,10 @@ flowchart LR
     G -->|"exit 0"| P["Giao hàng"]
 ```
 
+Ba khung từ master Track A đã qua cổng (12,8 s · 18,6 s · 23,0 s): thẻ ảnh trên giấy sáng, cú cắt sang thẻ trắng kép ở 18,4 s (từng là điểm bị từ chối), và hộp kính `kt22` với tiêu đề nằm trọn trong hộp.
+
+![Ba khung mẫu của master Track A podcast_amber_orbit](docs/assets/track_a_podcast_amber_frames.jpg)
+
 ### 4.4 Bên trong `master_gate`
 
 ```mermaid
@@ -365,4 +369,4 @@ Container `video-agent` gắn thư mục `skills/` từ máy chủ. Cần có: N
 - Nguồn dưới 1080p/59,94 fps và thiếu B-roll sạch chỉ qua được khi người dùng duyệt ngoại lệ (và R5a không có ngoại lệ ở bản master).
 - SF Mono và DFVN là font độc quyền: dùng font thay thế đã khai báo.
 - Mô hình RVM giữ giấy phép GPL-3.0; skill chỉ tham chiếu bằng đường dẫn, không sao chép vào repo.
-- **Lỗi đã biết (chưa sửa), video mẫu Track A `podcast_amber_orbit`:** `master_gate --track A` từ chối master ở **18,43 s** (luật `R4b.flash_master`, 3 khung, độ sáng trung bình 245,6 so với trần 220). Chuỗi độ sáng quanh cú cắt sang cảnh thẻ trắng kép `PO05` là 157, 176 (hai khung flash, dưới trần), 197 (nền trắng), **227**, rồi tắt dần về 197. Đỉnh 227 không phải `white_flash_2f` và không phải lớp leak; nghi do lớp plate `kt21` cộng độ sáng lúc vào cảnh nhưng chưa đo. Các lỗi R9a (SSIM nền trắng), chữ tràn `kt22` và chính tả ASR của cùng video đã được sửa. Cổng giữ nguyên ngưỡng: master có lỗi này **không được giao** cho tới khi sửa nguồn.
+- **Track A trên video mẫu `podcast_amber_orbit`: `master_gate --track A` đạt (VERIFIED, exit 0), 5 luật Track A chạy, 0 lỗi, 0 ngoại lệ.** Ba nguyên nhân từng làm master bị từ chối đã được sửa tại nguồn, không nới ngưỡng: (1) canvas trắng thuần `#FFFFFF` của plate `kt19`/`kt21` làm khung mở đầu đạt độ sáng 255 (nay là mức giấy `WHITE_CARD_BASE_LEVEL` = 212, đỉnh toàn video 211,3 so với trần 220); (2) R9a đo SSIM trên khung nền trắng gần như phẳng (nay thay mẫu khác, hoặc chỉ dùng tương quan giọng và ghi advisory); (3) ngoại lệ ngầm "offline" của R9c bị gắn nhầm cho Track A (R9c chỉ áp dụng Track B). Lỗi chữ tràn `kt22` và 4 lỗi chính tả ASR đã biết cũng đã được sửa; chính tả ASR còn lại ngoài danh sách đó (ví dụ "kết cố") chưa được xử lý.

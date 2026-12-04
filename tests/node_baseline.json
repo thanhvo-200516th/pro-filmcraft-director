@@ -6,13 +6,13 @@
   "tests/test_compile_verdict.py": 15,
   "tests/test_concerns_routing.py": 3,
   "tests/test_contracts_v794.py": 5,
-  "tests/test_delivery_checks.py": 13,
+  "tests/test_delivery_checks.py": 14,
   "tests/test_doc_invariants.py": 16,
   "tests/test_ducking.py": 8,
   "tests/test_dviet_docs.py": 12,
   "tests/test_effect_presets.py": 6,
   "tests/test_filmcraft_cli.py": 13,
-  "tests/test_flash_presets.py": 4,
+  "tests/test_flash_presets.py": 5,
   "tests/test_flicker_schedule.py": 9,
   "tests/test_fonts_rule.py": 4,
   "tests/test_fonts_vi.py": 4,
@@ -59,7 +59,8 @@
   "tests/test_track_a_provenance.py": 15,
   "tests/test_v10_regressions.py": 5,
   "tests/test_v8_modules_smoke.py": 9,
-  "tests/test_voice_prep.py": 6
+  "tests/test_voice_prep.py": 6,
+  "tests/test_white_plate_open.py": 3
  },
  "runtime_skip_lines": 5
 }

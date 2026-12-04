@@ -548,7 +548,11 @@ def check_mirror_parity(ctx: Any) -> list[Finding]:
 
 
 def implicit_waivers(ctx: Any) -> list[dict]:
-    """Waivers master_gate must add to waivers_used: R9c `--allow-offline` when qa_frames are missing and tuple parity holds."""
+    """Waivers master_gate must add to waivers_used: R9c `--allow-offline` when qa_frames are missing and tuple parity holds.
+    R9c is a Track B rule (the .fcproj mirror of the 8-gate compile); Track A has no qa_frames and does not run R9c, so it never
+    gets this waiver (it made every Track A master WAIVED, exit 3, although all five Track A rules were clean)."""
+    if getattr(ctx, "track", "B") != "B":
+        return []
     if _qa_frames(ctx) or tuple_parity(ctx) or stale_fcproj(ctx):
         return []
     return [dict(OFFLINE_WAIVER)]

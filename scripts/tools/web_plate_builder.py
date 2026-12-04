@@ -71,6 +71,12 @@ THIS_FILE = Path(__file__).resolve()
 SCRIPTS_DIR = THIS_FILE.parent.parent
 if str(THIS_FILE.parent) not in sys.path:
     sys.path.insert(0, str(THIS_FILE.parent))
+
+import flash_presets as _flash_presets  # noqa: E402
+
+# R4b: the full-canvas white-polarity plates (kt19 / kt21) open on their bare canvas, before any text or card is drawn, so the canvas
+# must already sit under the gate's mean-luma cap: the same paper level as the director's white-card segment (flash_presets).
+PAPER_CSS = "rgb({0}, {0}, {0})".format(_flash_presets.WHITE_CARD_BASE_LEVEL)
 import font_manifest as _fm  # noqa: E402  (v10.0.2 R8a / R8b: presets/fonts_manifest.json)
 from font_manifest import FontError  # noqa: E402,F401  (re-exported: render_web_plates_batch raises it)
 ENGINE_MJS = SCRIPTS_DIR / "web_cinema_plate_engine.mjs"
@@ -8745,7 +8751,7 @@ def _build_kt19_white_card_behind_orange_title(props: dict[str, Any], width: int
       position: relative;
       width: {width}px;
       height: {height}px;
-      background: #FFFFFF;
+      background: {PAPER_CSS};
       overflow: hidden;
       will-change: opacity;
     }}
@@ -9281,7 +9287,7 @@ def _build_kt21_white_dual_card_ribbon_swap(props: dict[str, Any], width: int, h
       position: relative;
       width: {width}px;
       height: {height}px;
-      background: #FFFFFF;
+      background: {PAPER_CSS};
       overflow: hidden;
       will-change: opacity;
     }}

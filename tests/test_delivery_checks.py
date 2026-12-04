@@ -331,6 +331,18 @@ def test_r9c_missing_qa_frames_waived_not_verified() -> None:
     print("[PASS] no qa_frames -> WAIVED 3 (user approval -> exit 0); no qa_frames + tuple mismatch -> REJECTED 1")
 
 
+def test_r9c_offline_waiver_is_track_b_only() -> None:
+    """Real defect (Track A demo): no qa_frames -> the implicit R9c waiver turned a clean Track A master into WAIVED (exit 3), although
+    R9c is not a Track A rule. Track A: no implicit waiver. Track B keeps it (negative control: the same ctx as Track B is WAIVED)."""
+    with tempfile.TemporaryDirectory(prefix="pfd_dc_") as td:
+        ctx = _mirror_case(Path(td), qa=False)
+        assert dc.implicit_waivers(ctx) == [dc.OFFLINE_WAIVER], "Track B must keep the offline waiver"
+        ctx.track = "A"
+        assert dc.implicit_waivers(ctx) == [], "Track A must not get the R9c offline waiver"
+        assert rules_ledger.verdict([], dc.implicit_waivers(ctx), []) == ("VERIFIED", 0)
+    print("[PASS] R9c offline waiver: Track B only; a clean Track A master is VERIFIED, not WAIVED")
+
+
 def test_checks_registry() -> None:
     rules = {r for c in dc.CHECKS for r in c.rules}
     assert rules == {"R3c.master_loudness", "R3d.look_s_profile_lock", "R9a.audio_binding", "R9c.mirror_parity"}, rules
