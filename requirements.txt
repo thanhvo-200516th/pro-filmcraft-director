@@ -1,4 +1,4 @@
-# pro-filmcraft-director v10.0.0 — Python packages (install into ~/.venvs/video-skills)
+# pro-filmcraft-director v11.0.0 — Python packages (install into ~/.venvs/video-skills)
 # Non-pip requirements (REQUIRED; checked by scripts/env_status.py):
 #   FilmCraft >= 0.13.0   ~/.local/bin/filmcraft (or $CRAFT_BIN_DIR); compile gates 4/5 drive it via the vendored craftctl
 #   Xvfb (or Xephyr)      X server craftctl starts FilmCraft on ($CRAFT_DISPLAY, default :93); apt install xvfb

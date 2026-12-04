@@ -45,7 +45,7 @@ if str(_TOOLS) not in sys.path:
 import rules_ledger  # noqa: E402
 from gate_api import InputError  # noqa: E402
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm"}
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"}
 AROLL_RE = re.compile(r"a[-_ ]?roll", re.I)

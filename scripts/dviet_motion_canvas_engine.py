@@ -2471,7 +2471,7 @@ def _cli(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(rep, ensure_ascii=False, indent=2))
         return 0
 
-    parser = argparse.ArgumentParser(description="DVIET Full-Screen Living Motion-Design Canvas Engine (v10.0.0)")
+    parser = argparse.ArgumentParser(description="DVIET Full-Screen Living Motion-Design Canvas Engine (v11.0.0)")
     parser.add_argument("--list", action="store_true", help="Print JSON catalog of all 4 animated stage generators and themes")
     parser.add_argument("--stage", help="Stage name (`timeline_playhead_stage`, `concentric_lock_lab_stage`, `giant_numeral_3d_ui_stage`, `bento_kinetic_matrix_stage`)")
     parser.add_argument("--spec", default="{}", help="Inline JSON object or path to JSON spec file")

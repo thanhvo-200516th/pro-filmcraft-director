@@ -30,7 +30,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 LEAD_S = 0.02      # the beat starts this much before its first anchor word
 GAP_S = 0.05       # and ends this much before the next beat starts
 MAX_DUR_S = 2.6

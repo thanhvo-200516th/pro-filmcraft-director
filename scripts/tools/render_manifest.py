@@ -29,7 +29,7 @@ if str(_TOOLS) not in sys.path:
 
 from gate_api import EXIT_INPUT, EXIT_OK, InputError  # noqa: E402
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 SUFFIX = ".render.json"
 SCHEMA = {"kind": "base|composite", "video_sha256": str, "width": int, "height": int, "fps": "60/1", "gear": "draft|master",
           "overlays_count": int, "overlays_sha256": "str|None", "plates": [{"id", "at", "dur", "sha256"}],

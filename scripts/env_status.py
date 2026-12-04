@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
 VENDOR = SKILL_ROOT / "scripts" / "vendor" / "ovs_core"

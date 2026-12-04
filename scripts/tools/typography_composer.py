@@ -7832,7 +7832,7 @@ def _run_self_tests() -> int:
 
 def _cli(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Universal Studio Director v10.0.0 — Syllable-Locked @__dviet Kinetic Beat Planner, Dual-Rail Cranial Lock & 4-Act Jewel Toolkit"
+        description="Universal Studio Director v11.0.0 — Syllable-Locked @__dviet Kinetic Beat Planner, Dual-Rail Cranial Lock & 4-Act Jewel Toolkit"
     )
     ap.add_argument("--list", dest="flag_list", action="store_true", help="Print JSON catalog of all v7.1 kinetic templates, palettes, presets, and camera/J-cut modes")
     ap.add_argument("--self-test", action="store_true", help="Run built-in v7.0 + v7.1 typography physics & Cranial Lock self-tests")

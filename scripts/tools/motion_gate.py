@@ -46,7 +46,7 @@ from typing import Any, Sequence
 import cv2
 import numpy as np
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 FLASH_DIFF = 18.0          # [UOC] mean gray diff (0..255) above which a frame pair is a cut / white flash, not camera motion
 STATIC_DIFF = 1.0          # [UOC] frame diff below this is "static" (the v3 window measured 1.20 mean, many frames < 1.0)
 STATIC_MAX_S = 0.6         # [UOC] longest tolerated static run
@@ -546,7 +546,7 @@ def _parse_mask(txt: str) -> tuple[float, float, float, float]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="v10.0.0 hook motion gate on a rendered preview (JSON on stdout, exit 1 when not ok)")
+    ap = argparse.ArgumentParser(description="v11.0.0 hook motion gate on a rendered preview (JSON on stdout, exit 1 when not ok)")
     ap.add_argument("video")
     ap.add_argument("--mask", action="append", type=_parse_mask, default=[], help="normalised x0,y0,x1,y1 to ignore (PiP / text box); repeatable")
     ap.add_argument("--t0", type=float, default=0.0, help="window start in s (default 0: the whole 0-3.4 s hook)")

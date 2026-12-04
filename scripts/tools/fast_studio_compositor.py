@@ -3413,7 +3413,7 @@ def _build_arg_parser() -> "argparse.ArgumentParser":
     ap = argparse.ArgumentParser(
         prog="fast_studio_compositor.py",
         description=(
-            "Universal Studio Director v10.0.0 — Fast Studio Framing & FFmpeg Compositor. This CLI is a plain re-encode "
+            "Universal Studio Director v11.0.0 — Fast Studio Framing & FFmpeg Compositor. This CLI is a plain re-encode "
             "at the chosen gear; the studio look is the Python API or the Look S driver look_s_render.py (scenes.json -> master MP4)."
         ),
     )

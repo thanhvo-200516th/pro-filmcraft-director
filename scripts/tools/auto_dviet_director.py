@@ -59,7 +59,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 SKILL_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
 TOOLS_DIR = SCRIPTS_DIR / "tools"
@@ -3008,7 +3008,7 @@ def _run_self_test() -> int:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Pro FilmCraft Director v10.0.0 — 1-Command Autonomous @__dviet & Podcast Amber Orbit Video Editor"
+        description="Pro FilmCraft Director v11.0.0 — 1-Command Autonomous @__dviet & Podcast Amber Orbit Video Editor"
     )
     parser.add_argument("--input", type=Path, help="Input raw video (.mp4/.mov), multi-clip directory, or .fcproj seed")
     parser.add_argument("--out-dir", type=Path, help="Output directory for Master MP4, .fcproj, plan, and discriminator logs")

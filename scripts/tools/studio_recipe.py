@@ -38,7 +38,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 PRESET = Path(__file__).resolve().parent.parent.parent / "presets" / "studio_scene_recipe.json"
 
 

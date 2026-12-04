@@ -5038,7 +5038,7 @@ def render_smoke_showcase(out_jpg: Path | str, *, concurrency: int = 4) -> Path:
 
 def _parse_cli(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Pro FilmCraft Director v10.0.0 — Volumetric 3D Assets & Icons Procedural Library"
+        description="Pro FilmCraft Director v11.0.0 — Volumetric 3D Assets & Icons Procedural Library"
     )
     parser.add_argument(
         "--self-test",

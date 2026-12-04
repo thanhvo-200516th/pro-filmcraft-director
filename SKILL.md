@@ -1,12 +1,12 @@
 ---
 name: pro-filmcraft-director
 description: >-
-  Use when the user wants to turn a raw talking-head video, a pre-cut rough-cut, a multi-clip folder or an existing .fcproj into a 9:16 60fps Broadcast Master MP4 (-14 LUFS; 16:9 only on explicit request) plus an editable FilmCraft .fcproj: studio or brand edits, verbatim Vietnamese kinetic typography, B-roll, 3D icons, SFX, the @__dviet look, or a one-command industry edit. Pro FilmCraft Director v10.0.0 unifies two engines. Track A, the 1-command Composable Cross-Industry Engine: run_director.sh, scene_graph_compiler.py, 7 Style-DNA cartridges, learn_from_reference.py, 10 non-SaaS industry packs, 6,720 styles, kt01..kt34 kinetic templates, YuNet subject tracking, strict_silence_only zero-voice-loss. Track B, the Universal Cinema Look S / Look D engine: TikTok L-safe zone, Typography v8.1 (FP1..FP6, PAL_*, sub_01..sub_10), look_s_render.py, Full-Head Studio Rounded Cards & Squircle PiP, v8_compositor_fx.py and the 8-gate compile_and_verify.py compiler.
+  Unified video editing director for FilmCraft (.fcproj) and EffectCraft (.ecproj): turns raw talking-head video, rough-cuts, multi-clip folders, scripts (A-Roll HeyGen / B-Roll Flow & Muse + CLIP auto-footage), or existing projects into 9:16 60fps Broadcast Master MP4 (-14 LUFS; 16:9 opt-in) with verbatim Vietnamese kinetic typography, 3D icons, SFX, clean metadata, and style learning. Pro FilmCraft Director v11.0.0 unifies Track A (1-command Composable Cross-Industry Engine: run_director.sh, 7 Style-DNA, 10 industry packs, YuNet tracking, zero-voice-loss), Track B (Universal Cinema Look S / Look D: TikTok L-safe zone, Typography v8.1, Full-Head Cards, 8-gate compile_and_verify.py), Track C (EffectCraft 60fps SaaS/OPA Motion Graphics), plus A-Roll/B-Roll batch production, CLIP auto-footage, and 5-phase style training.
 metadata:
-  version: "10.0.0"
+  version: "11.0.0"
 ---
 
-# Pro FilmCraft Director (`v10.0.0`) — Unified Composable Cross-Industry & Universal Cinema Director
+# Pro FilmCraft Director (`v11.0.0`) — Unified Composable Cross-Industry & Universal Cinema Director
 
 Turn **1 raw video**, a **pre-cut rough-cut (`rough_cut_norm14.mp4`)**, a **multi-clip folder**, or an **existing `.fcproj`** into a **`1080×1920 @ 60fps` (`9:16` strict default; `16:9` opt-in only)** Broadcast Master `.mp4` (`-14.0 LUFS`, `<= -1.2 dBTP`, `0.0ms` lip-sync) AND an **editable, portable FilmCraft project (`.fcproj`)** with **0% voice loss**, **100% verbatim full-sentence typography**, **simultaneous 3D icons or B-roll**, and **subject-tracked motion**.
 
@@ -84,9 +84,10 @@ Python 3.10+ venv `~/.venvs/video-skills` ([`requirements.txt`](./requirements.t
 - **Historical:** [15 tiers & epistemic QA (v5.1)](./references/15_adaptive_tiers_and_epistemic_qa_v51.md) · [16 multicolour `S01..S18` (v5.2)](./references/16_v52_multicolor_4group_subtext_and_seamless_flow.md) · [17 Era-2 manifesto (v6.0)](./references/17_v60_dviet_era2_manifesto_architecture.md) · [18 `10×8` matrix (v7.0)](./references/18_v70_universal_studio_10x8_and_45582_microbridges.md)
 - **v8.1 archive:** [31 Universal Cinema & Look S manual](./references/31_v81_universal_cinema_and_look_s_manual.md) (full text of every stub here)
 - **v10 engines (Track A):** [32 autonomous `@__dviet` engine & discriminator (v8.0)](./references/32_v80_autonomous_dviet_engine_and_discriminator.md) · [33 luxury 3D typography shaders & icons (v8.3)](./references/33_v83_luxury_3d_typography_shaders_and_3d_icon_library.md) · [34 composable cross-industry & Style-DNA (v9.0)](./references/34_v90_composable_cross_industry_and_style_dna.md) · [35 subject-tracked kinetic & zero-voice-loss (v9.5)](./references/35_v95_subject_tracked_kinetic_and_zero_voice_loss.md) · [36 Google Flow 3D assets](./references/36_flow_3d_assets.md)
+- **v11 unified modules:** [37 A-Roll/B-Roll, batch & studio helpers](./references/37_aroll_broll_and_batch.md) · [38 Auto-Footage CLIP B-roll](./references/38_auto_footage_clip.md) · [39 Video Style Trainer & metadata strip](./references/39_style_trainer.md) · [40 Track C EffectCraft SaaS/OPA Studio](./references/40_effectcraft_track_c.md)
 
 ### 2.8. Scripts index
-Core tools: 2.2 · helpers: 2.3 · Track A engines: 1.3 · vendored core `scripts/vendor/ovs_core/` (`edit_rules.py`, `spec_lint.py`, `audio_levels.py`, `audit_sfx.py`, `fc_build.py`, `fc_build_fast.py`, `fc_export.py`, `craftctl.py`; [`PROVENANCE.md`](./scripts/vendor/ovs_core/PROVENANCE.md)) + `scripts/vendor/fc_build_fast.py` + `data/yunet.onnx`. *Full text:* ref 31 §2.8.
+Core tools: 2.2 · helpers: 2.3 · Track A engines: 1.3 · v11 unified modules: `scripts/production/` (A-Roll/B-Roll, batch, chroma, `open_in_app.py`, `fc_fast_patch.py`), `scripts/footage/` (`footage.py` CLIP B-roll), `scripts/effectcraft/` (Track C `.ecproj`), `scripts/tools/style_trainer.py`, `scripts/tools/strip_metadata.py` · vendored core `scripts/vendor/ovs_core/` (`edit_rules.py`, `spec_lint.py`, `audio_levels.py`, `audit_sfx.py`, `fc_build.py`, `fc_build_fast.py`, `fc_export.py`, `craftctl.py`; [`PROVENANCE.md`](./scripts/vendor/ovs_core/PROVENANCE.md)) + `scripts/vendor/fc_build_fast.py` + `data/yunet.onnx`. *Full text:* ref 31 §2.8.
 
 ## 3. Process
 ### 3.1. Preflight

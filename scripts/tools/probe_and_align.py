@@ -76,7 +76,7 @@ if _TOOLS_DIR not in sys.path:
     sys.path.insert(0, _TOOLS_DIR)
 import rules_ledger  # noqa: E402  (v10.0.2: R11b.source_spec findings)
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 SKILL_ROOT = Path(__file__).resolve().parents[2]
 HAAR_CASCADE_XML = SKILL_ROOT / "data" / "haarcascade_frontalface_default.xml"
 TEXT_VI_JSON = SKILL_ROOT / "data" / "text_vi.json"
@@ -6200,7 +6200,7 @@ def run_v6_self_tests() -> int:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="probe_and_align.py",
-        description="Universal Stateless Ingest, Probe, Audit, Alignment, 10x8 Industry Routing & Safe-Zone Engine v10.0.0.",
+        description="Universal Stateless Ingest, Probe, Audit, Alignment, 10x8 Industry Routing & Safe-Zone Engine v11.0.0.",
     )
     parser.add_argument(
         "--input",

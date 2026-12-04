@@ -61,7 +61,7 @@ except Exception:  # pragma: no cover
     _cv2 = None
 
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 TICKS_PER_SEC = 254_016_000_000
 TOOLS_DIR = Path(__file__).resolve().parent
 SCRIPTS_DIR = TOOLS_DIR.parent
@@ -5243,7 +5243,7 @@ def gate_track_a(res: dict[str, Any], args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Pro-FilmCraft Director v10.0.0 — Unified Cross-Industry Scene-Graph Compiler"
+        description="Pro-FilmCraft Director v11.0.0 — Unified Cross-Industry Scene-Graph Compiler"
     )
     parser.add_argument("--input", type=Path, help="Input A-roll video file or directory of clips.")
     parser.add_argument("--out-dir", type=Path, help="Output directory for scene_graph.v9.json, MP4, .fcproj, and QA sheet.")

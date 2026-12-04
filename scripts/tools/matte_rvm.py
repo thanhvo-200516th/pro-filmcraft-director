@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""matte_rvm.py (v10.0.0) — RVM (Robust Video Matting, recurrent, people-only) person matte of the A-roll (rule R10a, SPEC 2.1).
+"""matte_rvm.py (v11.0.0) — RVM (Robust Video Matting, recurrent, people-only) person matte of the A-roll (rule R10a, SPEC 2.1).
 
     matte_rvm.py --aroll A.mp4 --out work/alpha.npy --report work/matte_report.json [--model PATH]
                  [--fps 30] [--long-side 1280] [--downsample-ratio 0.375] [--threads 4]
@@ -32,7 +32,7 @@ if str(_TOOLS) not in sys.path:
 
 from gate_api import EXIT_INPUT, EXIT_OK, EXIT_REJECTED, InputError  # noqa: E402
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 MODEL_ENV = "PFD_RVM_MODEL"
 BACKEND = "rvm"
 DEFAULT_FPS = 30.0

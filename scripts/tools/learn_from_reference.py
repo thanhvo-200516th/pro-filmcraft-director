@@ -358,7 +358,7 @@ def write_domain_style_dna(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Pro FilmCraft Director v10.0.0 Reference-to-Style-DNA Distillation Engine"
+        description="Pro FilmCraft Director v11.0.0 Reference-to-Style-DNA Distillation Engine"
     )
     parser.add_argument("--videos", nargs="+", type=Path, required=True, help="One or more reference video files")
     parser.add_argument("--style-id", required=True, type=str, help="Unique style_id (e.g. podcast_amber_orbit)")

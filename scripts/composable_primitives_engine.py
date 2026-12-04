@@ -3841,7 +3841,7 @@ def run_self_test() -> dict[str, Any]:
 
 def _build_cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Pro FilmCraft Director v10.0.0 — 5-Axis Composable Primitives & 11-Industry Engine"
+        description="Pro FilmCraft Director v11.0.0 — 5-Axis Composable Primitives & 11-Industry Engine"
     )
     parser.add_argument("--self-test", action="store_true", help="Run full v9.0.0 verification suite")
     parser.add_argument("--list-packs", action="store_true", help="List all 11 Industry Knowledge Packs")

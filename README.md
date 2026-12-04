@@ -1,4 +1,4 @@
-# Pro FilmCraft Director (`pro-filmcraft-director` · v10.0.0)
+# Pro FilmCraft Director (`pro-filmcraft-director` · v11.0.0)
 
 Skill dựng video dọc `9:16` (`1080×1920 @ 60 fps`) từ một video talking-head thô, một thư mục clip hoặc một `.fcproj` có sẵn. Skill cho ra **MP4 master** và **`.fcproj` chỉnh sửa được** trong FilmCraft, với chữ động tiếng Việt đúng nguyên văn, B-roll, SFX và âm thanh chuẩn `-14 LUFS`.
 

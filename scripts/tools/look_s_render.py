@@ -69,7 +69,7 @@ import text_layout as tl  # noqa: E402
 from gate_api import EXIT_REJECTED, EXIT_WAIVED  # noqa: E402,F401
 from gate_api import InputError as GateInputError  # noqa: E402
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 W, H = fsc.LOOK_S_W, fsc.LOOK_S_H
 # v10.0.2: the unified gate exit codes (gate_api): 0 ok, 1 rejected / render failure, 2 input (a voice guard rejection is an
 # input error), 3 waived (only master_gate returns it)
@@ -1473,7 +1473,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="look_s_render.py",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        description="Look S driver (v10.0.0): render a studio_recipe scenes.json over a 9:16 A-roll (drawn at 1080x1920) into the "
+        description="Look S driver (v11.0.0): render a studio_recipe scenes.json over a 9:16 A-roll (drawn at 1080x1920) into the "
                     "compositor master MP4. Stateless: every segment is cached in --work by a config hash.",
         epilog="usage: look_s_render.py --scenes scenes.json --words words_tl.json --aroll aroll.mp4 --work WORK --out master.mp4 "
                "[--draft | --master] [--broll-dir DIR] [--alpha-npy alpha.npy] [--dry-run]\n"

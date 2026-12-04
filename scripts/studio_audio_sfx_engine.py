@@ -2092,7 +2092,7 @@ def _run_self_test() -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v10.0.0 Studio Audio, LPF & Organic Foley Engine")
+    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v11.0.0 Studio Audio, LPF & Organic Foley Engine")
     parser.add_argument("--ensure-sfx-pack", action="store_true", help="Synthesize/verify 20 procedural SFX WAVs in cache")
     parser.add_argument("--self-test", action="store_true", help="Run deterministic DSP & EBU R128 self-test")
     parser.add_argument("--voice", type=Path, default=None, help="Input jump-cut voice WAV/MP4")

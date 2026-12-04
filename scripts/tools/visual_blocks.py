@@ -2880,7 +2880,7 @@ def _cli(argv: Sequence[str] | None = None) -> int:
 
     # Direct top-level `--canvas <stage> [--spec '{...}'] -o stage.mp4` shortcut
     if "--canvas" in eff_argv and (not eff_argv or eff_argv[0] not in ("render", "render-canvas", "lint-prompt", "list")):
-        c_parser = argparse.ArgumentParser(description="Render a Living Motion-Design Canvas (.mp4), visual_blocks v10.0.0")
+        c_parser = argparse.ArgumentParser(description="Render a Living Motion-Design Canvas (.mp4), visual_blocks v11.0.0")
         c_parser.add_argument("--canvas", required=True, help="Stage name (`timeline_playhead_stage`, `concentric_lock_lab_stage`, `giant_numeral_3d_ui_stage`, `bento_kinetic_matrix_stage`)")
         c_parser.add_argument("--spec", default="{}", help="Inline JSON spec string or path to `.json` spec file")
         c_parser.add_argument("-o", "--output", required=True, help="Output `.mp4` path")
@@ -2892,7 +2892,7 @@ def _cli(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 
-    parser = argparse.ArgumentParser(description="Stateless 13-Primitive Visual Blocks, 4 Living Motion Canvases & B-Roll Hygiene Toolkit (v10.0.0)")
+    parser = argparse.ArgumentParser(description="Stateless 13-Primitive Visual Blocks, 4 Living Motion Canvases & B-Roll Hygiene Toolkit (v11.0.0)")
     parser.add_argument("--list", action="store_true", help="Print JSON schema of all 13 visual primitives and 4 animated motion canvases")
     sub = parser.add_subparsers(dest="cmd", required=False)
 

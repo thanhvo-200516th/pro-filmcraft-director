@@ -510,7 +510,7 @@ def run_self_test() -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v10.0.0 — 134/134 Vietnamese Font Guard")
+    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v11.0.0 — 134/134 Vietnamese Font Guard")
     parser.add_argument("--self-test", action="store_true", help="Run pure-Python cmap & blacklist self-test")
     parser.add_argument("--verify", type=str, default=None, help="Verify a single .ttf/.otf/.ttc font path")
     parser.add_argument("--discover", action="store_true", help="List discovered verified 134/134 Vietnamese fonts")

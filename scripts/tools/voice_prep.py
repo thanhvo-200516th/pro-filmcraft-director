@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""voice_prep.py (v10.0.0) — prepare the A-roll voice for the Look S mix (rule R3a.voice_prep, SPEC 1.3).
+"""voice_prep.py (v11.0.0) — prepare the A-roll voice for the Look S mix (rule R3a.voice_prep, SPEC 1.3).
 
     voice_prep.py --input A.mp4|wav --out work/voice_prep.wav --audio-profile studio_14 --report work/voice_prep.json
 
@@ -35,7 +35,7 @@ if str(_TOOLS) not in sys.path:
 import rules_ledger  # noqa: E402
 from gate_api import EXIT_INPUT, EXIT_OK, EXIT_REJECTED, Finding, InputError  # noqa: E402
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 RULES_JSON = _TOOLS.parent / "vendor" / "ovs_core" / "rules.json"
 SR = 48000
 VOICE_PREP_LUFS_OFFSET = -0.2      # loudness target = profile target_lufs + this

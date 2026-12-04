@@ -13685,7 +13685,7 @@ def _load_props_arg(raw_props: str | None) -> dict[str, Any]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Universal Studio Director v10.0.0 — Web-Cinema Studio RGBA Plate & 60fps Kinetic Typography Builder"
+        description="Universal Studio Director v11.0.0 — Web-Cinema Studio RGBA Plate & 60fps Kinetic Typography Builder"
     )
     parser.add_argument("--list", action="store_true",
                         help=f"List all {len(TEMPLATE_DEFAULTS)} built-in Studio & Kinetic Typography templates "

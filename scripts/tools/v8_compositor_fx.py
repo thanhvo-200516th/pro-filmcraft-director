@@ -1735,7 +1735,7 @@ def _run_self_test() -> int:
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Pro FilmCraft Director v10.0.0 Multi-Layer Cinema Compositor & FX Engine (9:16 default, 16:9 opt-in)."
+        description="Pro FilmCraft Director v11.0.0 Multi-Layer Cinema Compositor & FX Engine (9:16 default, 16:9 opt-in)."
     )
     p.add_argument("--plan", type=Path, help="Path to v8_edit_plan.json")
     p.add_argument("--out", type=Path, help="Output master MP4 path")

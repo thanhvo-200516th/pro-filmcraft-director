@@ -2011,7 +2011,7 @@ def run_self_test() -> dict[str, Any]:
 
 def _build_cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="v10.0.0 Luxury Vietnamese Metallic & 3D Glossy Typography Shader Library"
+        description="v11.0.0 Luxury Vietnamese Metallic & 3D Glossy Typography Shader Library"
     )
     parser.add_argument("--self-test", action="store_true", help="Run full shader library self-test")
     parser.add_argument(

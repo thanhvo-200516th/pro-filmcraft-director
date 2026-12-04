@@ -53,7 +53,7 @@ from gate_api import (  # noqa: E402
     EXIT_INPUT, EXIT_OK, EXIT_REJECTED, EXIT_WAIVED, Check, Finding, InputError,
 )
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 SKILL_ROOT = _TOOLS.parent.parent
 MASTER_FPS = 60
 MASTER_SIZE = (1080, 1920)

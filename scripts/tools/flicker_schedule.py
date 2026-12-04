@@ -28,7 +28,7 @@ from typing import Any, Callable, Iterable, Sequence
 
 import numpy as np
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 SILHOUETTE_HEX = "FFFBF0"
 # (state, frames): the 8 frames measured on 7664447 at 60 fps.
 DEFAULT_OPENER_STATES: tuple[tuple[str, int], ...] = (

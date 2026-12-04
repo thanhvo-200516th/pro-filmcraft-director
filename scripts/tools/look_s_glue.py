@@ -40,7 +40,7 @@ import render_manifest  # noqa: E402
 import rules_ledger  # noqa: E402
 from gate_api import Finding, InputError  # noqa: E402
 
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 SKILL_ROOT = Path(__file__).resolve().parents[2]
 LOOK_S_AUDIO_PROFILE = "studio_14"  # R3d: the profile compile must use for a Look S spec
 DEFAULT_CATALOG = SKILL_ROOT / "presets" / "sfx_catalog.json"

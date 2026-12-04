@@ -1195,7 +1195,7 @@ def evaluate_dviet_parity(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v10.0.0 @__dviet Empirical Style Discriminator")
+    parser = argparse.ArgumentParser(description="Pro FilmCraft Director v11.0.0 @__dviet Empirical Style Discriminator")
     parser.add_argument("video", type=Path, help="Input MP4/MOV video file to benchmark")
     parser.add_argument("--plan", type=Path, default=None, help="Optional edit plan / report JSON")
     parser.add_argument("--words", type=Path, default=None, help="Optional word/transcript alignment JSON")

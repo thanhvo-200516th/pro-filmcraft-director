@@ -99,7 +99,7 @@ if _TOOLS_DIR not in sys.path:
 import rules_ledger  # noqa: E402  (v10.0.2 rules system: every compile finding goes through rules_ledger.report)
 from gate_api import EXIT_INPUT, Finding, InputError  # noqa: E402
 
-COMPILER_VERSION = "10.0.0"
+COMPILER_VERSION = "11.0.0"
 VOICE_PEAK_INNER_MARGIN_DB = 0.08  # ledger R3a mirror: voice gain is kept this far inside rules.json voice_peak_dbfs
 TICKS_PER_SECOND = 254_016_000_000
 SR = 48000
