@@ -38,7 +38,9 @@ tmp/
 
 # Local training scratch renders, downloaded refs, symlinks & legacy archive
 training/station*/
+training/station_v13_*/
 training/full_40s_*/
+hyperframes_compositions/
 training/xuanart_ref/
 training/pinterest_expand/
 training/_ref_*

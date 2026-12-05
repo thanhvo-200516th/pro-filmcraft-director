@@ -1,9 +1,9 @@
-# Pro FilmCraft Director (`v12.5.0` — Golden Release)
+# Pro FilmCraft Director (`v13.0.0` — Hybrid FilmCraft + HyperFrames Release)
 
-**AI Video Editing Director chuẩn Senior Editor** cho video talking-head, agency & editorial 9:16 — tách biệt hoàn toàn **Bộ não Biên tập (`brain/`)**, **Video Design System (`styles/`)**, và **Lõi dựng FFmpeg + Playwright WAAPI xác định (`engine/`)**.
+**AI Video Editing Director chuẩn Senior Editor** cho video talking-head, agency & editorial 9:16 — tách biệt hoàn toàn **Bộ não Biên tập (`brain/`)**, **Video Design System (`styles/`)**, và **Lõi dựng 4 chế độ `--mode` (`engine/` + `engine/adapters/`)** kết hợp **FilmCraft `0.21.0` `.fcproj`** (trục timeline NLE ~70%) + **HyperFrames `v0.10.15`** (lớp đồ họa/motion `ProRes 4444` ~30–35%) kèm cơ chế tự fallback về **Playwright `v12.5`** an toàn 100%.
 
-> **Chuẩn thông số đã kiểm định trên bản Full Master 40.8s (`v8`):**
-> `1080×1920 @ 60fps` · `bt709` / `color_range=tv` · `video 40.767s / audio 40.746s` · **`-14.06 LUFS` / `-1.2 dBTP`** · **`43` SFX 3 tầng** (`T1: 5 · T2: 12 · T3: 26`, chống lặp 6s) · **`10/10` nguồn B-roll không trùng lặp** · **`master_gate.py` PASS (0 lỗi)**.
+> **Chuẩn thông số đã kiểm định trên bản Full Master 40.8s (`v13.0.0`):**
+> `1080×1920 @ 60fps` · `bt709` / `color_range=tv` · `video 40.767s / audio 40.746s` · **`-14.06 LUFS` / `-1.2 dBTP`** · **`5/14` beat (35.7%) render bằng HyperFrames `v0.10.15` ProRes 4444 (`0` lỗi fallback)** · **`master_40s_v13_hf.fcproj`** (`4` tracks, `14` markers, `filmcraft_cli.py open`: `ok: true`, `missingMedia: 0`) · **`master_gate.py` PASS** · **`4/4` bộ test PASS 100%**.
 
 ---
 
@@ -14,8 +14,8 @@ pro-filmcraft-director/
 ├── SKILL.md                          # Hợp đồng điều phối gọn (38 dòng) cho AI Agent
 ├── README.md                         # Tài liệu vận hành & thư viện trực quan
 ├── docs/
-│   ├── BUILD_PLAYBOOK.md             # Nhật ký tiến hóa v11 -> v12.5.0 & 10 luật chống thoái hóa
-│   └── assets/                       # 6 ảnh kiểm chứng trực quan (Specimen, Motion Strip, QA)
+│   ├── BUILD_PLAYBOOK.md             # Nhật ký tiến hóa v11 -> v13.0.0 & 10 luật chống thoái hóa
+│   └── assets/                       # 7 ảnh kiểm chứng trực quan (Specimen, Motion Strip, QA v8 & đối chiếu v13 HyperFrames)
 ├── brain/                            # Khối 1: Bộ não Video Editor
 │   ├── 01_story_emotion_arc.md       # 6 vai cảm xúc: HOOK -> BUILDUP -> TENSION -> PROOF -> PAYOFF -> CTA
 │   ├── 02_rhythm_pacing_flow.md      # Nhịp cắt không đều máy, micro-pause 150-300ms, J/L-cut, Polarity 3-punch
@@ -35,7 +35,10 @@ pro-filmcraft-director/
 │   ├── broll_director.py             # CLIP 256-clip + --assets / --demo-fill (product_video_card, polaroid_fan_3, before_after, CTA mockup)
 │   ├── overlay_renderer.py           # Playwright/Chrome WAAPI -> .mov alpha nền trong suốt + visual_events.json
 │   ├── audio_designer.py             # Event-Driven 3-Tier SFX + BGM ducking/swell + 300ms resolve -> -14.0 LUFS
-│   ├── composer.py                   # FFmpeg 60fps: push-in/pull-out mượt, dual micro-shake, warm amber edge, Paper 1.mp4, khóa -t
+│   ├── composer.py                   # Điều phối 4 chế độ --mode (fast-mp4 | filmcraft-only | filmcraft+playwright | filmcraft+hyperframes)
+│   ├── adapters/                     # Lớp kết nối NLE & Motion Engine (v13.0.0)
+│   │   ├── filmcraft_adapter.py      # Xuất *.craft.json & .fcproj chuẩn FilmCraft 0.21.0 (native_text hoặc alpha_mov)
+│   │   └── hyperframes_adapter.py    # Render ~30-35% beat hero qua HyperFrames v0.10.15 ProRes 4444 + tự fallback Playwright v12.5
 │   └── master_gate.py                # Cổng chặn cứng: lệch A/V > 0.25s, sai color_range, placeholder rác, lỗi Safe Zone
 ├── presets/                          # Khối 4: Tham số & danh mục tài sản
 │   ├── sfx_catalog.json              # Kho SFX phân nhóm (whoosh, flash_hit, pop, shutter, riser, paper, foley)
@@ -45,7 +48,7 @@ pro-filmcraft-director/
 ├── training/                         # Khối 5: Học gu dựng trực tiếp từ Editor
 │   ├── deconstruct_editor_ref.py     # Giải phẫu video mẫu -> editor_dna.yaml + contact sheet
 │   └── notes_to_rules.py             # Khóa ghi chú theo mốc giây (MM:SS [TAG] ...) vào brain/ & FRAME.md
-└── tests/                            # Bộ kiểm thử tự động (test_structure.py, test_engine.py, test_training.py)
+└── tests/                            # Bộ kiểm thử tự động (test_structure.py, test_engine.py, test_training.py, test_modes.py)
 ```
 
 ---
@@ -95,9 +98,24 @@ Từ trái sang phải: (1) `B05 @ 13.30s` nhảy đúng `Bóng Bẩy`; (2) `B09
 Đủ 14 beat xoay vòng cả 12 phong cách (0 lặp liền kề), `10/10` nguồn B-roll độc lập, an toàn tuyệt đối ngoài vùng mặt và vùng mô tả TikTok:
 ![v8 Full 40s Contact Sheet](docs/assets/v8_full_40s_contact_12f.jpg)
 
+### 3.5. Kiểm chứng `v13.0.0`: Đối chiếu 5/5 beat HyperFrames ProRes 4444 (`v13`) vs Playwright (`v8`)
+Toàn bộ 5 beat đồ họa/motion chủ lực (`B05` Polarity, `B06` Vector BBox, `B10` Brush 3Font, `B12` Ink Sweep, `B14` Script Glow — `35.7%` của bản Full Master 40.8s) được render trực tiếp bằng **HyperFrames `v0.10.15` (`ProRes 4444 yuva444p12le`)** và ghép lên timeline FilmCraft `.fcproj` (`missingMedia: 0`): dấu tiếng Việt NFC, viền alpha 12-bit, màu glow và tọa độ khớp 1:1 với bản chuẩn `v8`:
+![v8 vs v13 HyperFrames 5-Beat Compare](docs/assets/v8_vs_v13_full5_compare.jpg)
+
 ---
 
-## 4. Hướng dẫn Vận hành (Quick Start & CLI 2 Trạm Khóa)
+## 4. Hướng dẫn 4 Chế độ `--mode` & Vận hành (`v13.0.0`)
+
+Cả 4 chế độ đều dùng chung 100% `brain/`, `styles/`, `presets/` và cổng kiểm định `master_gate.py`:
+
+| Chế độ `--mode` | Đầu ra chính | Trục Timeline / Đồ họa | Khi nào nên chọn? |
+| :--- | :--- | :--- | :--- |
+| **`fast-mp4`** *(mặc định, tương thích `v12.5`)* | `.mp4` (FFmpeg 60fps) | FFmpeg + 12 kiểu alpha Playwright `.mov` | Cần xuất MP4 nhanh, tự động 100% không cần mở NLE. |
+| **`filmcraft-only`** | `.fcproj` (+ `--fc-export-mp4`) | **100% FilmCraft** (`V1`, `V2`, `T1_Headlines_Native`, `T2_Subtitles_Native`, `A1`) | Muốn mở project trên FilmCraft GUI để sửa trực tiếp từng chữ, font, vị trí. |
+| **`filmcraft+playwright`** | `.fcproj` (+ `--fc-export-mp4`) | **70% FilmCraft** timeline + **30% Playwright `v12.5`** 12 kiểu alpha `.mov` trên `V3` | Muốn giữ nguyên đồ họa 12 kiểu Pinterest `v8` nhưng vẫn chỉnh cắt/nhạc/B-roll trên FilmCraft. |
+| **`filmcraft+hyperframes`** | `.fcproj` (+ `--fc-export-mp4`) | **70% FilmCraft** timeline + **~30–35% HyperFrames `v0.10.15`** `ProRes 4444` (`B05, B06, B10, B12, B14`) + Playwright cho beat thường | Muốn chất lượng alpha 12-bit ProRes 4444 & khả năng mở từng scene trong HyperFrames Desktop App. |
+
+> **Cơ chế Fallback An Toàn (`hyperframes_adapter.py`):** Khi chạy `--mode filmcraft+hyperframes` trên máy **chưa cài HyperFrames CLI** hoặc gặp lỗi render ở bất kỳ beat nào, adapter tự động chuyển mượt beat đó về **Playwright `v12.5`**, ghi log `[hyperframes_adapter] FALLBACK -> playwright_v12.5 | reason: ...` và lưu báo cáo chi tiết vào `hyperframes_adapter_report.json` — pipeline không bao giờ gãy và vẫn xuất `.fcproj` hoàn chỉnh.
 
 Đặt biến môi trường nhanh:
 ```bash
@@ -132,6 +150,20 @@ Chỉ cần **bỏ cờ `--preview-sample`** ở 5 lệnh trên (khi có ảnh/v
 # ... chạy overlay_renderer.py -> audio_designer.py -> composer.py -> master_gate.py (không gắn --preview-sample)
 ```
 
+### Xuất Project FilmCraft `.fcproj` & Chạy chế độ Hybrid HyperFrames (`v13.0.0`)
+```bash
+# A) 100% FilmCraft native (chữ sửa trực tiếp trên FilmCraft GUI):
+"$PY" "$PFD/engine/composer.py" --mode filmcraft-only --input "$IN" --beats "$WORK/beats.json" --broll-plan "$WORK/broll_plan.json" --audio-mix "$WORK/audio_mix.wav" --out "$WORK/master_fc_only.mp4" --fcproj-out "$WORK/master_fc_only.fcproj"
+
+# B) FilmCraft (70%) + HyperFrames v0.10.15 ProRes 4444 (30-35%, tự fallback Playwright nếu thiếu CLI):
+"$PY" "$PFD/engine/composer.py" --mode filmcraft+hyperframes --input "$IN" --probe "$WORK/probe.json" --beats "$WORK/beats.json" --broll-plan "$WORK/broll_plan.json" --audio-mix "$WORK/audio_mix.wav" --overlay-dir "$WORK/overlays" --out "$WORK/master_v13_hf.mp4" --fcproj-out "$WORK/master_v13_hf.fcproj"
+
+# Kiểm chứng mở project trên FilmCraft 0.21.0 (phải đạt ok: true, missingMedia: 0):
+"$PY" "$PFD/scripts/tools/filmcraft_cli.py" --project "$WORK/master_v13_hf.fcproj" open
+# Mở giao diện FilmCraft GUI để chỉnh sửa thủ công:
+/home/vmiz/.local/bin/filmcraft "$WORK/master_v13_hf.fcproj"
+```
+
 ### Partial Re-render (Sửa cục bộ 1–2 beat) & Nạp luật Editor mới
 ```bash
 # Chỉ render lại riêng overlay beat B05 & B09 trong vài giây:
@@ -143,20 +175,34 @@ Chỉ cần **bỏ cờ `--preview-sample`** ở 5 lệnh trên (khi có ảnh/v
 # Giải phẫu video mẫu mới:
 "$PY" "$PFD/training/deconstruct_editor_ref.py" --input ref.mp4 --out-dir training/ref_new
 
-# Chạy toàn bộ kiểm thử tự động:
-"$PY" "$PFD/tests/test_structure.py" && "$PY" "$PFD/tests/test_engine.py" && "$PY" "$PFD/tests/test_training.py"
+# Chạy toàn bộ 4 bộ kiểm thử tự động (100% PASS):
+"$PY" "$PFD/tests/test_structure.py" && "$PY" "$PFD/tests/test_engine.py" && "$PY" "$PFD/tests/test_training.py" && "$PY" "$PFD/tests/test_modes.py"
 ```
 
 ---
 
-## 5. Yêu cầu Môi trường & Tài sản Media
+## 5. Yêu cầu Môi trường, HyperFrames `v0.10.15` & Tài sản Media
 
 | Thành phần | Yêu cầu | Ghi chú |
 | :--- | :--- | :--- |
 | **Python Main Venv** | `~/.venvs/video-skills` (`Python 3.12`) | `playwright`, `faster-whisper`, `opencv-python`, `pillow`, `pyyaml`, `numpy` |
 | **Python CLIP Venv** | `~/.venvs/footage` (`FOOTAGE_VENV_PY`) | `torch`, `open_clip` (chạy tách biệt qua subprocess trong `broll_director.py`) |
-| **Browser & Video** | `/usr/bin/google-chrome` + `ffmpeg` / `ffprobe` | Hỗ trợ `libx264`, `qtrle` (argb), `loudnorm`, `sidechaincompress` |
+| **FilmCraft NLE** | `/home/vmiz/.local/bin/filmcraft` (`0.21.0`) + `Xvfb` | Dựng & kiểm chứng `.fcproj` tự động qua `fc_build_fast.py` + `filmcraft_cli.py open` |
+| **HyperFrames CLI** | `hyperframes` (`v0.10.15`, tùy chọn) | Render ProRes 4444 alpha (`--format mov --quality looks`); nếu chưa cài sẽ tự fallback sang Playwright `v12.5` |
+| **Browser & Video** | `/usr/bin/google-chrome` + `ffmpeg` / `ffprobe` | Hỗ trợ `libx264`, `qtrle` (argb), `prores_ks`, `loudnorm`, `sidechaincompress` |
 | **Kho Media Local** | `TNEDIT_ROOT` (`/home/vmiz/Thanh/Media/TNEDIT`) | Gồm `02_SFX/`, `06_B-Roll/.footage_index/index.json`, `07_Assets/` (`Paper 1.mp4`, Vignette), `08_Nhac_Nen/` |
 | **Font Offline NFC** | `styles/_fonts/` (đã đóng gói sẵn trong repo) | `Be Vietnam Pro`, `Playfair Display` (Regular + Italic), `Dancing Script`, `Great Vibes` |
 
-> Chi tiết lịch sử build từ `v11 → v12.5.0` và bảng 10 bài học chống thoái hóa xem tại [`docs/BUILD_PLAYBOOK.md`](docs/BUILD_PLAYBOOK.md).
+### Cài đặt & Mở khóa HyperFrames `v0.10.15` trên Linux
+```bash
+# 1. Kiểm tra cài đặt (nếu chưa có, cài qua npm global: npm i -g hyperframes)
+which hyperframes && hyperframes --version
+
+# 2. Mở khóa quyền thư mục cache (HyperFrames chặn chạy Chrome nếu ~/.cache mở quyền ghi cho group/other)
+chmod go-w ~/.cache
+
+# 3. Kiểm tra toàn bộ phụ thuộc (Chrome, FFmpeg, Node.js):
+hyperframes doctor
+```
+
+> Chi tiết lịch sử build từ `v11 → v13.0.0` và bảng 10 bài học chống thoái hóa xem tại [`docs/BUILD_PLAYBOOK.md`](docs/BUILD_PLAYBOOK.md).

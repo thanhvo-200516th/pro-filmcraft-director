@@ -1,12 +1,12 @@
 ---
 name: pro-filmcraft-director
 description: >-
-  Editor-grade AI video editing director (v12.5.0) with a modular Editor Brain (story/emotion arc, non-metronomic rhythm & micro-pauses, motivated visuals, emotional editing DNA), Measure-First FFmpeg engine (exact float src_fps, bt709/tv, -14 LUFS, Approve-First 15s preview, Partial Re-render, deterministic 12-style Playwright WAAPI alpha overlays, CLIP B-roll --assets/--demo-fill, 3-tier Event-Driven SFX), Pinterest-grade Style Packs (editorial_pinterest, dviet_dark_tutorial, cinematic_essay_43, dark_agency_bento), and Editor-DNA training tools (deconstruct_editor_ref.py, notes_to_rules.py). Do NOT use for multi-character AI short dramas (use flow-dr-studio / short-drama-studio) or standalone React/HTML frameworks (use remotion-* / hyperframes-*).
+  Editor-grade AI video editing director (v13.0.0) with a modular Editor Brain (story/emotion arc, non-metronomic rhythm & micro-pauses, motivated visuals, emotional editing DNA), 4-mode hybrid production engine (`fast-mp4`, `filmcraft-only`, `filmcraft+playwright`, `filmcraft+hyperframes` with automatic Playwright fallback), FilmCraft 0.21.0 `.fcproj` NLE timeline adapter, HyperFrames v0.10.15 ProRes 4444 alpha motion adapter, Measure-First FFmpeg engine (exact float src_fps, bt709/tv, -14 LUFS, Approve-First 15s preview, Partial Re-render, 12-style WAAPI overlays, CLIP B-roll, 3-tier SFX), Pinterest-grade Style Packs, and Editor-DNA training tools. Do NOT use for multi-character AI short dramas (use flow-dr-studio / short-drama-studio) or standalone React/HTML frameworks (use remotion-* / hyperframes-*).
 metadata:
-  version: "12.5.0"
+  version: "13.0.0"
 ---
 
-# Pro FilmCraft Director (`v12.5.0`) — Editor-Brain Architecture
+# Pro FilmCraft Director (`v13.0.0`) — Editor-Brain + FilmCraft/HyperFrames Hybrid Architecture
 
 ## 1. Kiến trúc 5 Khối (Tuyệt đối không đọc `_archive_legacy/`)
 - **`brain/`** — Bộ não Video Editor (đọc trước khi lên storyboard):
@@ -21,7 +21,8 @@ metadata:
   - `broll_director.py`: truy vấn kho 256-clip CLIP (`~/.venvs/footage`) với `--assets` / `--demo-fill` (`product_video_card`, `polaroid_fan_3`, `before_after_cards`, `cta_comment_mockup`, `screen_strip`, `cutaway`), cấm trùng lặp nguồn.
   - `overlay_renderer.py`: render alpha `.mov` 12 phong cách WAAPI chuẩn tiếng Việt NFC (`styles/_fonts/`) + xuất `visual_events.json`.
   - `audio_designer.py`: phối 3 tầng Event-Driven SFX (`-9..-23 dB`, chống lặp 6s) + BGM ducking/swell + resolve `300ms` cuối → master `-14.0 LUFS / <= -1.2 dBTP`.
-  - `composer.py`: ghép 60fps `bt709/tv`, `lutyuv` legal luma, continuous push-in/pull-out + dual micro-shake, warm amber edge transition, `Paper 1.mp4`, khóa `-t` chuẩn độ dài.
+  - `composer.py`: điều phối 4 chế độ `--mode` (`fast-mp4` FFmpeg 60fps mặc định, `filmcraft-only` `.fcproj` thuần, `filmcraft+playwright` `.fcproj` + 12 kiểu alpha `.mov`, `filmcraft+hyperframes` 70% FilmCraft `.fcproj` + ~30–35% HyperFrames `ProRes 4444` tự fallback Playwright nếu thiếu/lỗi CLI).
+  - `adapters/filmcraft_adapter.py` & `adapters/hyperframes_adapter.py`: xuất `.fcproj` mở chuẩn trên FilmCraft `0.21.0` (`missingMedia: 0`) và render HyperFrames `v0.10.15` có fallback an toàn.
   - `master_gate.py`: cổng chặn cứng lệch A/V `> 0.25s`, sai `color_range`, placeholder rác, vi phạm Safe Zone.
 - **`styles/`** — Video Design System tách biệt ([`typography_layout_bible.md`](./styles/_shared/typography_layout_bible.md) + 4 gói `FRAME.md` + `editor_dna.yaml` + `_fonts/`).
 - **`training/`** — Học gu dựng (`deconstruct_editor_ref.py`, `notes_to_rules.py`).
@@ -33,5 +34,5 @@ metadata:
 3. **B-roll & Asset Slots:** `broll_director.py --beats <work>/beats.json --out <work>/broll_plan.json [--assets <dir> | --demo-fill]`
 4. **Alpha Overlays & Visual Events:** `overlay_renderer.py --beats <work>/beats.json --probe <work>/probe.json --broll-plan <work>/broll_plan.json --events-out <work>/visual_events.json --overlay-dir <work>/overlays --use-real-paper-bg`
 5. **3-Tier Audio Master:** `audio_designer.py --input <in.mp4> --beats <work>/beats.json --broll-plan <work>/broll_plan.json --visual-events <work>/visual_events.json --out-wav <work>/audio_mix.wav --cue-sheet <work>/audio_cue_sheet.json`
-6. **Trạm 2 — Compose (`--preview-sample` 15s trước, rồi Full / `--only-beats`):** `composer.py --input <in.mp4> --beats <work>/beats.json --broll-plan <work>/broll_plan.json --audio-mix <work>/audio_mix.wav --overlay-dir <work>/overlays --out <out.mp4>`
-7. **QA Gate (Bắt buộc):** `master_gate.py --master <out.mp4> --work <work>` — chỉ bàn giao khi `verdict == "PASS"` (exit `0`). Xem đầy đủ tại [`README.md`](./README.md) và [`docs/BUILD_PLAYBOOK.md`](./docs/BUILD_PLAYBOOK.md).
+6. **Trạm 2 — Compose (`--preview-sample` 15s trước, chọn `--mode` phù hợp):** `composer.py --mode {fast-mp4|filmcraft-only|filmcraft+playwright|filmcraft+hyperframes} --input <in.mp4> --beats <work>/beats.json --broll-plan <work>/broll_plan.json --audio-mix <work>/audio_mix.wav --overlay-dir <work>/overlays --out <out.mp4>`
+7. **QA Gate (Bắt buộc):** `master_gate.py --master <out.mp4> --work <work>` (và `filmcraft_cli.py --project <out.fcproj> open` cho các mode `.fcproj`) — chỉ bàn giao khi `verdict == "PASS"` (exit `0`). Xem đầy đủ tại [`README.md`](./README.md) và [`docs/BUILD_PLAYBOOK.md`](./docs/BUILD_PLAYBOOK.md).
