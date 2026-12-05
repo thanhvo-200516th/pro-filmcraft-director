@@ -21,6 +21,7 @@ from overlay_renderer import extract_polarity_punches  # noqa: E402
 
 DEFAULT_PAPER_BG = Path("/home/vmiz/Thanh/Media/TNEDIT/07_Assets/Nen_Background/Video_GIF_Chuyen_Dong_KobeMedia/Paper 1.mp4")
 DEFAULT_VIGNETTE = Path("/home/vmiz/Thanh/Media/TNEDIT/07_Assets/UI_Card_Glassmorphism/Overlay_Bottom_Dark_Vignette_9x16.png")
+VALID_MODES = ("fast-mp4", "filmcraft-only", "filmcraft+playwright", "filmcraft+hyperframes")
 
 
 def scale_face_box(face_box: dict[str, int] | None, src_w: int, src_h: int, dst_w: int = 1080, dst_h: int = 1920) -> dict[str, int] | None:
@@ -469,32 +470,166 @@ def discover_alpha_overlays(overlay_dir: Path | None, beats: list[dict[str, Any]
     return found
 
 
+def _run_filmcraft_mode(
+    args: argparse.Namespace,
+    *,
+    in_p: Path,
+    out_p: Path,
+    beats: list[dict[str, Any]],
+    broll_pl: list[dict[str, Any]],
+    audio_p: Path | None,
+    paper_p: Path | None,
+) -> int:
+    """Dispatch `filmcraft-only`, `filmcraft+playwright`, and `filmcraft+hyperframes` modes."""
+    from adapters.filmcraft_adapter import build_craft_spec, build_fcproj  # noqa: E402
+    from adapters.hyperframes_adapter import detect_hyperframes_cli, render_overlays_with_fallback  # noqa: E402
+
+    mode = str(args.mode)
+    fcproj_out = Path(args.fcproj_out) if args.fcproj_out else out_p.with_suffix(".fcproj")
+    spec_out = fcproj_out.with_suffix(".craft.json")
+    ov_dir = Path(args.overlay_dir) if args.overlay_dir else (fcproj_out.parent / "overlays")
+    beats_p = Path(args.beats) if args.beats else None
+    probe_p = Path(args.probe) if args.probe else None
+    broll_p = Path(args.broll_plan) if args.broll_plan else None
+
+    hf_report: dict[str, Any] | None = None
+    overlay_mode = "native_text" if mode == "filmcraft-only" else "alpha_mov"
+
+    if mode == "filmcraft+playwright" and not args.dry_run:
+        ov_dir.mkdir(parents=True, exist_ok=True)
+        existing_movs = sorted(ov_dir.glob("B*.mov"))
+        if not (args.skip_existing_overlays and existing_movs):
+            if beats_p is None or not beats_p.is_file():
+                raise SystemExit("--beats is required to render overlays in filmcraft+playwright mode")
+            ov_cmd = [
+                sys.executable, str(ENGINE_DIR / "overlay_renderer.py"),
+                "--beats", str(beats_p),
+                "--style", args.style,
+                "--overlay-dir", str(ov_dir),
+                "--use-real-paper-bg",
+            ]
+            if probe_p and probe_p.is_file():
+                ov_cmd.extend(["--probe", str(probe_p)])
+            if broll_p and broll_p.is_file():
+                ov_cmd.extend(["--broll-plan", str(broll_p)])
+            if args.preview_sample:
+                ov_cmd.append("--preview-sample")
+            pr = subprocess.run(ov_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, check=False)
+            if pr.returncode != 0:
+                raise RuntimeError(f"Playwright overlay render failed: {(pr.stderr or pr.stdout).strip()[-500:]}")
+    elif mode == "filmcraft+hyperframes":
+        if args.dry_run:
+            hf_bin, hf_reason = detect_hyperframes_cli()
+            hf_report = {
+                "requested_backend": "hyperframes",
+                "hyperframes_bin": hf_bin,
+                "hyperframes_status": hf_reason,
+                "actual_backend": "hyperframes" if hf_bin else "playwright_v12.5",
+                "fallback_triggered": hf_bin is None,
+                "fallback_reason": "" if hf_bin else hf_reason,
+                "dry_run": True,
+            }
+        else:
+            if beats_p is None or not beats_p.is_file():
+                raise SystemExit("--beats is required in filmcraft+hyperframes mode")
+            hf_report = render_overlays_with_fallback(
+                beats_path=beats_p,
+                overlay_dir=ov_dir,
+                probe_path=probe_p,
+                broll_plan_path=broll_p,
+                events_out=fcproj_out.parent / "visual_events.json",
+                report_out=fcproj_out.parent / "hyperframes_adapter_report.json",
+                style=args.style,
+                preview_sample=args.preview_sample,
+                only_beats=args.only_beats,
+                use_real_paper_bg=True,
+                skip_if_existing=args.skip_existing_overlays,
+            )
+
+    spec = build_craft_spec(
+        name=fcproj_out.stem,
+        input_video=in_p,
+        beats=beats,
+        broll_placements=broll_pl,
+        overlay_dir=ov_dir if overlay_mode == "alpha_mov" else None,
+        audio_mix_wav=audio_p,
+        paper_bg_mp4=paper_p,
+        overlay_mode=overlay_mode,
+        fps=float(args.fps),
+        preview_sample=args.preview_sample,
+    )
+
+    if args.dry_run:
+        summary = {
+            "mode": mode,
+            "overlay_mode": overlay_mode,
+            "fcproj_out": str(fcproj_out),
+            "spec_out": str(spec_out),
+            "tracks": [t.get("name") for t in spec.get("tracks", [])],
+            "markers_count": len(spec.get("markers", [])),
+            "hyperframes_report": hf_report,
+        }
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    res = build_fcproj(
+        spec=spec,
+        spec_out=spec_out,
+        fcproj_out=fcproj_out,
+        export_mp4=out_p if args.fc_export_mp4 else None,
+    )
+    res["mode"] = mode
+    res["overlay_mode"] = overlay_mode
+    if hf_report is not None:
+        res["hyperframes_report"] = hf_report
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Deterministic video composer (v12.4) with smooth camera motion, dual micro-shake, warm edge-only amber transition, card enter/exit animations, 3-punch Paper texture, overlays, and mastered audio.")
+    ap = argparse.ArgumentParser(description="Deterministic video composer (v13.0): supports fast-mp4 (v12.5.0), filmcraft-only, filmcraft+playwright, and filmcraft+hyperframes modes.")
     ap.add_argument("--input", required=True, help="Input A-roll video")
-    ap.add_argument("--out", required=True, help="Output MP4 path")
+    ap.add_argument("--out", required=True, help="Output MP4 path (or base path for .fcproj in FilmCraft modes)")
+    ap.add_argument("--mode", default="fast-mp4", choices=VALID_MODES, help="Execution mode (default: fast-mp4 for v12.5.0 compatibility)")
     ap.add_argument("--beats", help="Optional beats.json path")
+    ap.add_argument("--probe", help="Optional probe.json path")
+    ap.add_argument("--style", default="editorial_pinterest", help="Style Pack name (default: editorial_pinterest)")
     ap.add_argument("--broll-plan", help="Optional broll_plan.json path")
     ap.add_argument("--audio-mix", help="Optional mastered SFX+BGM audio WAV path")
     ap.add_argument("--overlay-dir", help="Optional directory containing transparent .mov/.webm overlays")
+    ap.add_argument("--fcproj-out", help="Optional output .fcproj path (used when --mode != fast-mp4)")
+    ap.add_argument("--fc-export-mp4", action="store_true", help="In FilmCraft modes, also export MP4 via fc_export.py to --out")
+    ap.add_argument("--skip-existing-overlays", action="store_true", help="Reuse existing B*.mov files in --overlay-dir when present")
     ap.add_argument("--paper-bg", default=str(DEFAULT_PAPER_BG), help="Animated paper background video for Polarity Cut")
     ap.add_argument("--vignette", default=str(DEFAULT_VIGNETTE), help="Bottom dark vignette PNG")
     ap.add_argument("--preview-sample", action="store_true", help="Approve-First: render only the first 15 seconds")
     ap.add_argument("--only-beats", help="Second Pass partial re-render: comma-separated beat IDs")
     ap.add_argument("--fps", type=int, default=60, help="Output FPS (default 60)")
     ap.add_argument("--punch-zoom", type=float, default=1.08, help="Continuous camera push-in scale (default 1.08)")
-    ap.add_argument("--dry-run", action="store_true", help="Print FFmpeg command without executing")
+    ap.add_argument("--dry-run", action="store_true", help="Print FFmpeg command / FilmCraft plan without executing")
     args = ap.parse_args()
 
     in_p, out_p = Path(args.input), Path(args.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
-    probe = probe_media(in_p)
-    fb_1080 = scale_face_box(probe.get("face_box"), probe["width"], probe["height"], 1080, 1920)
     beats = json.loads(Path(args.beats).read_text(encoding="utf-8")).get("beats", []) if args.beats else []
     broll_pl = json.loads(Path(args.broll_plan).read_text(encoding="utf-8")).get("placements", []) if args.broll_plan and Path(args.broll_plan).is_file() else []
-    overlays = discover_alpha_overlays(Path(args.overlay_dir) if args.overlay_dir else None, beats)
     audio_p = Path(args.audio_mix) if args.audio_mix else None
     paper_p = Path(args.paper_bg) if args.paper_bg else None
+
+    if args.mode != "fast-mp4":
+        return _run_filmcraft_mode(
+            args,
+            in_p=in_p,
+            out_p=out_p,
+            beats=beats,
+            broll_pl=broll_pl,
+            audio_p=audio_p,
+            paper_p=paper_p,
+        )
+
+    probe = probe_media(in_p)
+    fb_1080 = scale_face_box(probe.get("face_box"), probe["width"], probe["height"], 1080, 1920)
+    overlays = discover_alpha_overlays(Path(args.overlay_dir) if args.overlay_dir else None, beats)
     vig_p = Path(args.vignette) if args.vignette else None
 
     if args.only_beats:
