@@ -1,0 +1,79 @@
+# Edit Bible — Talking Head Shortform (6 Modules, chuẩn 45s)
+# Đồng bộ trực tiếp với presets/rules_ledger.json và presets/studio_scene_recipe.json
+
+profile_id: "talking_head_look_s_v11"
+rules_ledger_ref: "presets/rules_ledger.json"
+studio_recipe_ref: "presets/studio_scene_recipe.json"
+
+format:
+  aspect_ratio: "9:16"
+  resolution: "1080x1920"
+  fps: 60                               # Look S chuẩn 60fps (30fps chỉ dùng cho draft)
+  target_duration_sec: [30, 45]         # chuẩn Talking Head 45s
+
+module_1_pacing:
+  ledger_rules: ["R4a.hook_motion_master", "R4b.flash_master"]
+  hook_window_sec: [0.0, 3.4]           # kế thừa studio_scene_recipe.json (S01A)
+  hook_avg_shot_len_sec: [1.4, 2.0]
+  body_avg_shot_len_sec: [1.8, 2.4]
+  min_scene_s: 1.0                      # kế thừa studio_scene_recipe.json::min_scene_s
+  law_hold_s: 2.0                       # kế thừa studio_scene_recipe.json::pacing.law_hold_s
+  max_hold_s: 2.4                       # kế thừa studio_scene_recipe.json::pacing.max_hold_s
+  silence_cut_threshold_ms: 200
+  speech_padding_ms: 110
+  j_cut_frames: 4
+  l_cut_frames: 3
+
+module_2_visual_broll:
+  ledger_rules: ["R5a.broll_plan_preflight", "R5b.broll_rendered", "R10a.matte_source_islands"]
+  aroll_broll_ratio: { aroll: 0.5, broll: 0.5 }
+  plain_aroll_max_share: 0.25           # kế thừa studio_scene_recipe.json::plain_aroll_max_share
+  jump_cut_scale_pct: [112, 118]
+  allow_consecutive_zoom: false
+  broll_cooldown_sec: 30
+  broll_match_priority:
+    - "exact_concrete_noun_or_action"
+    - "metaphor_matching_emotion"
+    - "ambient_texture_shot"
+
+module_3_typography:
+  ledger_rules: ["R1a.text_clear_exact", "R1b.text_clear_measured", "R1d.text_safe_plan", "R2a.contrast_rendered", "R8a.fonts_manifest_resolves", "R8b.rendered_fonts_declared"]
+  safe_zone_ref: "presets/platform_safe_zones.json"
+  safe_zone_px: { x_min: 120, x_max: 840, y_min: 252, y_max: 1216 }
+  min_font_px: 64                       # kế thừa rules_ledger.json (G2 floor 64px)
+  max_words_per_line: 5
+  max_lines_on_screen: 2
+  keyword_highlight_ratio_max: 0.25
+  auto_backdrop_if_bg_luma_over_pct: 65
+  polarity_light_bg: "#FAFAFA"          # kế thừa studio_scene_recipe.json::polarity.light_bg
+  hierarchy:
+    tier_1_hook: { weight: "Black", scale_rel: 1.4, color: "#FFD60A", ink_on_light: "#D97706" }
+    tier_2_keyword: { weight: "Bold", scale_rel: 1.15, color: "#00E5A0", ink_on_light: "#059669" }
+    tier_3_caption: { weight: "Medium", scale_rel: 1.0, color: "#FFFFFF", ink_on_light: "#111827" }
+
+module_4_audio:
+  ledger_rules: ["R3a.voice_prep", "R3b.stem_gate_blocking", "R3c.master_loudness", "R3d.look_s_profile_lock", "R9a.audio_binding"]
+  audio_profile: "studio_14"            # kế thừa studio_scene_recipe.json::audio.profile
+  voice_target_lufs: -14.0              # kế thừa studio_scene_recipe.json::audio.lufs
+  true_peak_max_dbtp: -1.2              # kế thừa studio_scene_recipe.json::audio.true_peak_dbtp
+  music_under_voice_db: -24.0
+  ducking_attack_ms: 150
+  ducking_release_ms: 400
+  sfx_max_cues: 72                      # kế thừa studio_scene_recipe.json::audio.sfx_cues
+  sfx_min_gap_sec: 4.0
+
+module_5_motion_color:
+  ledger_rules: ["R11a.luma_legal", "R11b.source_spec"]
+  hard_cut_ratio_min: 0.85
+  pseudo_camera_zoom_pct_per_sec: 2.0
+  motion_easing: "ease_out_cubic"
+  lut_intensity_pct: [40, 60]
+
+module_6_hard_constraints:
+  delivery_chokepoint: "M4.delivery_chokepoint"
+  rules:
+    - "M4.delivery_chokepoint: chỉ xuất bản qua master_gate.py --publish (exit 0)"
+    - "R9a.audio_binding: không cắt mất từ thoại (dropped_word_count == 0)"
+    - "R1a/R1b/R1d: không đặt chữ ngoài L-Safe-Zone hoặc đè mặt/sản phẩm"
+    - "R5a/R5b: không lặp B-roll trong broll_cooldown_sec; AI B-roll không làm bằng chứng (R200)"
+    - "R3c/R3d: đạt -14.0 LUFS, True Peak <= -1.2 dBTP, xoá sạch metadata bằng strip_metadata.py"

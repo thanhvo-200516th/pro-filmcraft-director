@@ -24,13 +24,29 @@ scratch/
 tmp/
 *.tmp
 *.fcproj
+*.ecproj
 *.mp4
 *.mov
 *.wav
+*.mp3
+*.m4a
+*.avi
+*.mkv
+*.webm
 *.npz
 *.npy
 
-# Generated test fixtures (tests/test_ports.py now writes to a temp dir; the two hand-written inputs stay tracked)
+# Local training scratch renders, downloaded refs, symlinks & legacy archive
+training/station*/
+training/full_40s_*/
+training/xuanart_ref/
+training/pinterest_expand/
+training/_ref_*
+training/_demo_cards/
+training/*.jpg
+_archive_legacy/
+
+# Generated test fixtures
 tests/fixtures_ports/*
 !tests/fixtures_ports/events_sample.json
 !tests/fixtures_ports/words_tl_sample.json
@@ -40,7 +56,7 @@ tests/.run_log.json
 tests/.run_log.m1_input.json
 tests/.help_cache.json
 
-# Weights, venvs and large media never go in the repo (RVM model is referenced by PFD_RVM_MODEL)
+# Weights & venvs
 .venv/
 venv/
 *.onnx
@@ -50,6 +66,3 @@ venv/
 *.safetensors
 *.ckpt
 *.gguf
-*.avi
-*.mkv
-*.webm

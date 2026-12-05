@@ -1,0 +1,61 @@
+style_pack: dviet_dark_tutorial
+clips_analyzed:
+- Download (4).mp4
+- Download (6).mp4
+- Download (7).mp4
+- Download (8).mp4
+- Download (9).mp4
+format_sample:
+  width: 576
+  height: 1024
+  src_fps: 30.0
+  duration_ms: 59366.7
+shot_len_ms:
+  count: 56
+  min: 366.7
+  p25: 1316.7
+  median: 2700.0
+  p75: 4008.3
+  max: 51066.7
+motion_burst_ms:
+  count: 46
+  min: 100.0
+  p25: 100.0
+  median: 200.0
+  p75: 291.7
+  max: 566.7
+micro_pause_ms:
+  count: 80
+  min: 120.0
+  p25: 140.0
+  median: 200.0
+  p75: 260.0
+  max: 580.0
+av_sync_offset_ms:
+  count: 40
+  min: -400.0
+  p25: -76.7
+  median: 16.6
+  p75: 115.0
+  max: 400.0
+speech_rate_wps: 4.75
+visual_summary:
+  mean_luma_median: 85.0
+  fg_bg_contrast_median: 19.7
+  allow_behind_matte_ratio: 0.2
+artifacts:
+  motion_strips:
+  - motion_strip_01_hook.jpg
+  - motion_strip_02_layout.jpg
+  - motion_strip_03_transition.jpg
+  static_refs:
+  - ref_01.jpg
+  - ref_02.jpg
+  - ref_03.jpg
+  - ref_04.jpg
+  - ref_05.jpg
+  - ref_06.jpg
+  - ref_07.jpg
+  - ref_08.jpg
+  - ref_09.jpg
+  timeline_ms: timeline_ms.json

@@ -1,0 +1,59 @@
+style_pack: editorial_pinterest
+clips_analyzed:
+- Download (2).mp4
+- Download (3).mp4
+- Download (5).mp4
+format_sample:
+  width: 576
+  height: 1024
+  src_fps: 30.0
+  duration_ms: 49300.0
+shot_len_ms:
+  count: 59
+  min: 300.0
+  p25: 1650.0
+  median: 2633.3
+  p75: 3716.7
+  max: 18500.0
+motion_burst_ms:
+  count: 20
+  min: 100.0
+  p25: 125.0
+  median: 133.3
+  p75: 200.0
+  max: 333.3
+micro_pause_ms:
+  count: 41
+  min: 120.0
+  p25: 180.0
+  median: 220.0
+  p75: 280.0
+  max: 520.0
+av_sync_offset_ms:
+  count: 55
+  min: -393.3
+  p25: -26.6
+  median: 26.7
+  p75: 110.0
+  max: 326.7
+speech_rate_wps: 4.73
+visual_summary:
+  mean_luma_median: 44.6
+  fg_bg_contrast_median: 27.6
+  allow_behind_matte_ratio: 0.0
+artifacts:
+  motion_strips:
+  - motion_strip_01_hook.jpg
+  - motion_strip_02_layout.jpg
+  - motion_strip_03_transition.jpg
+  static_refs:
+  - ref_01.jpg
+  - ref_02.jpg
+  - ref_03.jpg
+  - ref_04.jpg
+  - ref_05.jpg
+  - ref_06.jpg
+  - ref_07.jpg
+  - ref_08.jpg
+  - ref_09.jpg
+  timeline_ms: timeline_ms.json

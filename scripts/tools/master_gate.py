@@ -31,6 +31,7 @@ import argparse
 import hashlib
 import importlib
 import json
+import re
 import math
 import subprocess
 import sys
@@ -589,14 +590,37 @@ def run(master: Path, work: Path, track: str | None = None, publish: Path | None
     return doc, code
 
 
+_PLACEHOLDER_TEXT_RE = re.compile(r"Điểm\s+nhấn\s*\d+", re.I)
+
+
+def _check_placeholder_text(spec: Path | None) -> list[str]:
+    """Hard-fail if scene_graph.v9.json still contains fabricated placeholder overlays ('Điểm nhấn 1..N')."""
+    if spec is None or not Path(spec).is_file():
+        return []
+    try:
+        raw = Path(spec).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    hits = sorted(set(_PLACEHOLDER_TEXT_RE.findall(raw)))
+    return hits
+
+
 def finalize_track_a(master: Path, work: Path, *, tool: str, spec: Path, mix_wav: Path, aroll: Path, input_path: Path | None,
                      gear: str, width: int, height: int, fps: int, waivers: list[dict], fcproj: Path | None = None) -> tuple[dict, int]:
     """What a Track A engine (scene_graph_compiler, auto_dviet_director) calls once its master is final: write the provenance
     (render_manifest.write_track_a) and gate the master as Track A. -> (master_gate.json document, exit code); the master is
     deliverable only when the code is 0."""
+    placeholders = _check_placeholder_text(spec)
     render_manifest.write_track_a(master, work, tool=tool, spec=spec, mix_wav=mix_wav, aroll=aroll, input_path=input_path, gear=gear,
                                   width=width, height=height, fps=fps, waivers=waivers, fcproj=fcproj)
-    return run(Path(master), Path(work), "A", aroll=Path(input_path) if input_path else Path(aroll))
+    doc, code = run(Path(master), Path(work), "A", aroll=Path(input_path) if input_path else Path(aroll))
+    if placeholders:
+        doc["verdict"] = "REJECTED"
+        doc["exit"] = EXIT_REJECTED
+        doc["error"] = f"placeholder_text_forbidden: found {placeholders[:5]} in {Path(spec).name}"
+        _write_json(Path(work) / "master_gate.json", doc)
+        return doc, EXIT_REJECTED
+    return doc, code
 
 
 def _detector_shas(d: dict[str, str]) -> dict[str, str]:

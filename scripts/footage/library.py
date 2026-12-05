@@ -15,6 +15,24 @@ EXT_IMG = {".jpg", ".jpeg", ".png", ".webp"}
 SKIP_DIRS = {".footage_index", "_Tim_Footage"}
 
 
+def _with_broll_metadata(
+    entry: dict,
+    *,
+    shot_type: str = "unknown",
+    camera_motion: str = "static",
+    lighting_luma_pct: float | None = None,
+    usable_segments: list | None = None,
+) -> dict:
+    """Bổ sung 4 trường metadata tương thích ngược schema broll_index.json (không dùng mutable default)."""
+    out = dict(entry)
+    out.setdefault("shot_type", shot_type)
+    out.setdefault("camera_motion", camera_motion)
+    out.setdefault("lighting_luma_pct", lighting_luma_pct)
+    if "usable_segments" not in out or out["usable_segments"] is None:
+        out["usable_segments"] = list(usable_segments) if usable_segments is not None else []
+    return out
+
+
 class Library:
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -23,7 +41,8 @@ class Library:
         self.emb = np.zeros((0, 512), np.float32)
         self.owner = np.zeros(0, int)
         if (self.dir / "index.json").exists():
-            self.files = json.loads((self.dir / "index.json").read_text(encoding="utf-8"))["files"]
+            raw_files = json.loads((self.dir / "index.json").read_text(encoding="utf-8"))["files"]
+            self.files = [_with_broll_metadata(f) for f in raw_files]
             z = np.load(self.dir / "index.npz")
             self.emb, self.owner = z["emb"], z["owner"]
 
@@ -64,7 +83,7 @@ class Library:
                 n_new += 1
             owner += [len(files)] * len(e)
             embs.append(e)
-            files.append(info)
+            files.append(_with_broll_metadata(info))
         self.files, self.owner = files, np.array(owner, int)
         self.emb = np.concatenate(embs).astype(np.float32) if embs else np.zeros((0, 512), np.float32)
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -94,5 +113,9 @@ class Library:
             p = Path(f["path"])
             out.append({"source": "local", "type": kind, "id": p.stem, "title": p.stem, "thumb": None, "page": str(p), "w": f["w"], "h": f["h"],
                         "duration": f["duration"], "files": [], "path": str(p), "license": "kho TNEDIT (xem _nguon.json / README)",
-                        "author": "", "score": float(best[i])})
+                        "author": "", "score": float(best[i]),
+                        "shot_type": f.get("shot_type", "unknown"),
+                        "camera_motion": f.get("camera_motion", "static"),
+                        "lighting_luma_pct": f.get("lighting_luma_pct", None),
+                        "usable_segments": list(f.get("usable_segments") or [])})
         return out

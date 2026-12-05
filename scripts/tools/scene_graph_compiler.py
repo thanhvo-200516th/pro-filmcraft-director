@@ -1205,11 +1205,19 @@ def _fallback_align_srt_to_words(
     return aligned or srt_tokens
 
 
-def _auto_transcribe_whisper_vi(video_path: Path, work_dir: Path) -> list[dict[str, Any]]:
+def _auto_transcribe_whisper_vi(
+    video_path: Path,
+    work_dir: Path,
+    initial_prompt: str = "Thành, Overpowers Agency, Xưởng Media, AI, prompt, video sản phẩm",
+) -> list[dict[str, Any]]:
     """Auto-transcribe Vietnamese speech via `faster-whisper` with `vad_filter=False` (never clips syllables)."""
+    import wave
+    import numpy as np
+
     fw = _lazy_import("faster_whisper")
     if fw is None or not hasattr(fw, "WhisperModel"):
         return []
+    work_dir.mkdir(parents=True, exist_ok=True)
     wav_16k = work_dir / "whisper_16k_mono.wav"
     proc = subprocess.run(
         [
@@ -1228,24 +1236,37 @@ def _auto_transcribe_whisper_vi(video_path: Path, work_dir: Path) -> list[dict[s
     if proc.returncode != 0 or not wav_16k.is_file():
         return []
 
+    # Decode PCM16 via stdlib wave -> float32 ndarray (bypasses PyAV metadata_errors crash)
+    try:
+        with wave.open(str(wav_16k), "rb") as wf:
+            pcm = wf.readframes(wf.getnframes())
+        audio_np = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+    except Exception as exc:
+        sys.stderr.write(f"[scene_graph_compiler] wav decode failed: {exc}\n")
+        return []
+
     model = None
-    for m_name in ("small", "base"):
-        try:
-            model = fw.WhisperModel(m_name, device="cpu", compute_type="int8")
+    for m_name in ("large-v3-turbo", "small", "base"):
+        for local_only in (True, False):
+            try:
+                model = fw.WhisperModel(m_name, device="cpu", compute_type="int8", local_files_only=local_only)
+                break
+            except Exception as exc:
+                sys.stderr.write(f"[scene_graph_compiler] WhisperModel({m_name}, local={local_only}) skipped: {exc}\n")
+        if model is not None:
             break
-        except Exception:
-            continue
     if model is None:
         return []
 
     words_out: list[dict[str, Any]] = []
     try:
         segs, _info = model.transcribe(
-            str(wav_16k),
+            audio_np,
             language="vi",
             word_timestamps=True,
             vad_filter=False,
             condition_on_previous_text=True,
+            initial_prompt=initial_prompt or None,
         )
         for seg in segs:
             for w in (getattr(seg, "words", None) or []):
@@ -1255,8 +1276,19 @@ def _auto_transcribe_whisper_vi(video_path: Path, work_dir: Path) -> list[dict[s
                 s0 = round(max(0.0, float(getattr(w, "start", 0.0))), 3)
                 s1 = round(max(s0 + 0.04, float(getattr(w, "end", s0 + 0.15))), 3)
                 words_out.append({"word": tok, "start": s0, "end": s1})
-    except Exception:
+    except Exception as exc:
+        sys.stderr.write(f"[scene_graph_compiler] whisper transcribe failed: {exc}\n")
         return []
+
+    if words_out:
+        af = _lazy_import("asr_fixes")
+        if af is not None and hasattr(af, "apply_asr_fixes"):
+            try:
+                triples = [[w["word"], w["start"], w["end"]] for w in words_out]
+                fixed, _rep = af.apply_asr_fixes(triples)
+                words_out = [{"word": nfc(str(t[0])), "start": round(float(t[1]), 3), "end": round(float(t[2]), 3)} for t in fixed]
+            except Exception as exc:
+                sys.stderr.write(f"[scene_graph_compiler] asr_fixes skipped: {exc}\n")
     return words_out
 
 
@@ -1688,15 +1720,10 @@ def _normalize_words_tl(words_tl: Any, duration_sec: float) -> list[dict[str, An
     if isinstance(words_tl, dict):
         words_tl = words_tl.get("words") or words_tl.get("words_tl") or []
     if not words_tl:
-        seg_d = max(2.2, min(3.4, duration_sec / max(1, int(round(duration_sec / 2.8)))))
-        t = 0.0
-        idx = 1
-        while t < duration_sec - 0.2:
-            e = min(duration_sec, t + seg_d)
-            out.append({"word": f"Điểm nhấn {idx}", "start": round(t, 3), "end": round(e, 3)})
-            t = e
-            idx += 1
-        return out
+        raise RuntimeError(
+            "Empty word-level transcript: refusing to fabricate placeholder text ('Điểm nhấn 1..N'). "
+            "Provide --script-srt / --words-json or verify faster-whisper transcription."
+        )
 
     for item in words_tl:
         if isinstance(item, dict):
@@ -2047,30 +2074,42 @@ def build_scene_graph_v9(
 
         z_plane = "front"
         kinetic_tpl: str
+        # Conditional behind-subject matting: disable on dark/low-contrast sources to avoid jagged edges
+        allow_behind_matte = bool(dna.get("_allow_behind_matte", True))
+        # Pointing/reference phrases -> prefer split-screen / asset slot over random 3D icon
+        _pointing_re = re.compile(r"(phía\s+trên|phía\s+dưới|3\s+ảnh|ba\s+ảnh|sản\s+phẩm|trước\s+và\s+sau)", re.I)
+        is_pointing_beat = bool(_pointing_re.search(display_text))
+        is_list_beat = bool(re.search(r"(\b[123]\b|thứ\s+nhất|thứ\s+hai|thứ\s+ba|đầu\s+tiên|tiếp\s+theo|cuối\s+cùng)", display_text, re.I))
         if matched_ld is not None:
             lane = "lane_d_bespoke_codegen"
             z_plane = str(matched_ld.get("z_plane") or "front")
             kinetic_tpl = V95_FRONT_KT_ROTATION[front_rot_idx % len(V95_FRONT_KT_ROTATION)]
             front_rot_idx += 1
-        elif b_idx == 0 and any(lid in ("L1_fullbleed_zdepth", "L4_orbit_radial") for lid in layout_pool):
+        elif allow_behind_matte and b_idx == 0 and any(lid in ("L1_fullbleed_zdepth", "L4_orbit_radial") for lid in layout_pool):
             lane = "lane_c_zdepth_matte"
             layout_id = "L1_fullbleed_zdepth" if "L1_fullbleed_zdepth" in layout_pool else "L4_orbit_radial"
             z_plane = "behind_subject"
             kinetic_tpl = V95_BEHIND_KT_ROTATION[behind_rot_idx % len(V95_BEHIND_KT_ROTATION)]
             behind_rot_idx += 1
-        elif layout_id in ("L1_fullbleed_zdepth", "L4_orbit_radial") and b_idx % 4 == 0:
+        elif allow_behind_matte and layout_id in ("L1_fullbleed_zdepth", "L4_orbit_radial") and b_idx % 4 == 0:
             lane = "lane_c_zdepth_matte"
             z_plane = "behind_subject"
             kinetic_tpl = V95_BEHIND_KT_ROTATION[behind_rot_idx % len(V95_BEHIND_KT_ROTATION)]
             behind_rot_idx += 1
+        elif is_pointing_beat:
+            lane = "lane_b_5axis_composable"
+            layout_id = "L2_split_50_50"
+            z_plane = "front"
+            kinetic_tpl = "kt30_chromatic_flash_word_stagger"
         elif broll_match is not None and b_idx % 3 == 2:
             # v9.5 Bug #3 Fix: lane_a_native B-roll beats STILL receive full-sentence kinetic typography!
             lane = "lane_a_native"
             z_plane = "front"
             kinetic_tpl = V95_FRONT_KT_ROTATION[front_rot_idx % len(V95_FRONT_KT_ROTATION)]
             front_rot_idx += 1
-        elif b_idx % 3 == 1:
+        elif is_list_beat or b_idx % 3 == 1:
             lane = "lane_b_legacy_kt"
+            layout_id = "L3_bento_3card" if is_list_beat else layout_id
             kinetic_tpl = V95_FRONT_KT_ROTATION[front_rot_idx % len(V95_FRONT_KT_ROTATION)]
             front_rot_idx += 1
         else:
@@ -2394,12 +2433,17 @@ def _apply_optional_clean_wall(
         init_fn(ref_rs, cache_key="v95_studio_wall_ref")
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
         cap2 = _cv2.VideoCapture(str(in_mp4))
+        src_fps = float(cap2.get(_cv2.CAP_PROP_FPS) or fps)
         ff_cmd = [
             "ffmpeg", "-y", "-loglevel", "error",
             "-f", "rawvideo", "-pix_fmt", "bgr24",
-            "-s", f"{width}x{height}", "-r", str(int(fps)), "-i", "-",
+            "-s", f"{width}x{height}", "-r", f"{src_fps:.6f}", "-i", "-",
+            "-r", str(int(fps)),
+            "-vf", "lutyuv=y='clip(val,18,233)'",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
-            "-pix_fmt", "yuv420p", "-an", "-map_metadata", "-1",
+            "-pix_fmt", "yuv420p",
+            "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+            "-an", "-map_metadata", "-1",
             str(out_mp4),
         ]
         proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -2602,7 +2646,8 @@ def _build_v95_builtin_kinetic_html(
     font-size: {word_fs}px;
     font-weight: 800;
     color: {text_col};
-    opacity: 0.28;
+    opacity: 0.78;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.92), 0 0 3px rgba(0,0,0,0.95);
     text-shadow: 0 4px 16px rgba(0, 0, 0, 0.68);
     will-change: transform, opacity, filter;
   }}
@@ -2691,7 +2736,7 @@ def _build_v95_builtin_kinetic_html(
       const localP = (tSec - wStart) / Math.max(0.08, Math.min(0.22, wEnd - wStart));
       const isHero = sp.classList.contains("hero-w");
       if (tSec < wStart - 0.06) {{
-        sp.style.opacity = "0.26";
+        sp.style.opacity = "0.78";
         sp.style.transform = "translate3d(0, 6px, 0) scale(0.95)";
         sp.style.color = isHero ? ACCENT : TEXT_COL;
         sp.style.textShadow = "0 4px 16px rgba(0,0,0,0.68)";
@@ -3141,7 +3186,7 @@ def _generate_u2netp_zdepth_matte_mov(
     out_mov.parent.mkdir(parents=True, exist_ok=True)
     src_fps = float(cap.get(_cv2.CAP_PROP_FPS) or fps)
     start_f = max(0, int(round(start_s * src_fps)))
-    n_frames = max(2, int(round(dur_s * fps)))
+    n_frames = max(2, int(round(dur_s * src_fps)))
     cap.set(_cv2.CAP_PROP_POS_FRAMES, start_f)
 
     codec_args = (
@@ -3152,7 +3197,8 @@ def _generate_u2netp_zdepth_matte_mov(
     ff_cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgba",
-        "-s", f"{width}x{height}", "-r", str(int(fps)), "-i", "-",
+        "-s", f"{width}x{height}", "-r", f"{src_fps:.6f}", "-i", "-",
+        "-r", str(int(fps)),
         *codec_args, "-map_metadata", "-1", str(out_mov),
     ]
     ff_proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -3560,7 +3606,9 @@ def _composite_master_v90_mp4(
             [
                 "-map", "0:v:0", "-map", "1:a:0",
                 "-r", str(int(fps)),
-                "-c:v", "libx264", "-preset", preset, "-crf", str(int(crf)), "-pix_fmt", "yuv420p",
+                "-c:v", "libx264", "-preset", preset, "-crf", str(int(crf)),
+                "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-pix_fmt", "yuv420p",
+                "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                 "-c:a", "aac", "-b:a", "192k", "-shortest", "-map_metadata", "-1",
                 str(out_mp4),
             ]
@@ -3590,13 +3638,14 @@ def _composite_master_v90_mp4(
                     f"[{prev_label}][ov{idx}]overlay=0:0:eof_action=pass:enable='between(t,{st:.3f},{en:.3f})'[{nxt_label}]"
                 )
             prev_label = nxt_label
-        fc_parts.append(f"[{prev_label}]format=yuv420p[vout]")
+        fc_parts.append(f"[{prev_label}]format=yuv420p,lutyuv=y='clip(val,20,233)'[vout]")
         cmd.extend(
             [
                 "-filter_complex", ";".join(fc_parts),
                 "-map", "[vout]", "-map", "1:a:0",
                 "-r", str(int(fps)),
-                "-c:v", "libx264", "-preset", preset, "-crf", str(int(crf)),
+                "-c:v", "libx264", "-preset", preset, "-crf", str(int(crf)), "-x264-params", "psy-rd=0,0",
+                "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                 "-c:a", "aac", "-b:a", "192k", "-shortest", "-map_metadata", "-1",
                 str(out_mp4),
             ]
@@ -4491,6 +4540,44 @@ def compile_scene_graph_v9(
         enabled=bool(subject_track),
     )
 
+    # Conditional behind-subject matting check (disable on dark or low subject/bg contrast sources)
+    _allow_behind = True
+    try:
+        import cv2
+        import numpy as np
+        _cap = cv2.VideoCapture(str(graded_v1_mp4))
+        _ok_f, _frm = _cap.read()
+        _cap.release()
+        if _ok_f and _frm is not None:
+            _gray = cv2.cvtColor(_frm, cv2.COLOR_BGR2GRAY)
+            _h0, _w0 = _gray.shape[:2]
+            _fg = float(np.mean(_gray[int(_h0 * 0.25):int(_h0 * 0.75), int(_w0 * 0.25):int(_w0 * 0.75)]))
+            _bg = float(np.mean(_gray[:int(_h0 * 0.20), :]))
+            if float(np.mean(_gray)) < 65.0 or abs(_fg - _bg) < 25.0:
+                _allow_behind = False
+    except Exception as exc:
+        sys.stderr.write(f"[scene_graph_compiler] contrast check skipped: {exc}\n")
+    style_dna["_allow_behind_matte"] = _allow_behind
+    # Load Edit Bible (presets/edit_bible_talking_head.yaml) for pacing & punch-in zoom
+    _eb_asl = [1.8, 2.4]
+    _eb_zoom = 1.14
+    _eb_path = SKILL_ROOT / "presets" / "edit_bible_talking_head.yaml"
+    if _eb_path.is_file():
+        try:
+            import yaml
+            _eb = yaml.safe_load(_eb_path.read_text(encoding="utf-8")) or {}
+            _m1 = _eb.get("module_1_pacing") or {}
+            _m2 = _eb.get("module_2_visual_broll") or {}
+            if isinstance(_m1.get("body_avg_shot_len_sec"), list) and len(_m1["body_avg_shot_len_sec"]) == 2:
+                _eb_asl = [float(_m1["body_avg_shot_len_sec"][0]), float(_m1["body_avg_shot_len_sec"][1])]
+            if isinstance(_m2.get("jump_cut_scale_pct"), list) and len(_m2["jump_cut_scale_pct"]) == 2:
+                _eb_zoom = round((float(_m2["jump_cut_scale_pct"][0]) + float(_m2["jump_cut_scale_pct"][1])) / 200.0, 3)
+        except Exception as exc:
+            sys.stderr.write(f"[scene_graph_compiler] edit_bible load skipped: {exc}\n")
+    style_dna.setdefault("pacing_camera", {})
+    style_dna["pacing_camera"]["asl_range_s"] = _eb_asl
+    style_dna["pacing_camera"]["punch_in_scale"] = _eb_zoom
+
     # Step 4: Build or load `scene_graph.v9.json`
     if custom_scene_graph is not None:
         if isinstance(custom_scene_graph, dict):
@@ -4587,14 +4674,16 @@ def compile_scene_graph_v9(
         elif ar_clean == "9:16" and vc_kind_local in ("icon_3d_procedural", "icon_3d_png"):
             cy = max(height * 0.18 + box_h * 0.5, min(crown_y_px - box_h * 0.15, height * 0.42))
 
-        # Clamp strictly inside safe margins (away from right TikTok bar & bottom caption rail)
-        margin_l = max(24.0, width * 0.04)
-        margin_r = max(28.0, width * (0.10 if ar_clean == "9:16" else 0.05))
-        cx = max(margin_l + box_w * 0.5, min(width - margin_r - box_w * 0.5, cx))
-        min_cy = height * 0.12 + box_h * 0.5
-        max_cy = height * 0.56 - box_h * 0.5
+        # Clamp strictly inside TikTok L-Safe-Zone (x: 120..840 on 1080w) accounting for scale/padding
+        margin_l = max(120.0, width * 0.11) if ar_clean == "9:16" else max(48.0, width * 0.05)
+        margin_r = max(240.0, width * 0.22) if ar_clean == "9:16" else max(48.0, width * 0.05)
+        pad_px = max(24.0, box_w * 0.08)
+        cx = max(margin_l + box_w * 0.5 + pad_px * 0.5, min(width - margin_r - box_w * 0.5 - pad_px * 0.5, cx))
+        min_cy = height * 0.13 + box_h * 0.5
+        max_cy = height * 0.58 - box_h * 0.5
         cy = max(min_cy, min(max(min_cy, max_cy), cy))
-        return round(cx - box_w * 0.5, 1), round(cy - box_h * 0.5, 1), round(cx, 1), round(cy, 1)
+        ox_clamped = max(margin_l, min(width - margin_r - box_w, cx - box_w * 0.5))
+        return round(ox_clamped, 1), round(cy - box_h * 0.5, 1), round(ox_clamped + box_w * 0.5, 1), round(cy, 1)
 
     iters = max(1, int(max_train_iters))
     for iter_idx in range(iters):

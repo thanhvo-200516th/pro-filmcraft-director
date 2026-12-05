@@ -1,0 +1,49 @@
+{
+  "_doc": "Golden reference cut plan matching pro-filmcraft-director schemas: studio_recipe.py (scenes), beats_from_words.py (beats), spec_from_plan.py (tracks/audio), and master_gate.py (deliverable checks).",
+  "version": "11.0.0",
+  "look": "S",
+  "audio_profile": "studio_14",
+  "fps": 60,
+  "resolution": [1080, 1920],
+  "scenes": [
+    {"id": "S01A", "start_s": 0.0, "end_s": 3.4, "mode": "H", "kind": "hook", "chapter": "hook"},
+    {"id": "S02", "start_s": 3.4, "end_s": 5.8, "mode": "B", "kind": "polaroid", "chapter": "hook"},
+    {"id": "S03", "start_s": 5.8, "end_s": 8.85, "mode": "P", "kind": "text", "chapter": "hook"},
+    {"id": "S04A", "start_s": 8.85, "end_s": 11.0, "mode": "A1", "kind": "text", "chapter": "problem"},
+    {"id": "S04B", "start_s": 11.0, "end_s": 12.28, "mode": "N", "kind": "tension", "chapter": "problem"},
+    {"id": "S05A", "start_s": 12.28, "end_s": 15.05, "mode": "A2", "kind": "broll", "chapter": "problem"}
+  ],
+  "beats": [
+    {
+      "id": "B01",
+      "scene_id": "S01A",
+      "start_s": 0.15,
+      "end_s": 3.2,
+      "anchor_words": "3 lý do khiến video bị lướt",
+      "template": "kt01",
+      "tier": "tier_1_hook",
+      "sfx": "AUTO:whoosh"
+    },
+    {
+      "id": "B02",
+      "scene_id": "S03",
+      "start_s": 5.9,
+      "end_s": 8.6,
+      "anchor_words": "giữ chân dưới 2 giây",
+      "template": "kt08",
+      "tier": "tier_2_keyword",
+      "sfx": "AUTO:pop"
+    }
+  ],
+  "tracks": {
+    "video": ["V1 · A-Roll (base)", "V2 · Plates (60fps RGBA)", "V3 · B-Roll / 3D Props"],
+    "audio": ["A1 · Giọng (VOICE)", "A3 · Nhạc nền (BGM)", "A4 · SFX"]
+  },
+  "qa_targets": {
+    "master_lufs": -14.0,
+    "true_peak_dbtp_max": -1.2,
+    "dropped_word_count": 0,
+    "min_font_px": 64,
+    "delivery_gate": "master_gate.py --publish"
+  }
+}

@@ -38,7 +38,7 @@ from gate_api import EXIT_INPUT, EXIT_OK, EXIT_REJECTED, InputError  # noqa: E40
 
 SKILL_ROOT = _TOOLS.parent.parent
 DESCRIPTION_MAX_CHARS = 1024
-REFERENCES_COUNT = 40
+REFERENCES_COUNT = 42
 PARITY_DOCS = ("SKILL.md", "README.md", "references/21_craft_json_minimal_spec.md", "references/24_studio_look_recipe.md",
                "references/25_loudness_tiktok_vs_nle.md", "references/28_hook_first_5s_and_pacing.md",
                "references/31_v81_universal_cinema_and_look_s_manual.md")
