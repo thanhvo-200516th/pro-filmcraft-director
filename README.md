@@ -193,6 +193,15 @@ Chỉ cần **bỏ cờ `--preview-sample`** ở 5 lệnh trên (khi có ảnh/v
 | **Kho Media Local** | `TNEDIT_ROOT` (`/home/vmiz/Thanh/Media/TNEDIT`) | Gồm `02_SFX/`, `06_B-Roll/.footage_index/index.json`, `07_Assets/` (`Paper 1.mp4`, Vignette), `08_Nhac_Nen/` |
 | **Font Offline NFC** | `styles/_fonts/` (đã đóng gói sẵn trong repo) | `Be Vietnam Pro`, `Playfair Display` (Regular + Italic), `Dancing Script`, `Great Vibes` |
 
+### Cài trên máy mới trong 1 lệnh (`setup_new_machine.sh`)
+Sau khi tải mã nguồn từ Git và giải nén 2 gói media cục bộ (`TNEDIT_Core_Pack.zip` + `TNEDIT_BRoll_Pack.zip`) vào thư mục `TNEDIT`:
+```bash
+git clone https://github.com/thanhvo-200516th/pro-filmcraft-director.git && cd pro-filmcraft-director
+bash scripts/setup_new_machine.sh /đường/dẫn/TNEDIT
+source ~/.bashrc
+```
+*(Script tự động kiểm tra `python3.12`/`ffmpeg`/`google-chrome`, tạo đủ 2 venv `~/.venvs/video-skills` & `~/.venvs/footage` theo [`docs/ENV_SNAPSHOT_v13.md`](docs/ENV_SNAPSHOT_v13.md), ghi sạch `TNEDIT_ROOT` vào `~/.bashrc`, mở khóa `chmod go-w ~/.cache` nếu có HyperFrames, và chạy `test_structure.py` + `test_modes.py` xác nhận sẵn sàng.)*
+
 ### Cài đặt & Mở khóa HyperFrames `v0.10.15` trên Linux
 ```bash
 # 1. Kiểm tra cài đặt (nếu chưa có, cài qua npm global: npm i -g hyperframes)
