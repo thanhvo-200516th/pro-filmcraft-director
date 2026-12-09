@@ -1,12 +1,12 @@
 ---
 name: pro-filmcraft-director
 description: >-
-  Editor-grade AI video editing director (v13.1.0) with a modular Editor Brain (story/emotion arc, non-metronomic rhythm & micro-pauses, motivated visuals, emotional editing DNA), Multi-Style Router (`--style {editorial_pinterest,neon_hud_tutorial}`, default `editorial_pinterest`), 4-mode hybrid production engine (`fast-mp4`, `filmcraft-only`, `filmcraft+playwright`, `filmcraft+hyperframes` with automatic Playwright & `rvm-matte` fallback), FilmCraft 0.21.0 `.fcproj` NLE timeline adapter, HyperFrames v0.10.15 ProRes 4444 alpha motion adapter, Measure-First FFmpeg engine (exact float src_fps, bt709/tv, -14 LUFS, Approve-First 15s preview, Partial Re-render, 12-style WAAPI overlays, CLIP B-roll, 3-tier SFX), Pinterest-grade & SaaS Neon HUD Style Packs, and Editor-DNA training tools. Do NOT use for multi-character AI short dramas (use flow-dr-studio / short-drama-studio) or standalone React/HTML frameworks (use remotion-* / hyperframes-*).
+  Editor-grade AI video editing director (v13.2.0) with a modular Editor Brain (story/emotion arc, non-metronomic rhythm & micro-pauses, motivated visuals, emotional editing DNA), Plug & Play Multi-Style Hub (`styles/registry.json`, `--list-styles`, `--style {editorial_pinterest,neon_hud_tutorial,cinema_podcast_coral}`, default `editorial_pinterest`), 4-mode hybrid production engine (`fast-mp4`, `filmcraft-only`, `filmcraft+playwright`, `filmcraft+hyperframes` with automatic Playwright & `rvm-matte` fallback), FilmCraft 0.21.0 `.fcproj` NLE timeline adapter, HyperFrames v0.10.15 ProRes 4444 alpha motion adapter, Measure-First FFmpeg engine (exact float src_fps, bt709/tv, -14 LUFS, Approve-First 15s preview, Partial Re-render, 12-style WAAPI overlays, CLIP B-roll, 3-tier SFX), and Editor-DNA training tools. Do NOT use for multi-character AI short dramas (use flow-dr-studio / short-drama-studio) or standalone React/HTML frameworks (use remotion-* / hyperframes-*).
 metadata:
-  version: "13.1.0"
+  version: "13.2.0"
 ---
 
-# Pro FilmCraft Director (`v13.1.0`) — Editor-Brain + Multi-Style FilmCraft/HyperFrames Hybrid Architecture
+# Pro FilmCraft Director (`v13.2.0`) — Multi-Style Hub + FilmCraft/HyperFrames Hybrid Architecture
 
 ## 1. Kiến trúc 5 Khối (Tuyệt đối không đọc `_archive_legacy/`)
 - **`brain/`** — Bộ não Video Editor (đọc trước khi lên storyboard):
@@ -23,7 +23,8 @@ metadata:
   - `audio_designer.py`: phối 3 tầng Event-Driven SFX (`-9..-23 dB`, chống lặp 6s) + BGM ducking/swell + resolve `300ms` cuối → master `-14.0 LUFS / <= -1.2 dBTP`.
   - `style_hub.py`: Sổ đăng ký trung tâm nạp động `styles/registry.json` → `manifest.json` + `preset.json` + `adapter.py` (không dùng `if/elif` cứng trong lõi engine).
   - `composer.py`: Multi-Style Hub Router (`--list-styles`, `--style <style_id>` mặc định `editorial_pinterest`) + 4 chế độ `--mode` (`fast-mp4`, `filmcraft-only`, `filmcraft+playwright`, `filmcraft+hyperframes` tự fallback Playwright khi thiếu CLI).
-  - `neon_hud_engine.py`: động cơ tham số hóa Transcript-First cho `styles/neon_hud_tutorial/adapter.py` (bảng màu `#D8FA04`/`#14130D`, 5 sắc thái chuyển cảnh `nh_transitions` chuẩn V5.1, bumper `1.0s` wipe-up, scale-kick `+3.0%/340ms`, CTA SVG depth + graceful fallback khi thiếu `rvm-matte`).
+  - `neon_hud_engine.py`: động cơ tham số hóa Transcript-First cho `styles/neon_hud_tutorial/adapter.py` (Acid-Lime `#D8FA04`/`#14130D`, 5 sắc thái chuyển cảnh `nh_transitions` V5.1, bumper `1.0s` wipe-up, scale-kick `+3.0%/340ms`, CTA SVG depth + graceful fallback khi thiếu `rvm-matte`).
+  - `cinema_podcast_engine.py`: động cơ tham số hóa Transcript-First cho `styles/cinema_podcast_coral/adapter.py` (A24/DaVinci warm moody studio, chữ `Playfair Display Italic` đỏ san hô `#E0634D` sau đầu + fallback, micro-caption trắng `1–3` từ không hộp, tấm chuyển cảnh đỏ san hô `#F85A41→#DA4939`, chùm B-roll `0.8s`, Tension Breath chống khung đen chết & Optical Rack-Focus).
   - `adapters/filmcraft_adapter.py` & `adapters/hyperframes_adapter.py`: xuất `.fcproj` mở chuẩn trên FilmCraft `0.21.0` (`missingMedia: 0`) và render HyperFrames `v0.10.15` có fallback an toàn.
   - `master_gate.py`: cổng chặn cứng lệch A/V `> 0.25s`, sai `color_range`, placeholder rác, vi phạm Safe Zone.
 - **`styles/`** — **Multi-Style Hub** độc lập Plug & Play ([`registry.json`](./styles/registry.json) + mỗi gói `styles/<style_id>/{manifest.json, style_dna.md, preset.json, rules.md, [adapter.py]}` + `_fonts/`).

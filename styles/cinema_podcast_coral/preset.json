@@ -1,0 +1,90 @@
+{
+  "style_id": "cinema_podcast_coral",
+  "version": "13.2.0",
+  "calibrated_baseline": "pin_3CqqDPyDJ_edited_21p4s",
+  "description": "Moody A24/DaVinci Dark Studio Podcast & Storytelling style with coral-terracotta Playfair Display Italic depth typography, 1-3 word minimal white micro-captions, full-frame coral statement plates, 0.80s rapid B-roll montage, and optical rack-focus transitions.",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "color_range": "tv",
+    "colorspace": "bt709",
+    "luma_legal_min": 22,
+    "luma_legal_max": 233
+  },
+  "palette": {
+    "coral_serif": "#E0634D",
+    "coral_serif_hi": "#F27962",
+    "coral_serif_lo": "#A63B2B",
+    "coral_plate_top": "#F85A41",
+    "coral_plate_mid": "#DA4939",
+    "coral_plate_bot": "#B83324",
+    "terracotta_muted": "rgba(212, 118, 97, 0.72)",
+    "ink_white": "#FAFAFA",
+    "tension_charcoal": "#0E0B0B",
+    "studio_shadow": "#251D1C"
+  },
+  "typography": {
+    "serif_italic_font": "Playfair Display",
+    "sans_font": "Be Vietnam Pro",
+    "unicode_norm": "NFC",
+    "direction": "ltr",
+    "subtitle_mode": "minimal_micro_1_to_3_words",
+    "micro_caption_max_words": 3,
+    "depth_serif_renderer": "inline_svg_gradient"
+  },
+  "headroom": {
+    "min_clearance_above_crown_px": 16,
+    "default_crown_y_1080": 809,
+    "upper_clear_top_px": 140,
+    "micro_caption_y_px": 1340
+  },
+  "aroll_grade": {
+    "ffmpeg_filter": "eq=contrast=1.12:brightness=-0.01:saturation=0.95,colorbalance=rs=0.04:gs=0.005:bs=-0.035",
+    "sync_with_foreground_matte": true
+  },
+  "timing": {
+    "dual_font_enter_ms": 280,
+    "dual_font_exit_ms": 220,
+    "micro_caption_fade_ms": 150,
+    "tension_breath_s": 0.62,
+    "coral_plate_s": 1.15,
+    "coral_whip_wipe_ms": 200,
+    "broll_montage_clip_s": 0.80,
+    "broll_montage_count": 4,
+    "rack_focus_s": 0.30,
+    "rack_focus_sigma_max": 12.0,
+    "closeup_scale": 1.24,
+    "matte_lock_scale": 1.000
+  },
+  "fallback_policy": {
+    "hyperframes_missing": "playwright_v12.5",
+    "rvm_matte_missing_or_error": "upper_clear_dual_font",
+    "missing_broll_assets": "moody_procedural_cutaway"
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "lufs_tolerance": 1.0,
+    "max_true_peak_dbtp": -1.2,
+    "sample_rate": 48000,
+    "channels": 2,
+    "bgm_duck_db": -22.0,
+    "outro_resolve_ms": 300
+  },
+  "master_gate_overrides": {
+    "require_bottom_subtitle": false,
+    "subtitle_mode": "minimal_micro_1_to_3_words",
+    "forbid_dead_black_frame_s": 0.30,
+    "depth_matte_fallback": "upper_clear_dual_font",
+    "max_av_drift_s": 0.25
+  },
+  "fcproj_tracks": [
+    "V1_Aroll_Reframe",
+    "V2_Rapid_BRoll_Montage",
+    "V3_Depth_Serif_Back",
+    "V4_Person_Matte_FG",
+    "V5_Kinetic_Typo_Front",
+    "V6_Plates_And_Transitions",
+    "A1_Master_Audio"
+  ]
+}

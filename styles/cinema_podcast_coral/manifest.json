@@ -1,0 +1,54 @@
+{
+  "style_id": "cinema_podcast_coral",
+  "display_name": "Cinema Podcast Coral (A24 Dark Studio Storytelling)",
+  "version": "13.2.0",
+  "status": "production",
+  "description": "Phong cách Podcast & Storytelling điện ảnh (DaVinci/A24 moody warm dark): chữ Playfair Display Italic đỏ san hô (#E0634D) lồng chiều sâu sau đầu (inline SVG + rvm-matte fallback), micro-caption trắng 1-3 từ không hộp, tấm chuyển cảnh đỏ san hô (#F85A41->#DA4939), chùm B-roll cắt nhanh 0.8s và Optical Rack-Focus kéo nét.",
+  "aliases": [
+    "cinema podcast",
+    "cinema_podcast",
+    "cinema podcast coral",
+    "podcast coral",
+    "podcast điện ảnh",
+    "chữ đỏ san hô",
+    "storytelling podcast",
+    "davinci podcast",
+    "a24 podcast"
+  ],
+  "default_mode": "filmcraft+hyperframes",
+  "supported_modes": [
+    "fast-mp4",
+    "filmcraft-only",
+    "filmcraft+playwright",
+    "filmcraft+hyperframes"
+  ],
+  "has_custom_adapter": true,
+  "adapter_entry": "adapter.py",
+  "preset_file": "preset.json",
+  "dna_file": "style_dna.md",
+  "rules_file": "rules.md",
+  "components": {
+    "playwright": [
+      "cp_micro_caption",
+      "cp_upper_clear_dual_font"
+    ],
+    "hyperframes": [
+      "cp_dual_font_thesis",
+      "cp_depth_serif_stack",
+      "cp_coral_statement_plate",
+      "cp_tension_breath_card",
+      "cp_coral_whip_wipe"
+    ],
+    "transitions": [
+      "cp_rack_focus_transition",
+      "cp_coral_whip_wipe",
+      "cp_tension_breath_card",
+      "cp_rapid_broll_montage"
+    ]
+  },
+  "fallback": {
+    "hyperframes_missing": "playwright_v12.5",
+    "rvm_matte_missing": "upper_clear_dual_font",
+    "missing_broll_assets": "moody_procedural_cutaway"
+  }
+}

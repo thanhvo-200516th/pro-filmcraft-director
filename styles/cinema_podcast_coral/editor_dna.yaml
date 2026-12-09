@@ -1,0 +1,34 @@
+style_pack: cinema_podcast_coral
+version: "13.2.0"
+reference_source: "https://pin.it/3CqqDPyDJ"
+format_sample:
+  width: 1080
+  height: 1920
+  src_fps: 60.0
+  color_space: bt709
+  color_range: tv
+pacing:
+  edited_shot_mean_s: 1.95
+  edited_shot_median_s: 1.13
+  broll_montage_clip_s: 0.80
+  rack_focus_ms: 300
+  coral_plate_ms: 1150
+  tension_breath_ms: 620
+  coral_whip_wipe_ms: 200
+  closeup_scale: 1.24
+palette:
+  coral_serif: "#E0634D"
+  coral_plate_top: "#F85A41"
+  coral_plate_mid: "#DA4939"
+  ink_white: "#FAFAFA"
+  tension_charcoal: "#0E0B0B"
+  studio_shadow: "#251D1C"
+layout:
+  subtitle_mode: "minimal_micro_1_to_3_words"
+  depth_matte_fallback: "upper_clear_dual_font"
+  forbid_dead_black_frame_s: 0.30
+audio:
+  target_lufs: -14.0
+  max_true_peak_dbtp: -1.2
+  bgm_duck_db: -22.0
+  outro_resolve_ms: 300

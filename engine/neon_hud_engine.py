@@ -1413,7 +1413,7 @@ def prepare_cta_person_matte(
                 check=True, timeout=120,
             )
             pr = subprocess.run(
-                [rvm_bin, "--input", str(graded_slice), "--output", str(out_matte_mov)],
+                [rvm_bin, str(graded_slice), str(out_matte_mov), "0.25"],
                 capture_output=True, text=True, timeout=240, check=False,
             )
             if pr.returncode != 0 or not out_matte_mov.is_file():

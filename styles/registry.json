@@ -28,6 +28,13 @@
       "manifest": "styles/neon_hud_tutorial/manifest.json",
       "enabled": true,
       "status": "production"
+    },
+    {
+      "style_id": "cinema_podcast_coral",
+      "path": "styles/cinema_podcast_coral",
+      "manifest": "styles/cinema_podcast_coral/manifest.json",
+      "enabled": true,
+      "status": "production"
     }
   ]
 }

@@ -1,9 +1,13 @@
-# Pro FilmCraft Director (`v13.1.0` — Multi-Style FilmCraft + HyperFrames Hybrid Release)
+# Pro FilmCraft Director (`v13.2.0` — Plug & Play Multi-Style Hub + FilmCraft/HyperFrames Hybrid)
 
-**AI Video Editing Director chuẩn Senior Editor** cho video talking-head, agency, SaaS tutorial & editorial 9:16 — tách biệt hoàn toàn **Bộ não Biên tập (`brain/`)**, **Video Design System đa phong cách (`styles/` với Multi-Style Router `--style {editorial_pinterest,neon_hud_tutorial}`, mặc định `editorial_pinterest`)**, và **Lõi dựng 4 chế độ `--mode` (`engine/` + `engine/adapters/`)** kết hợp **FilmCraft `0.21.0` `.fcproj`** (trục timeline NLE ~70%) + **HyperFrames `v0.10.15`** (lớp đồ họa/motion `ProRes 4444` ~30–35%) kèm cơ chế tự fallback an toàn về **Playwright `v12.5`** và **Upper-HUD CTA** khi thiếu `rvm-matte`.
+**AI Video Editing Director chuẩn Senior Editor** cho video talking-head, agency, SaaS tutorial & podcast điện ảnh 9:16 — tổ chức theo kiến trúc **Multi-Style Hub Plug & Play** (`styles/registry.json` + `engine/style_hub.py`): tách biệt hoàn toàn **Bộ não Biên tập toàn cục (`brain/`)**, **Kho Style Pack độc lập (`styles/<style_id>/`)**, và **Lõi dựng 4 chế độ `--mode` (`engine/` + `engine/adapters/`)** kết hợp **FilmCraft `0.21.0` `.fcproj`** + **HyperFrames `v0.10.15` ProRes 4444** kèm cơ chế tự fallback an toàn về **Playwright `v12.5`** và **Upper-HUD / Upper-Clear** khi thiếu `rvm-matte`.
 
-> **Chuẩn thông số đã kiểm định trên bản Full Master 40.8s (`v13.0.0`):**
-> `1080×1920 @ 60fps` · `bt709` / `color_range=tv` · `video 40.767s / audio 40.746s` · **`-14.06 LUFS` / `-1.2 dBTP`** · **`5/14` beat (35.7%) render bằng HyperFrames `v0.10.15` ProRes 4444 (`0` lỗi fallback)** · **`master_40s_v13_hf.fcproj`** (`4` tracks, `14` markers, `filmcraft_cli.py open`: `ok: true`, `missingMedia: 0`) · **`master_gate.py` PASS** · **`4/4` bộ test PASS 100%**.
+> **3 Style Pack Production độc lập đã đăng ký trong [`styles/registry.json`](styles/registry.json) (`--list-styles`):**
+> 1. **`editorial_pinterest`** *(mặc định, `v13.0.0`)* — Tạp chí/Agency 12 kiểu chữ WAAPI, Polarity Paper 3-punch, Polaroid Fan-3, CLIP B-roll, phụ đề 2 tầng động.
+> 2. **`neon_hud_tutorial`** *(`v13.1.0` V5.1)* — SaaS/AI Tutorial Acid-Lime `#D8FA04`, 5 sắc thái chuyển cảnh `nh_transitions`, bumper `1.0s` wipe-up, CTA SVG sau đầu + fallback `rvm-matte`.
+> 3. **`cinema_podcast_coral`** *(`v13.2.0`)* — Podcast/Storytelling điện ảnh A24/DaVinci, chữ `Playfair Display Italic` đỏ san hô `#E0634D` sau đầu + fallback, micro-caption `1–3` từ không hộp, tấm chuyển cảnh đỏ san hô, chùm B-roll `0.8s` & Optical Rack-Focus.
+>
+> **Kiểm định toàn hệ thống:** `1080×1920 @ 60fps` · `bt709/tv` · `-14.0 LUFS / <= -1.2 dBTP` · **`master_gate.py` PASS** · **`filmcraft_cli.py open`: `missingMedia: 0`** · **`7/7` bộ test PASS 100%** (gồm ma trận `3 styles × 4 modes = 12` tổ hợp).
 
 ---
 
@@ -118,6 +122,29 @@ Gói phong cách **SaaS / AI Tutorial Acid-Lime HUD** (`#D8FA04` / `#14130D`, `B
 | **Graceful Fallback** | Thiếu `hyperframes` → tự về Playwright `v12.5`; thiếu `rvm-matte`/GPU → tự về `nh_cta_upper_fallback` trên `crown_y - 16px` |
 | **Đầu ra hỗ trợ** | Cả `--mode fast-mp4` (60fps `bt709/tv`) lẫn `--mode filmcraft+hyperframes` (`.fcproj` 8-track, `missingMedia: 0`) |
 
+### 3.7. Style Pack mới `v13.2.0`: `--style cinema_podcast_coral` (A24 / DaVinci Dark Podcast Storytelling)
+Gói phong cách **Podcast & Storytelling điện ảnh** (`#E0634D` Coral-Terracotta `Playfair Display Bold Italic` + `#FAFAFA` `Be Vietnam Pro` SemiBold, bóc tách từ mẫu DaVinci Resolve `pin.it/3CqqDPyDJ`): **Transcript-First Component Routing**, chữ Serif khổng lồ lồng sau đầu bằng **inline `<svg>` + `rvm-matte`** (tự fallback sang `cp_upper_clear_dual_font` nếu thiếu GPU/matte), micro-caption `1–3` từ không hộp nền, **Tension Breath Card** nền than ấm có texture (xóa 100% khung đen chết), **Full-Frame Coral Statement Plate** (`#F85A41 → #DA4939`) kèm `cp_coral_whip_wipe`, chùm **Rapid `0.80s` B-Roll Montage**, và **Optical Rack-Focus (`blur 12→0`, `300ms`)** luân phiên góc Medium (`1.00×`) ↔ Tight Close-Up (`1.24×`):
+![Cinema Podcast Coral QA Sheet](docs/assets/cinema_podcast_coral_qa.jpg)
+
+| Style ID (`--style`) | Gu thị giác & Bảng màu | Phụ đề / Chữ | Chuyển cảnh & Chiều sâu | Mặc định |
+| :--- | :--- | :--- | :--- | :---: |
+| **`editorial_pinterest`** *(Default)* | Tạp chí sáng/tối (`#FAFAFA` / `#C4B5FD` / `#FDE68A` / `#B91C1C`) | 12 kiểu WAAPI + phụ đề 2 tầng dưới cằm | Polarity Paper 3-punch, Polaroid Fan-3, Warm Amber edge-leak | `fast-mp4` |
+| **`neon_hud_tutorial`** | SaaS Acid-Lime HUD (`#D8FA04` / `#14130D` / `#070802`) | Không phụ đề đáy; Upper HUD `crown_y - 16px`, Active Line Focus | 5 sắc thái `nh_transitions`, Bumper `1.0s` wipe-up, SVG CTA sau đầu (`rvm-matte` fallback) | `filmcraft+hyperframes` |
+| **`cinema_podcast_coral`** | Podcast điện ảnh A24 ấm tối (`#E0634D` / `#F85A41` / `#251D1C`) | Micro-caption `1–3` từ không hộp + Serif đối trọng 2 tầng | Optical Rack-Focus `300ms`, Coral Plate, Tension Breath, B-roll `0.8s`, SVG Serif sau đầu (`rvm-matte` fallback) | `filmcraft+hyperframes` |
+
+### 3.8. Kiến trúc Plug & Play Multi-Style Hub (`styles/registry.json`)
+Mỗi đợt train style mới chạy 100% trong sandbox `/tmp/ag_session_<id>/` rồi mới đóng gói chuẩn hóa vào `styles/<style_id>/`:
+```text
+styles/
+├── registry.json                      # Mục lục trung tâm (--list-styles đọc trực tiếp từ đây)
+└── <style_id>/
+    ├── manifest.json                  # style_id, display_name, aliases ngôn ngữ tự nhiên, components, fallback
+    ├── style_dna.md                   # DNA nhịp cắt, màu hex, typography, chuyển cảnh & âm thanh
+    ├── preset.json                    # Thông số định lượng máy đọc được + ngưỡng master_gate riêng
+    ├── rules.md                       # Luật riêng cách ly của style (notes_to_rules.py --style <id> --style-only)
+    └── adapter.py                     # (Tùy chọn) Chuẩn hóa run_style_pipeline(), composer.py nạp động không cần if/elif
+```
+
 ---
 
 ## 4. Hướng dẫn 4 Chế độ `--mode` & Vận hành (`v13.0.0`)
@@ -191,14 +218,20 @@ Chỉ cần **bỏ cờ `--preview-sample`** ở 5 lệnh trên (khi có ảnh/v
 # Giải phẫu video mẫu mới:
 "$PY" "$PFD/training/deconstruct_editor_ref.py" --input ref.mp4 --out-dir training/ref_new
 
-# C) Chạy Style Pack mới `neon_hud_tutorial` (v13.1.0 — Transcript-First SaaS HUD + 8-track .fcproj hoặc fast-mp4):
+# Xem toàn bộ Style Pack hiện có trong Multi-Style Hub:
+"$PY" "$PFD/engine/composer.py" --list-styles
+
+# C) Chạy Style Pack `neon_hud_tutorial` (v13.1.0 — SaaS Acid-Lime HUD + 8-track .fcproj hoặc fast-mp4):
 "$PY" "$PFD/engine/transcribe_and_beat.py" --input "$IN" --work-dir "$WORK" --style neon_hud_tutorial
 "$PY" "$PFD/engine/audio_designer.py" --input "$IN" --beats "$WORK/beats.json" --out-wav "$WORK/audio_mix.wav" --cue-sheet "$WORK/audio_cue_sheet.json"
 "$PY" "$PFD/engine/composer.py" --style neon_hud_tutorial --mode filmcraft+hyperframes --input "$IN" --probe "$WORK/probe.json" --beats "$WORK/beats.json" --audio-mix "$WORK/audio_mix.wav" --assets /đường/dẫn/client_assets --out "$WORK/master_neon_hud.mp4" --fcproj-out "$WORK/master_neon_hud.fcproj"
-# (Đổi --mode fast-mp4 nếu muốn xuất thẳng MP4 60fps; thêm --no-rvm-matte nếu muốn ép CTA về Upper-HUD fallback)
 
-# Chạy toàn bộ 5 bộ kiểm thử tự động (100% PASS):
-"$PY" "$PFD/tests/test_structure.py" && "$PY" "$PFD/tests/test_engine.py" && "$PY" "$PFD/tests/test_training.py" && "$PY" "$PFD/tests/test_modes.py" && "$PY" "$PFD/tests/test_neon_hud_style.py"
+# D) Chạy Style Pack `cinema_podcast_coral` (v13.2.0 — A24 Podcast Coral + 7-track .fcproj hoặc fast-mp4):
+"$PY" "$PFD/engine/composer.py" --style cinema_podcast_coral --mode filmcraft+hyperframes --input "$IN" --probe "$WORK/probe.json" --beats "$WORK/beats.json" --audio-mix "$WORK/audio_mix.wav" --assets /đường/dẫn/broll_assets --out "$WORK/master_podcast.mp4" --fcproj-out "$WORK/master_podcast.fcproj"
+# (Đổi --mode fast-mp4 nếu muốn xuất thẳng MP4 60fps; thêm --no-rvm-matte nếu muốn ép fallback không dùng GPU matte)
+
+# Chạy toàn bộ 7 bộ kiểm thử tự động (100% PASS — gồm ma trận 3 styles × 4 modes):
+"$PY" "$PFD/tests/test_structure.py" && "$PY" "$PFD/tests/test_engine.py" && "$PY" "$PFD/tests/test_training.py" && "$PY" "$PFD/tests/test_modes.py" && "$PY" "$PFD/tests/test_neon_hud_style.py" && "$PY" "$PFD/tests/test_cinema_podcast_style.py" && "$PY" "$PFD/tests/test_style_hub.py"
 ```
 
 ---

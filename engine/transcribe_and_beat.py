@@ -99,6 +99,14 @@ STYLE_LAYOUT_PACKS: dict[str, set[str]] = {
         "NH_CINEMA_VIEWFINDER",
         "NH_CTA_DEPTH_100",
     },
+    "cinema_podcast_coral": {
+        "CP_DUAL_FONT_THESIS",
+        "CP_DEPTH_SERIF_STACK",
+        "CP_CORAL_STATEMENT_PLATE",
+        "CP_TENSION_BREATH_CARD",
+        "CP_RAPID_BROLL_MONTAGE",
+        "CP_MICRO_CAPTION",
+    },
 }
 
 

@@ -65,7 +65,7 @@ def test_registry_schema_and_style_pack_contracts() -> None:
 
     styles = style_hub.list_registered_styles()
     ids = [s["style_id"] for s in styles]
-    assert "editorial_pinterest" in ids and "neon_hud_tutorial" in ids, ids
+    assert {"editorial_pinterest", "neon_hud_tutorial", "cinema_podcast_coral"} <= set(ids), ids
 
     for sp in styles:
         sdir = Path(sp["style_dir"])
@@ -86,6 +86,7 @@ def test_registry_schema_and_style_pack_contracts() -> None:
     assert style_hub.resolve_style_by_query("dựng video kiểu editorial cũ")["style_id"] == "editorial_pinterest"
     assert style_hub.resolve_style_by_query("làm giúp mình kiểu hud xanh chanh")["style_id"] == "neon_hud_tutorial"
     assert style_hub.resolve_style_by_query("tech tutorial")["style_id"] == "neon_hud_tutorial"
+    assert style_hub.resolve_style_by_query("dựng kiểu podcast điện ảnh chữ đỏ san hô")["style_id"] == "cinema_podcast_coral"
     print(f"[PASS] styles/registry.json schema, Plug & Play contracts & alias resolution ({len(styles)} styles)")
 
 

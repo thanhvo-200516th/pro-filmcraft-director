@@ -148,7 +148,7 @@ def test_style_pack_assets_and_preset_v51() -> None:
     assert cfg["timing_v5_1"]["camera_scale_kick_duration_s"] == 0.34
     assert cfg["timing_v5_1"]["camera_scale_kick_amplitude"] == 0.030
     assert cfg["audio"]["target_lufs"] == -14.0
-    assert composer.VALID_STYLES == ("editorial_pinterest", "neon_hud_tutorial")
+    assert "editorial_pinterest" in composer.VALID_STYLES and "neon_hud_tutorial" in composer.VALID_STYLES
     print("[PASS] neon_hud_tutorial Style Pack files, V5.1 preset locks & router choices")
 
 
