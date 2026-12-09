@@ -15,7 +15,11 @@ pro-filmcraft-director/
 ├── README.md                         # Tài liệu vận hành & thư viện trực quan
 ├── docs/
 │   ├── BUILD_PLAYBOOK.md             # Nhật ký tiến hóa v11 -> v13.0.0 & 10 luật chống thoái hóa
+│   ├── SESSION_HANDOFF_v13.md        # Tài liệu bàn giao 1-file (kiến trúc, gotchas & Bootstrap Prompt cho New Chat)
+│   ├── ENV_SNAPSHOT_v13.md           # Khóa phiên bản hệ thống, venv & chuỗi lệnh cài máy mới
 │   └── assets/                       # 7 ảnh kiểm chứng trực quan (Specimen, Motion Strip, QA v8 & đối chiếu v13 HyperFrames)
+├── scripts/
+│   └── setup_new_machine.sh          # Script cài đặt 1 chạm trên máy Linux mới (2 venv + TNEDIT_ROOT + HyperFrames cache + tests)
 ├── brain/                            # Khối 1: Bộ não Video Editor
 │   ├── 01_story_emotion_arc.md       # 6 vai cảm xúc: HOOK -> BUILDUP -> TENSION -> PROOF -> PAYOFF -> CTA
 │   ├── 02_rhythm_pacing_flow.md      # Nhịp cắt không đều máy, micro-pause 150-300ms, J/L-cut, Polarity 3-punch
@@ -194,17 +198,26 @@ Chỉ cần **bỏ cờ `--preview-sample`** ở 5 lệnh trên (khi có ảnh/v
 | **Font Offline NFC** | `styles/_fonts/` (đã đóng gói sẵn trong repo) | `Be Vietnam Pro`, `Playfair Display` (Regular + Italic), `Dancing Script`, `Great Vibes` |
 
 ### Cài trên máy mới trong 1 lệnh (`setup_new_machine.sh`)
-Sau khi tải mã nguồn từ Git và giải nén 2 gói media cục bộ (`TNEDIT_Core_Pack.zip` + `TNEDIT_BRoll_Pack.zip`) vào thư mục `TNEDIT`:
+
+Để đạt **100% chất lượng** như bản `v13.0.0` chuẩn trên máy mới, cần có mã nguồn từ Git (GitLab hoặc GitHub) + 2 gói tài sản media nội bộ (`TNEDIT_Core_Pack.zip` `632 MB` gồm `02_SFX` + `07_Assets` + `08_Nhac_Nen`, và `TNEDIT_BRoll_Pack.zip` `2.2 GB` gồm `06_B-Roll` + `.footage_index`, kèm `SHA256SUMS.txt`):
+
 ```bash
-git clone https://github.com/thanhvo-200516th/pro-filmcraft-director.git && cd pro-filmcraft-director
-bash scripts/setup_new_machine.sh /đường/dẫn/TNEDIT
-source ~/.bashrc
+# 1. Đối chiếu checksum & giải nén gói Media vào ~/TNEDIT
+sha256sum -c SHA256SUMS.txt
+mkdir -p ~/TNEDIT && unzip -q TNEDIT_Core_Pack.zip -d ~/TNEDIT && unzip -q TNEDIT_BRoll_Pack.zip -d ~/TNEDIT
+
+# 2. Clone mã nguồn (chọn GitLab nội bộ hoặc GitHub)
+git clone https://gitlab.com/over-powers/pro-filmcraft-director.git && cd pro-filmcraft-director
+# (Hoặc GitHub mirror: git clone https://github.com/thanhvo-200516th/pro-filmcraft-director.git && cd pro-filmcraft-director)
+
+# 3. Chạy script cài đặt 1 chạm & kích hoạt biến môi trường
+bash scripts/setup_new_machine.sh ~/TNEDIT && source ~/.bashrc
 ```
-*(Script tự động kiểm tra `python3.12`/`ffmpeg`/`google-chrome`, tạo đủ 2 venv `~/.venvs/video-skills` & `~/.venvs/footage` theo [`docs/ENV_SNAPSHOT_v13.md`](docs/ENV_SNAPSHOT_v13.md), ghi sạch `TNEDIT_ROOT` vào `~/.bashrc`, mở khóa `chmod go-w ~/.cache` nếu có HyperFrames, và chạy `test_structure.py` + `test_modes.py` xác nhận sẵn sàng.)*
+*(Script tự động kiểm tra `python3.12`/`ffmpeg`/`google-chrome`, tạo đủ 2 venv `~/.venvs/video-skills` & `~/.venvs/footage` theo [`docs/ENV_SNAPSHOT_v13.md`](docs/ENV_SNAPSHOT_v13.md), ghi sạch `TNEDIT_ROOT` + `AUTO_FOOTAGE_ROOT` + `FOOTAGE_VENV_PY` vào `~/.bashrc`, mở khóa `chmod go-w ~/.cache` nếu có HyperFrames, và chạy `test_structure.py` + `test_modes.py` xác nhận sẵn sàng.)*
 
 ### Cài đặt & Mở khóa HyperFrames `v0.10.15` trên Linux
 ```bash
-# 1. Kiểm tra cài đặt (nếu chưa có, cài qua npm global: npm i -g hyperframes)
+# 1. Kiểm tra cài đặt (nếu chưa có, cài qua npm global: npm i -g hyperframes@0.10.15)
 which hyperframes && hyperframes --version
 
 # 2. Mở khóa quyền thư mục cache (HyperFrames chặn chạy Chrome nếu ~/.cache mở quyền ghi cho group/other)
@@ -214,4 +227,18 @@ chmod go-w ~/.cache
 hyperframes doctor
 ```
 
-> Chi tiết lịch sử build từ `v11 → v13.0.0` và bảng 10 bài học chống thoái hóa xem tại [`docs/BUILD_PLAYBOOK.md`](docs/BUILD_PLAYBOOK.md).
+---
+
+## 6. Tài liệu Bàn giao & Đồng bộ Dual-Remote (GitHub + GitLab)
+
+| Tài liệu | Mục đích sử dụng |
+| :--- | :--- |
+| [`docs/SESSION_HANDOFF_v13.md`](docs/SESSION_HANDOFF_v13.md) | Nạp 1 file cho New Chat (lịch sử quyết định, gotchas, bản đồ máy `vmiz`, **Bootstrap Prompt** & backlog) |
+| [`docs/ENV_SNAPSHOT_v13.md`](docs/ENV_SNAPSHOT_v13.md) | Bảng khóa phiên bản chính xác (`Python 3.12.3`, `FilmCraft 0.21.0`, `HyperFrames 0.10.15`, `FFmpeg n8.1.3`, 2 venv) |
+| [`docs/BUILD_PLAYBOOK.md`](docs/BUILD_PLAYBOOK.md) | Lịch sử tiến hóa `v11 → v13.0.0`, 10 lỗi thực tế đã khóa chống thoái hóa & quy trình train mẫu mới |
+
+**Đồng bộ code giữa GitHub (`origin`) và GitLab (`gitlab`):**
+```bash
+git push origin main --tags
+git -c credential.helper='!glab auth git-credential' push gitlab main --tags
+```
