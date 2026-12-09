@@ -1,0 +1,57 @@
+{
+  "style_id": "editorial_pinterest",
+  "version": "13.0.0",
+  "calibrated_baseline": "v8 / v13.0.0",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "color_range": "tv",
+    "colorspace": "bt709",
+    "luma_legal_min": 22,
+    "luma_legal_max": 233
+  },
+  "palette": {
+    "polarity_paper": "#FAFAFA",
+    "lavender_mist": "#E9D5FF",
+    "studio_dark": "#121318",
+    "ink_paper": "#141418",
+    "ink_paper_active": "#4338CA",
+    "ink_dark": "#F8FAFC",
+    "accent_glow": "#C4B5FD",
+    "accent_sub": "#FDE68A",
+    "brush_crimson": "#B91C1C"
+  },
+  "typography": {
+    "sans_font": "Be Vietnam Pro",
+    "serif_italic_font": "Playfair Display",
+    "script_font": "Dancing Script",
+    "unicode_norm": "NFC",
+    "subtitle_mode": "dynamic_2tier_bottom",
+    "subtitle_top_px": 1392,
+    "min_breathing_ratio": 0.21
+  },
+  "timing": {
+    "headline_entrance_ms": [280, 380],
+    "word_stagger_ms": [120, 150],
+    "headline_exit_ms": 140,
+    "drift_scale_max": 1.038,
+    "polarity_micro_shake_ms": 150,
+    "act_light_leak_ms": 140,
+    "punch_zoom_default": 1.08
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "lufs_tolerance": 1.0,
+    "max_true_peak_dbtp": -1.2,
+    "sfx_density_per_10s": [12, 15],
+    "no_repeat_window_s": 6.0,
+    "outro_resolve_ms": 300
+  },
+  "master_gate_overrides": {
+    "require_bottom_subtitle": true,
+    "forbid_internal_badges": true,
+    "forbid_duplicate_broll": true,
+    "max_av_drift_s": 0.25
+  }
+}

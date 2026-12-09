@@ -1,0 +1,58 @@
+{
+  "style_id": "editorial_pinterest",
+  "display_name": "Editorial Pinterest Magazine (12-Style WAAPI)",
+  "version": "13.0.0",
+  "status": "production",
+  "description": "Phong cách talking-head tạp chí/agency chuẩn v13.0.0: 12 kiểu chữ WAAPI (#1..#12), Polarity Paper 3-punch, Polaroid Fan-3, CLIP B-roll, phụ đề 2 tầng động dưới cằm và 3-tier SFX.",
+  "aliases": [
+    "editorial",
+    "editorial pinterest",
+    "pinterest",
+    "editorial cũ",
+    "style mặc định",
+    "tạp chí",
+    "12 kiểu chữ",
+    "v13.0",
+    "v8"
+  ],
+  "default_mode": "fast-mp4",
+  "supported_modes": [
+    "fast-mp4",
+    "filmcraft-only",
+    "filmcraft+playwright",
+    "filmcraft+hyperframes"
+  ],
+  "has_custom_adapter": false,
+  "adapter_entry": null,
+  "preset_file": "preset.json",
+  "dna_file": "style_dna.md",
+  "rules_file": "rules.md",
+  "components": {
+    "playwright": [
+      "blur_in_glow",
+      "multi_size_editorial_stack",
+      "vertical_kinetic_stack",
+      "clip_path_mask_reveal",
+      "tactile_paper_card_slide",
+      "clean_minimal_caption",
+      "before_after_odometer"
+    ],
+    "hyperframes": [
+      "polarity_rapid_font_swap",
+      "vector_bbox_masked_rise",
+      "brush_highlight_3font",
+      "smoky_halo_ink_sweep",
+      "handwritten_script_glow"
+    ],
+    "transitions": [
+      "warm_amber_edge_leak",
+      "continuous_push_pull_zoom",
+      "dual_impact_micro_shake",
+      "paper_polarity_cut"
+    ]
+  },
+  "fallback": {
+    "hyperframes_missing": "playwright_v12.5",
+    "rvm_matte_missing": "not_required"
+  }
+}

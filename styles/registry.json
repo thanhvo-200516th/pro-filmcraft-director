@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "default_style": "editorial_pinterest",
+  "contract": {
+    "required_files": [
+      "manifest.json",
+      "style_dna.md",
+      "preset.json",
+      "rules.md"
+    ],
+    "optional_files": [
+      "adapter.py",
+      "FRAME.md",
+      "editor_dna.yaml"
+    ]
+  },
+  "styles": [
+    {
+      "style_id": "editorial_pinterest",
+      "path": "styles/editorial_pinterest",
+      "manifest": "styles/editorial_pinterest/manifest.json",
+      "enabled": true,
+      "status": "production"
+    },
+    {
+      "style_id": "neon_hud_tutorial",
+      "path": "styles/neon_hud_tutorial",
+      "manifest": "styles/neon_hud_tutorial/manifest.json",
+      "enabled": true,
+      "status": "production"
+    }
+  ]
+}

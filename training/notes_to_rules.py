@@ -27,12 +27,17 @@ def parse_notes(text: str) -> list[dict[str, str]]:
     return parsed
 
 
-def apply_notes(notes: list[dict[str, str]], *, style: str | None = None, root: Path = SKILL_ROOT) -> dict[str, int]:
+def apply_notes(notes: list[dict[str, str]], *, style: str | None = None, style_isolated: bool = False, root: Path = SKILL_ROOT) -> dict[str, int]:
     counts: dict[str, int] = {}
     for n in notes:
         rel = TAG_ROUTING[n["tag"]]
-        if n["tag"] == "TYPO" and style:
-            rel = f"styles/{style}/FRAME.md"
+        if style:
+            rules_rel = f"styles/{style}/rules.md"
+            frame_rel = f"styles/{style}/FRAME.md"
+            if style_isolated and (root / rules_rel).is_file():
+                rel = rules_rel
+            elif n["tag"] == "TYPO":
+                rel = rules_rel if (root / rules_rel).is_file() else frame_rel
         target = root / rel
         if not target.is_file():
             continue
@@ -49,9 +54,10 @@ def apply_notes(notes: list[dict[str, str]], *, style: str | None = None, root: 
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Turn timestamped editor notes into persistent rules in brain/ or FRAME.md.")
+    ap = argparse.ArgumentParser(description="Turn timestamped editor notes into persistent rules in brain/ or styles/<style>/rules.md.")
     ap.add_argument("--notes", required=True, help="Path to notes .txt/.md file (lines: MM:SS [TAG] description)")
-    ap.add_argument("--style", help="Optional style folder name for [TYPO] rules (default: dark_agency_bento)")
+    ap.add_argument("--style", help="Optional style folder name for style-isolated rules (prefers rules.md if present)")
+    ap.add_argument("--style-only", action="store_true", help="Route ALL tags strictly into styles/<style>/rules.md without touching global brain/")
     ap.add_argument("--dry-run", action="store_true", help="Parse and print without writing")
     args = ap.parse_args()
 
@@ -63,7 +69,7 @@ def main() -> int:
         for n in notes:
             print(f"{n['time']} [{n['tag']}] -> {n['rule']}")
         return 0
-    counts = apply_notes(notes, style=args.style)
+    counts = apply_notes(notes, style=args.style, style_isolated=bool(args.style_only))
     print("Updated:", counts)
     return 0
 

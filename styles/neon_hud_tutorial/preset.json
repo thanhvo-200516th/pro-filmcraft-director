@@ -1,0 +1,93 @@
+{
+  "style_id": "neon_hud_tutorial",
+  "version": "13.1.0",
+  "calibrated_baseline": "V5.1",
+  "description": "Transcript-First Acid-Lime SaaS/AI Talking-Head Tutorial HUD with 5-style nh_transitions, 1.0s wipe-up chapter bumpers, SVG behind-head CTA depth + graceful rvm-matte fallback.",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "color_range": "tv",
+    "colorspace": "bt709",
+    "luma_legal_min": 22,
+    "luma_legal_max": 233
+  },
+  "palette": {
+    "accent_lime": "#D8FA04",
+    "accent_lime_bright": "#DCFB02",
+    "hud_glass": "#14130D",
+    "hud_glass_rgba": "rgba(20, 19, 13, 0.90)",
+    "bumper_canvas": "#070802",
+    "bumper_radial_mid": "#141904",
+    "ink_on_dark": "#F5F4EE",
+    "ink_inactive": "rgba(245, 244, 238, 0.35)",
+    "ink_on_lime": "#11120A",
+    "pain_red": "#EF4444",
+    "cyan_split": "#22D3EE"
+  },
+  "typography": {
+    "font_family": "Be Vietnam Pro",
+    "unicode_norm": "NFC",
+    "direction": "ltr",
+    "subtitle_mode": "none_or_short_cue",
+    "active_line_max_lines": 4,
+    "active_line_focus_opacity": 1.0,
+    "inactive_line_opacity": 0.35,
+    "cta_depth_renderer": "inline_svg_gradient"
+  },
+  "headroom": {
+    "min_clearance_above_crown_px": 16,
+    "default_crown_y_1080": 809,
+    "upper_hud_top_px": 112,
+    "upper_hud_max_bottom_px": 770
+  },
+  "aroll_grade": {
+    "ffmpeg_filter": "eq=contrast=1.10:brightness=0.06:saturation=1.08,colorbalance=rs=0.02:gs=0.01:bs=-0.015",
+    "top_vignette_height_ratio": 0.38,
+    "top_vignette_max_alpha": 92,
+    "sync_with_foreground_matte": true
+  },
+  "timing_v5_1": {
+    "hud_transition_enter_ms": 280,
+    "hud_transition_swap_ms": 300,
+    "hud_transition_exit_ms": 220,
+    "hud_easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "b02_cards_early_offset_ms": 180,
+    "bumper_duration_ms": 1000,
+    "bumper_final_duration_ms": 1020,
+    "bumper_jcut_lead_s": 0.14,
+    "bumper_enter_ms": 230,
+    "bumper_hold_drift_scale": 1.045,
+    "bumper_exit_wipe_up_ms": 235,
+    "bumper_numeral_clear_ratio": 0.48,
+    "t1_rgb_aberration_ms": 220,
+    "t1_rgb_offset_px": [5, 8],
+    "t5_flash_attack_ms": 70,
+    "t5_flash_decay_ms": 225,
+    "t5_flash_decay_power": 2.4,
+    "camera_scale_kick_duration_s": 0.34,
+    "camera_scale_kick_amplitude": 0.030,
+    "camera_scale_kick_damping": 1.5,
+    "camera_cta_matte_lock_scale": 1.000
+  },
+  "fallback_policy": {
+    "hyperframes_missing": "playwright_v12.5",
+    "rvm_matte_missing_or_error": "upper_hud_fallback",
+    "missing_client_assets": "procedural_dark_saas_cards",
+    "forbid_unrelated_stock_people": true
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "lufs_tolerance": 1.0,
+    "max_true_peak_dbtp": -1.2,
+    "sample_rate": 48000,
+    "channels": 2,
+    "outro_resolve_ms": 300
+  },
+  "master_gate_overrides": {
+    "require_bottom_subtitle": false,
+    "subtitle_mode": "none_or_short_cue",
+    "upper_hud_clearance_px": 16,
+    "max_av_drift_s": 0.25
+  }
+}

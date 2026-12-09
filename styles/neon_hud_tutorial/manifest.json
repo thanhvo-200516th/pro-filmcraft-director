@@ -1,0 +1,64 @@
+{
+  "style_id": "neon_hud_tutorial",
+  "display_name": "Neon HUD SaaS/AI Tutorial (Acid-Lime V5.1)",
+  "version": "13.1.0",
+  "status": "production",
+  "description": "Phong cách SaaS/AI Talking-Head Tutorial Acid-Lime (#D8FA04/#14130D): Transcript-First Component Routing, không phụ đề đáy liên tục, 5 sắc thái chuyển cảnh nh_transitions V5.1, bumper 1.0s wipe-up, CTA chữ SVG sau đầu + fallback Upper-HUD khi thiếu rvm-matte.",
+  "aliases": [
+    "neon hud",
+    "neon_hud",
+    "neon hud tutorial",
+    "tech tutorial",
+    "hud xanh chanh",
+    "acid lime",
+    "saas tutorial",
+    "saas hud",
+    "kiểu tutorial xanh chanh",
+    "v5.1"
+  ],
+  "default_mode": "filmcraft+hyperframes",
+  "supported_modes": [
+    "fast-mp4",
+    "filmcraft-only",
+    "filmcraft+playwright",
+    "filmcraft+hyperframes"
+  ],
+  "has_custom_adapter": true,
+  "adapter_entry": "adapter.py",
+  "preset_file": "preset.json",
+  "dna_file": "style_dna.md",
+  "rules_file": "rules.md",
+  "components": {
+    "playwright": [
+      "nh_hero_product_card",
+      "nh_speaker_id_hud",
+      "nh_ai_context_chips",
+      "nh_prompt_terminal",
+      "nh_cinema_viewfinder",
+      "nh_cta_upper_fallback"
+    ],
+    "hyperframes": [
+      "nh_before_3photos",
+      "nh_pain_split_inspector",
+      "nh_sysboot_roadmap",
+      "nh_chapter_bumper",
+      "nh_before_after_slider",
+      "nh_cta_depth_100",
+      "nh_cta_pdf_morph"
+    ],
+    "transitions": [
+      "T_slide_swap",
+      "T1_rgb_aberration",
+      "T2_diagonal_sweep",
+      "T3_shutter_split",
+      "T4_hyper_zoom",
+      "T5_asymmetric_flash",
+      "T_hud_whip_scanline"
+    ]
+  },
+  "fallback": {
+    "hyperframes_missing": "playwright_v12.5",
+    "rvm_matte_missing": "upper_hud_fallback",
+    "missing_client_assets": "procedural_dark_saas_cards"
+  }
+}

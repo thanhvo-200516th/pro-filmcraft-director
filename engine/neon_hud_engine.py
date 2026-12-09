@@ -1735,9 +1735,10 @@ def run_neon_hud_pipeline(
     dry_run: bool = False,
     force_no_matte: bool = False,
     force_hf_fallback: bool = False,
+    preset_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Unified entry point invoked by `engine/composer.py` when `--style neon_hud_tutorial`."""
-    preset = load_neon_hud_preset()
+    """Unified entry point invoked via `styles/neon_hud_tutorial/adapter.py`."""
+    preset = load_neon_hud_preset(preset_path)
     work_dir = out_mp4.parent
     work_dir.mkdir(parents=True, exist_ok=True)
     ov_dir = overlay_dir or (work_dir / "overlays_neon_hud")

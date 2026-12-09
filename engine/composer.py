@@ -18,11 +18,12 @@ if str(ENGINE_DIR) not in sys.path:
 
 from media_probe import probe_media  # noqa: E402
 from overlay_renderer import extract_polarity_punches  # noqa: E402
+import style_hub  # noqa: E402
 
 DEFAULT_PAPER_BG = Path("/home/vmiz/Thanh/Media/TNEDIT/07_Assets/Nen_Background/Video_GIF_Chuyen_Dong_KobeMedia/Paper 1.mp4")
 DEFAULT_VIGNETTE = Path("/home/vmiz/Thanh/Media/TNEDIT/07_Assets/UI_Card_Glassmorphism/Overlay_Bottom_Dark_Vignette_9x16.png")
 VALID_MODES = ("fast-mp4", "filmcraft-only", "filmcraft+playwright", "filmcraft+hyperframes")
-VALID_STYLES = ("editorial_pinterest", "neon_hud_tutorial")
+VALID_STYLES = style_hub.get_valid_style_ids()
 
 
 def scale_face_box(face_box: dict[str, int] | None, src_w: int, src_h: int, dst_w: int = 1080, dst_h: int = 1920) -> dict[str, int] | None:
@@ -588,15 +589,17 @@ def _run_filmcraft_mode(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Deterministic multi-style video composer (v13.1): routes --style {editorial_pinterest,neon_hud_tutorial} across fast-mp4, filmcraft-only, filmcraft+playwright, and filmcraft+hyperframes modes.")
-    ap.add_argument("--input", required=True, help="Input A-roll video")
-    ap.add_argument("--out", required=True, help="Output MP4 path (or base path for .fcproj in FilmCraft modes)")
+    default_style = style_hub.get_default_style_id()
+    ap = argparse.ArgumentParser(description="Deterministic Multi-Style Hub composer (v13.1): dynamically loads Style Packs from styles/registry.json across all 4 --mode backends.")
+    ap.add_argument("--list-styles", action="store_true", help="List all registered Style Packs from styles/registry.json and exit")
+    ap.add_argument("--input", help="Input A-roll video")
+    ap.add_argument("--out", help="Output MP4 path (or base path for .fcproj in FilmCraft modes)")
     ap.add_argument("--mode", default="fast-mp4", choices=VALID_MODES, help="Execution mode (default: fast-mp4 for v12.5.0 compatibility)")
     ap.add_argument("--beats", help="Optional beats.json path")
     ap.add_argument("--probe", help="Optional probe.json path")
-    ap.add_argument("--style", default="editorial_pinterest", choices=VALID_STYLES, help="Style Pack router (default: editorial_pinterest)")
-    ap.add_argument("--assets", help="Optional client assets directory (product video/images for neon_hud_tutorial / editorial slots)")
-    ap.add_argument("--no-rvm-matte", action="store_true", help="Force graceful upper_hud_fallback instead of rvm-matte behind-head CTA depth (neon_hud_tutorial)")
+    ap.add_argument("--style", default=default_style, help=f"Registered Style Pack ID from styles/registry.json (default: {default_style})")
+    ap.add_argument("--assets", help="Optional client assets directory (product video/images for Style Pack slots)")
+    ap.add_argument("--no-rvm-matte", action="store_true", help="Force graceful upper_hud_fallback instead of rvm-matte behind-head depth when supported by style")
     ap.add_argument("--broll-plan", help="Optional broll_plan.json path")
     ap.add_argument("--audio-mix", help="Optional mastered SFX+BGM audio WAV path")
     ap.add_argument("--overlay-dir", help="Optional directory containing transparent .mov/.webm overlays")
@@ -612,6 +615,19 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Print FFmpeg command / FilmCraft plan without executing")
     args = ap.parse_args()
 
+    if args.list_styles:
+        print(style_hub.format_styles_table(), end="")
+        return 0
+
+    try:
+        style_pack = style_hub.resolve_style_pack(args.style)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if not args.input or not args.out:
+        ap.error("the following arguments are required: --input, --out (or pass --list-styles)")
+
     in_p, out_p = Path(args.input), Path(args.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     beats = json.loads(Path(args.beats).read_text(encoding="utf-8")).get("beats", []) if args.beats else []
@@ -619,32 +635,19 @@ def main() -> int:
     audio_p = Path(args.audio_mix) if args.audio_mix else None
     paper_p = Path(args.paper_bg) if args.paper_bg else None
 
-    if args.style == "neon_hud_tutorial":
-        from neon_hud_engine import run_neon_hud_pipeline  # noqa: E402
-
-        probe_doc = (
-            json.loads(Path(args.probe).read_text(encoding="utf-8"))
-            if args.probe and Path(args.probe).is_file()
-            else (probe_media(in_p) if in_p.is_file() else None)
-        )
-        nh_res = run_neon_hud_pipeline(
-            mode=str(args.mode),
-            input_mp4=in_p,
-            out_mp4=out_p,
+    # Dynamic Plug & Play Style Adapter dispatch (zero hardcoded style if/elif!)
+    adapter = style_hub.load_style_adapter(style_pack)
+    if adapter is not None:
+        return int(adapter.run_style_pipeline(
+            args,
+            in_p=in_p,
+            out_p=out_p,
             beats=beats,
-            probe=probe_doc,
-            audio_mix_wav=audio_p,
-            overlay_dir=Path(args.overlay_dir) if args.overlay_dir else None,
-            assets_dir=Path(args.assets) if args.assets else None,
-            fcproj_out=Path(args.fcproj_out) if args.fcproj_out else None,
-            fc_export_mp4=bool(args.fc_export_mp4),
-            fps=int(args.fps),
-            preview_sample=bool(args.preview_sample),
-            dry_run=bool(args.dry_run),
-            force_no_matte=bool(args.no_rvm_matte),
-        )
-        print(json.dumps(nh_res, ensure_ascii=False, indent=2))
-        return 0
+            broll_pl=broll_pl,
+            audio_p=audio_p,
+            paper_p=paper_p,
+            style_pack=style_pack,
+        ))
 
     if args.mode != "fast-mp4":
         return _run_filmcraft_mode(
