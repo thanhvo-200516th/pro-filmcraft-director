@@ -22,6 +22,7 @@ from overlay_renderer import extract_polarity_punches  # noqa: E402
 DEFAULT_PAPER_BG = Path("/home/vmiz/Thanh/Media/TNEDIT/07_Assets/Nen_Background/Video_GIF_Chuyen_Dong_KobeMedia/Paper 1.mp4")
 DEFAULT_VIGNETTE = Path("/home/vmiz/Thanh/Media/TNEDIT/07_Assets/UI_Card_Glassmorphism/Overlay_Bottom_Dark_Vignette_9x16.png")
 VALID_MODES = ("fast-mp4", "filmcraft-only", "filmcraft+playwright", "filmcraft+hyperframes")
+VALID_STYLES = ("editorial_pinterest", "neon_hud_tutorial")
 
 
 def scale_face_box(face_box: dict[str, int] | None, src_w: int, src_h: int, dst_w: int = 1080, dst_h: int = 1920) -> dict[str, int] | None:
@@ -587,13 +588,15 @@ def _run_filmcraft_mode(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Deterministic video composer (v13.0): supports fast-mp4 (v12.5.0), filmcraft-only, filmcraft+playwright, and filmcraft+hyperframes modes.")
+    ap = argparse.ArgumentParser(description="Deterministic multi-style video composer (v13.1): routes --style {editorial_pinterest,neon_hud_tutorial} across fast-mp4, filmcraft-only, filmcraft+playwright, and filmcraft+hyperframes modes.")
     ap.add_argument("--input", required=True, help="Input A-roll video")
     ap.add_argument("--out", required=True, help="Output MP4 path (or base path for .fcproj in FilmCraft modes)")
     ap.add_argument("--mode", default="fast-mp4", choices=VALID_MODES, help="Execution mode (default: fast-mp4 for v12.5.0 compatibility)")
     ap.add_argument("--beats", help="Optional beats.json path")
     ap.add_argument("--probe", help="Optional probe.json path")
-    ap.add_argument("--style", default="editorial_pinterest", help="Style Pack name (default: editorial_pinterest)")
+    ap.add_argument("--style", default="editorial_pinterest", choices=VALID_STYLES, help="Style Pack router (default: editorial_pinterest)")
+    ap.add_argument("--assets", help="Optional client assets directory (product video/images for neon_hud_tutorial / editorial slots)")
+    ap.add_argument("--no-rvm-matte", action="store_true", help="Force graceful upper_hud_fallback instead of rvm-matte behind-head CTA depth (neon_hud_tutorial)")
     ap.add_argument("--broll-plan", help="Optional broll_plan.json path")
     ap.add_argument("--audio-mix", help="Optional mastered SFX+BGM audio WAV path")
     ap.add_argument("--overlay-dir", help="Optional directory containing transparent .mov/.webm overlays")
@@ -615,6 +618,33 @@ def main() -> int:
     broll_pl = json.loads(Path(args.broll_plan).read_text(encoding="utf-8")).get("placements", []) if args.broll_plan and Path(args.broll_plan).is_file() else []
     audio_p = Path(args.audio_mix) if args.audio_mix else None
     paper_p = Path(args.paper_bg) if args.paper_bg else None
+
+    if args.style == "neon_hud_tutorial":
+        from neon_hud_engine import run_neon_hud_pipeline  # noqa: E402
+
+        probe_doc = (
+            json.loads(Path(args.probe).read_text(encoding="utf-8"))
+            if args.probe and Path(args.probe).is_file()
+            else (probe_media(in_p) if in_p.is_file() else None)
+        )
+        nh_res = run_neon_hud_pipeline(
+            mode=str(args.mode),
+            input_mp4=in_p,
+            out_mp4=out_p,
+            beats=beats,
+            probe=probe_doc,
+            audio_mix_wav=audio_p,
+            overlay_dir=Path(args.overlay_dir) if args.overlay_dir else None,
+            assets_dir=Path(args.assets) if args.assets else None,
+            fcproj_out=Path(args.fcproj_out) if args.fcproj_out else None,
+            fc_export_mp4=bool(args.fc_export_mp4),
+            fps=int(args.fps),
+            preview_sample=bool(args.preview_sample),
+            dry_run=bool(args.dry_run),
+            force_no_matte=bool(args.no_rvm_matte),
+        )
+        print(json.dumps(nh_res, ensure_ascii=False, indent=2))
+        return 0
 
     if args.mode != "fast-mp4":
         return _run_filmcraft_mode(

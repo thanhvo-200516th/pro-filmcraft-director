@@ -86,6 +86,19 @@ STYLE_LAYOUT_PACKS: dict[str, set[str]] = {
         "L7_SCRIPT_CTA_GLOW",
         "L8_ASSET_SLOT",
     },
+    "neon_hud_tutorial": {
+        "NH_HERO_PRODUCT_CARD",
+        "NH_BEFORE_3PHOTOS",
+        "NH_SPEAKER_ID_HUD",
+        "NH_AI_CONTEXT_CHIPS",
+        "NH_PAIN_SPLIT_INSPECTOR",
+        "NH_SYSBOOT_ROADMAP",
+        "NH_CHAPTER_BUMPER",
+        "NH_PROMPT_TERMINAL",
+        "NH_BEFORE_AFTER_SLIDER",
+        "NH_CINEMA_VIEWFINDER",
+        "NH_CTA_DEPTH_100",
+    },
 }
 
 

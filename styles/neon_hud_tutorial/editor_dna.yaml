@@ -1,0 +1,41 @@
+style_pack: neon_hud_tutorial
+version: "13.1.0"
+reference_source: "https://pin.it/3YoDxn9DJ"
+format_sample:
+  width: 1080
+  height: 1920
+  src_fps: 60.0
+  color_space: bt709
+  color_range: tv
+pacing:
+  hud_transition_ms: [260, 300]
+  hud_easing: "cubic-bezier(0.16, 1, 0.3, 1)"
+  bumper_total_ms: [1000, 1020]
+  bumper_enter_ms: 230
+  bumper_hold_ms: 535
+  bumper_exit_ms: 235
+  bumper_jcut_lead_ms: 140
+  t1_rgb_glitch_ms: 220
+  t5_flash_attack_ms: 70
+  t5_flash_decay_ms: 225
+  camera_scale_kick_ms: 340
+  camera_scale_kick_amp: 0.03
+palette:
+  accent_lime: "#D8FA04"
+  accent_lime_bright: "#DCFB02"
+  hud_glass: "#14130D"
+  bumper_bg: "#070802"
+  ink_light: "#F5F4EE"
+  ink_dark: "#11120A"
+  pain_red: "#EF4444"
+layout:
+  subtitle_mode: "none_or_short_cue"
+  upper_hud_min_clearance_px: 16
+  upper_hud_max_bottom_px: 770
+  cta_depth_fallback: "upper_hud_fallback"
+  max_text_only_streak_s: 4.0
+audio:
+  target_lufs: -14.0
+  max_true_peak_dbtp: -1.2
+  bgm_duck_db: -20.0
+  outro_resolve_ms: 300

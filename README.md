@@ -1,6 +1,6 @@
-# Pro FilmCraft Director (`v13.0.0` — Hybrid FilmCraft + HyperFrames Release)
+# Pro FilmCraft Director (`v13.1.0` — Multi-Style FilmCraft + HyperFrames Hybrid Release)
 
-**AI Video Editing Director chuẩn Senior Editor** cho video talking-head, agency & editorial 9:16 — tách biệt hoàn toàn **Bộ não Biên tập (`brain/`)**, **Video Design System (`styles/`)**, và **Lõi dựng 4 chế độ `--mode` (`engine/` + `engine/adapters/`)** kết hợp **FilmCraft `0.21.0` `.fcproj`** (trục timeline NLE ~70%) + **HyperFrames `v0.10.15`** (lớp đồ họa/motion `ProRes 4444` ~30–35%) kèm cơ chế tự fallback về **Playwright `v12.5`** an toàn 100%.
+**AI Video Editing Director chuẩn Senior Editor** cho video talking-head, agency, SaaS tutorial & editorial 9:16 — tách biệt hoàn toàn **Bộ não Biên tập (`brain/`)**, **Video Design System đa phong cách (`styles/` với Multi-Style Router `--style {editorial_pinterest,neon_hud_tutorial}`, mặc định `editorial_pinterest`)**, và **Lõi dựng 4 chế độ `--mode` (`engine/` + `engine/adapters/`)** kết hợp **FilmCraft `0.21.0` `.fcproj`** (trục timeline NLE ~70%) + **HyperFrames `v0.10.15`** (lớp đồ họa/motion `ProRes 4444` ~30–35%) kèm cơ chế tự fallback an toàn về **Playwright `v12.5`** và **Upper-HUD CTA** khi thiếu `rvm-matte`.
 
 > **Chuẩn thông số đã kiểm định trên bản Full Master 40.8s (`v13.0.0`):**
 > `1080×1920 @ 60fps` · `bt709` / `color_range=tv` · `video 40.767s / audio 40.746s` · **`-14.06 LUFS` / `-1.2 dBTP`** · **`5/14` beat (35.7%) render bằng HyperFrames `v0.10.15` ProRes 4444 (`0` lỗi fallback)** · **`master_40s_v13_hf.fcproj`** (`4` tracks, `14` markers, `filmcraft_cli.py open`: `ok: true`, `missingMedia: 0`) · **`master_gate.py` PASS** · **`4/4` bộ test PASS 100%**.
@@ -106,6 +106,18 @@ Từ trái sang phải: (1) `B05 @ 13.30s` nhảy đúng `Bóng Bẩy`; (2) `B09
 Toàn bộ 5 beat đồ họa/motion chủ lực (`B05` Polarity, `B06` Vector BBox, `B10` Brush 3Font, `B12` Ink Sweep, `B14` Script Glow — `35.7%` của bản Full Master 40.8s) được render trực tiếp bằng **HyperFrames `v0.10.15` (`ProRes 4444 yuva444p12le`)** và ghép lên timeline FilmCraft `.fcproj` (`missingMedia: 0`): dấu tiếng Việt NFC, viền alpha 12-bit, màu glow và tọa độ khớp 1:1 với bản chuẩn `v8`:
 ![v8 vs v13 HyperFrames 5-Beat Compare](docs/assets/v8_vs_v13_full5_compare.jpg)
 
+### 3.6. Style Pack mới `v13.1.0`: `--style neon_hud_tutorial` (Calibrated V5.1 Spec)
+Gói phong cách **SaaS / AI Tutorial Acid-Lime HUD** (`#D8FA04` / `#14130D`, `Be Vietnam Pro` NFC, **Transcript-First Component Routing** không ép khuôn câm, không phụ đề đáy liên tục, khóa trần headroom `crown_y - 16px`), tích hợp trọn bộ **5 sắc thái chuyển cảnh `nh_transitions`** (`260–300ms expoOut` slide-swap, `T1` RGB aberration `5–8px / 220ms`, 3 bumper `NO.1/2/3` nhịp thở `1.00–1.02s` thoát wipe-up 0% bóng ma, `T5` asymmetric flash `70+225ms`, camera scale-kick `+3.0% / 340ms`) và **CTA chữ SVG sau đầu (`rvm-matte` tự động fallback sang Upper-HUD CTA nếu máy thiếu GPU/matte)**:
+![Neon HUD Tutorial V5.1 Timing Check](docs/assets/neon_hud_v5_1_check.jpg)
+
+| Thông số khóa (`presets/neon_hud_tutorial.json`) | Giá trị chuẩn `V5.1` |
+| :--- | :--- |
+| **Multi-Style Router** | `--style neon_hud_tutorial` (mặc định vẫn là `editorial_pinterest` — 0% thoái hóa `v13.0.0`) |
+| **Bảng màu & Grade** | `#D8FA04` (Acid-Lime) · `#14130D` (Dark Olive Glass) · `#070802` (Bumper Canvas) · Unified A-roll/Matte Grade |
+| **Chuyển cảnh & Camera** | HUD `260–300ms expoOut` · Bumper `1.00–1.02s` wipe-up · `T1` `5–8px` RGB `220ms` · `T5` `70+225ms` · Scale-kick `+3.0% / 340ms` |
+| **Graceful Fallback** | Thiếu `hyperframes` → tự về Playwright `v12.5`; thiếu `rvm-matte`/GPU → tự về `nh_cta_upper_fallback` trên `crown_y - 16px` |
+| **Đầu ra hỗ trợ** | Cả `--mode fast-mp4` (60fps `bt709/tv`) lẫn `--mode filmcraft+hyperframes` (`.fcproj` 8-track, `missingMedia: 0`) |
+
 ---
 
 ## 4. Hướng dẫn 4 Chế độ `--mode` & Vận hành (`v13.0.0`)
@@ -179,8 +191,14 @@ Chỉ cần **bỏ cờ `--preview-sample`** ở 5 lệnh trên (khi có ảnh/v
 # Giải phẫu video mẫu mới:
 "$PY" "$PFD/training/deconstruct_editor_ref.py" --input ref.mp4 --out-dir training/ref_new
 
-# Chạy toàn bộ 4 bộ kiểm thử tự động (100% PASS):
-"$PY" "$PFD/tests/test_structure.py" && "$PY" "$PFD/tests/test_engine.py" && "$PY" "$PFD/tests/test_training.py" && "$PY" "$PFD/tests/test_modes.py"
+# C) Chạy Style Pack mới `neon_hud_tutorial` (v13.1.0 — Transcript-First SaaS HUD + 8-track .fcproj hoặc fast-mp4):
+"$PY" "$PFD/engine/transcribe_and_beat.py" --input "$IN" --work-dir "$WORK" --style neon_hud_tutorial
+"$PY" "$PFD/engine/audio_designer.py" --input "$IN" --beats "$WORK/beats.json" --out-wav "$WORK/audio_mix.wav" --cue-sheet "$WORK/audio_cue_sheet.json"
+"$PY" "$PFD/engine/composer.py" --style neon_hud_tutorial --mode filmcraft+hyperframes --input "$IN" --probe "$WORK/probe.json" --beats "$WORK/beats.json" --audio-mix "$WORK/audio_mix.wav" --assets /đường/dẫn/client_assets --out "$WORK/master_neon_hud.mp4" --fcproj-out "$WORK/master_neon_hud.fcproj"
+# (Đổi --mode fast-mp4 nếu muốn xuất thẳng MP4 60fps; thêm --no-rvm-matte nếu muốn ép CTA về Upper-HUD fallback)
+
+# Chạy toàn bộ 5 bộ kiểm thử tự động (100% PASS):
+"$PY" "$PFD/tests/test_structure.py" && "$PY" "$PFD/tests/test_engine.py" && "$PY" "$PFD/tests/test_training.py" && "$PY" "$PFD/tests/test_modes.py" && "$PY" "$PFD/tests/test_neon_hud_style.py"
 ```
 
 ---
